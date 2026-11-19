@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n11 Konsept E-Ticaret & Pazaryeri Teması (Masaüstü + Mobil) | EntegreShop v5.2.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --n11-purple: #5d3ebc;
+      --n11-purple-dark: #472b9c;
+      --n11-purple-light: #f3f0fe;
+      --n11-magenta: #d41ca3;
+      --n11-lime: #e2ff32;
+      --n11-yellow: #ffd100;
+      --n11-orange: #ff6000;
+      --n11-red: #ef233c;
+      --n11-green: #00b96b;
+      --n11-bg: #f4f5f8;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: #ffffff; color: #1f2937; margin: 0; padding: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Category Tab Pill Styles (n11 Yeni Mağazalardan Ürünler / Kategori Tab Carousel) */
+    .n11-cat-pill {
+      padding: 8px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      border: 1px solid #e2e5ec;
+      background: #ffffff;
+      color: #374151;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .n11-cat-pill:hover {
+      border-color: #d41ca3;
+      color: #111827;
+    }
+    .n11-cat-pill.active {
+      border: 1.5px solid #d41ca3;
+      background: #fdf4fb;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(212, 28, 163, 0.10);
+    }
+
+    /* n11 Tab Carousel Product Card */
+    .n11-carousel-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+    .n11-carousel-card:hover {
+      border-color: #d41ca3;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Banner Overlay Circular Brand Medallion */
+    .n11-brand-medallion {
+      width: 92px;
+      height: 92px;
+      border-radius: 9999px;
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .n11-brand-medallion:hover {
+      transform: scale(1.06);
+      border-color: #e2ff32;
+    }
+    .n11-brand-medallion.active-brand {
+      border-color: #e2ff32;
+      box-shadow: 0 0 0 3px rgba(226, 255, 50, 0.45), 0 8px 22px rgba(0, 0, 0, 0.32);
+      transform: scale(1.06);
+    }
+
+    /* Banner Hotspot Pulsing Dot (Görsel Üzerindeki ◎ Noktaları) */
+    @keyframes hotspotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+    .n11-hotspot-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 22, 0.82);
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: hotspotPulse 2.2s infinite;
+      transition: transform 0.18s ease;
+      z-index: 15;
+    }
+    .n11-hotspot-dot::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+    .n11-hotspot-dot:hover {
+      transform: scale(1.22);
+      background: #d41ca3;
+    }
+
+    /* Coupon perforated edge */
+    .coupon-ticket {
+      position: relative;
+      background: linear-gradient(135deg, #ffffff 0%, #faf8ff 100%);
+      border: 1.5px dashed #b9a6f8;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .coupon-ticket:hover {
+      border-color: #5d3ebc;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(93, 62, 188, 0.12);
+    }
+    .coupon-ticket::before, .coupon-ticket::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background-color: #ffffff;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+    }
+    .coupon-ticket::before { left: -8px; border-right: 1.5px dashed #b9a6f8; }
+    .coupon-ticket::after { right: -8px; border-left: 1.5px dashed #b9a6f8; }
+
+    /* Product card hover */
+    .n11-prod-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .n11-prod-card:hover {
+      border-color: #c4b5fd;
+      box-shadow: 0 12px 28px rgba(93, 62, 188, 0.11);
+      transform: translateY(-3px);
+    }
+
+    /* Mobile Simulator Frame */
+    .phone-frame {
+      width: 394px;
+      height: 850px;
+      border-radius: 44px;
+      border: 11px solid #18181b;
+      background: #ffffff;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35), 0 0 0 2px #3f3f46;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .phone-notch {
+      width: 120px;
+      height: 20px;
+      background: #18181b;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="pb-16 bg-white">
+
+  <!-- ===================================================================
+       CANLI GÖRÜNÜM KONTROL BARI (MASAÜSTÜ / MOBİL / YAN YANA SİMÜLATÖR)
+       =================================================================== -->
+  <div class="sticky top-0 z-50 bg-[#111827] text-white border-b border-slate-800 px-4 py-2.5 shadow-lg">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#d41ca3] text-white text-xs font-extrabold tracking-wide">
+          🐞 n11 KONSEPT TEMA v5.2.1
+        </span>
+        <span class="text-xs text-slate-300 hidden md:inline">
+          Banner Üstü Bindirme Marka + Ürün Carousel &amp; Mobil Görünüm (5. Görsel Birebir)
+        </span>
+      </div>
+
+      <!-- Viewport Switcher Buttons -->
+      <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button type="button" id="vp-btn-desktop" onclick="setViewportMode('desktop')" class="vp-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#5d3ebc] text-white transition-all cursor-pointer">
+          🖥️ Masaüstü Görünüm
+        </button>
+        <button type="button" id="vp-btn-mobile" onclick="setViewportMode('mobile')" class="vp-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer">
+          📱 Mobil Görünüm (390px)
+        </button>
+        <button type="button" id="vp-btn-split" onclick="setViewportMode('split')" class="vp-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer">
+          🖥️+📱 Yan Yana İncele
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="http://localhost:3095" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+          ← Yönetim Paneline Dön
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA KAPSAYICI: MASAÜSTÜ VE MOBİL GÖRÜNÜMLER -->
+  <div id="main-viewport-stage" class="w-full">
+
+    <!-- ===================================================================
+         1. MASAÜSTÜ (DESKTOP) n11 GÖRÜNÜMÜ
+         =================================================================== -->
+    <div id="desktop-view-wrapper" class="w-full">
+
+      <!-- 1.A ANA HEADER (1. Görseldeki Modern n11 Header: Pembe/Mor Uğur Böceği + Gri Pill Arama + Konum + Sepet Lime Badge + Kalp + W Avatar) -->
+      <header class="bg-white border-b border-gray-200 sticky top-[49px] z-40">
+        <div class="max-w-[1240px] mx-auto px-4 h-[74px] flex items-center justify-between gap-5">
+          
+          <!-- n11 Modern Logo (n11 + Pembe-Mor Uğur Böceği) -->
+          <a href="javascript:void(0)" onclick="filterByCategory('all')" class="flex items-center gap-1.5 shrink-0 group">
+            <span class="text-[32px] font-black tracking-tighter text-[#18181b] leading-none">n11</span>
+            <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#9333ea] via-[#d41ca3] to-[#f43f5e] relative flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#18181b] absolute top-1.5 left-1.5"></span>
+              <span class="w-2 h-2 rounded-full bg-[#18181b] absolute bottom-1.5 left-2.5"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#18181b] absolute top-2.5 right-1.5"></span>
+            </span>
+          </a>
+
+          <!-- Yuvarlak Gri Pill Arama Çubuğu (1. Görseldeki gibi) -->
+          <div class="flex-1 max-w-[650px] relative">
+            <div class="flex items-center w-full h-[46px] rounded-full bg-[#f3f4f6] hover:bg-[#ededf0] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#d41ca3] transition-all overflow-hidden px-4">
+              <svg class="w-5 h-5 text-gray-600 shrink-0 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+              <input
+                type="text"
+                id="desktop-search-input"
+                oninput="handleSearch(this.value)"
+                placeholder="Ürün, kategori, marka ara"
+                class="w-full bg-transparent text-[14px] text-gray-800 placeholder-gray-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Teslimat Adresi Seçici (1. Görseldeki Konum İkonu + Altı Çizgili İlçe) -->
+          <button type="button" onclick="openAddressModal()" class="hidden lg:flex items-center gap-2 px-2 py-1.5 text-left transition-colors cursor-pointer shrink-0 group">
+            <svg class="w-6 h-6 text-gray-800 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-11a7 7 0 1114 0c0 5.314-7 11-7 11z"/>
+              <circle cx="12" cy="10" r="2.5" stroke-width="1.9"/>
+            </svg>
+            <div>
+              <div class="text-[9.5px] font-bold text-gray-500 uppercase tracking-wide leading-none">TESLİMAT ADRESİ</div>
+              <div id="desktop-address-label" class="text-[12.5px] font-bold text-gray-900 underline decoration-gray-400 mt-0.5">
+                İstanbul/Küçükç...
+              </div>
+            </div>
+          </button>
+
+          <!-- Sağ İkonlar: Sepet (Lime Rozetli) + Favori Kalp + W Avatar -->
+          <div class="flex items-center gap-4 shrink-0">
+            <button type="button" onclick="toggleCartDrawer(true)" class="relative p-1.5 text-gray-900 hover:text-[#d41ca3] transition-colors cursor-pointer" title="Sepetim">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"/>
+              </svg>
+              <span id="desktop-cart-badge" class="absolute -top-1 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[#e2ff32] border border-gray-300 text-gray-950 font-extrabold text-[11px] flex items-center justify-center">2</span>
+            </button>
+
+            <button type="button" onclick="toggleFavoritesFilter()" class="relative p-1.5 text-gray-900 hover:text-[#d41ca3] transition-colors cursor-pointer" title="Favorilerim">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>
+              <span id="fav-count-badge" class="hidden">2</span>
+            </button>
+
+            <button type="button" onclick="openAccountModal()" class="w-9 h-9 rounded-full bg-[#27272a] text-white font-bold text-sm flex items-center justify-center hover:bg-[#5d3ebc] transition-colors cursor-pointer" title="Hesabım">
+              W
+            </button>
+          </div>
+
+        </div>
+
+        <!-- 9 Ana Kategori Barı -->
+        <div class="border-t border-gray-100 bg-white">
+          <div class="max-w-[1240px] mx-auto px-4">
+            <nav class="flex items-center justify-between overflow-x-auto no-scrollbar" id="desktop-cat-nav">
+              <button type="button" data-cat="all" onclick="filterByCategory('all')" class="cat-nav-item active flex items-center gap-2 py-2.5 px-3 border-b-2 border-[#d41ca3] text-[#18181b] font-bold text-[12.5px] whitespace-nowrap cursor-pointer">
+                <span>🔥</span><span>Tüm Kategoriler</span>
+              </button>
+              <button type="button" data-cat="moda" onclick="filterByCategory('moda')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>👗</span><span>Moda</span>
+              </button>
+              <button type="button" data-cat="elektronik" onclick="filterByCategory('elektronik')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>💻</span><span>Elektronik</span>
+              </button>
+              <button type="button" data-cat="ev" onclick="filterByCategory('ev')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>🛋️</span><span>Ev &amp; Yaşam</span>
+              </button>
+              <button type="button" data-cat="anne" onclick="filterByCategory('anne')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>🍼</span><span>Anne &amp; Bebek</span>
+              </button>
+              <button type="button" data-cat="kozmetik" onclick="filterByCategory('kozmetik')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>💄</span><span>Kozmetik &amp; Kişisel Bakım</span>
+              </button>
+              <button type="button" data-cat="mucevher" onclick="filterByCategory('mucevher')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>⌚</span><span>Mücevher &amp; Saat</span>
+              </button>
+              <button type="button" data-cat="spor" onclick="filterByCategory('spor')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>🏀</span><span>Spor &amp; Outdoor</span>
+              </button>
+              <button type="button" data-cat="otomotiv" onclick="filterByCategory('otomotiv')" class="cat-nav-item flex items-center gap-2 py-2.5 px-3 border-b-2 border-transparent hover:border-[#d41ca3] text-gray-700 font-medium text-[12.5px] whitespace-nowrap transition-colors cursor-pointer">
+                <span>🚗</span><span>Otomotiv &amp; Motosiklet</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      <!-- 1.B INTERAKTİF HERO SLIDER + SAĞ GÜNÜN FIRSAT KARTI -->
+      <section class="max-w-[1240px] mx-auto px-4 pt-4 pb-2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-9 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs flex flex-col justify-between">
+            <div id="hero-slide-stage" class="relative h-[320px] sm:h-[345px] p-8 sm:p-10 flex items-center justify-between text-white overflow-hidden transition-all duration-300" style="background: linear-gradient(125deg, #3b1d8f 0%, #5d3ebc 52%, #8b5cf6 100%);">
+              <div class="max-w-lg space-y-3.5 relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffd100] text-slate-950 font-extrabold text-xs">
+                  <span id="hero-badge">🐞 KASIM GİBİ KASIM FIRSATLARI</span>
+                </div>
+                <h1 id="hero-title" class="text-3xl sm:text-4xl font-black leading-tight tracking-tight">
+                  Elektronikten Modaya Sepette Ek %35 İndirim + Kupon Fırsatı!
+                </h1>
+                <p id="hero-desc" class="text-sm text-purple-100 leading-relaxed">
+                  Seçili binlerce üründe peşin fiyatına 6 taksit, aynı gün ücretsiz kargo ve anında 500 TL'ye varan kupon yağmuru başladı.
+                </p>
+                <div class="pt-1 flex flex-wrap items-center gap-3">
+                  <button type="button" onclick="document.getElementById('banner-overlay-carousels-section').scrollIntoView({behavior:'smooth'})" class="px-6 py-2.5 rounded-full bg-[#e2ff32] hover:bg-lime-300 text-slate-950 font-black text-xs shadow-lg transition-transform hover:scale-105 cursor-pointer">
+                    Kampanyaları İncele →
+                  </button>
+                  <button type="button" onclick="collectCoupon('N11MEGA500', 500)" class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs backdrop-blur-xs cursor-pointer">
+                    🎟️ 500 TL Kuponu Al
+                  </button>
+                </div>
+              </div>
+
+              <div class="hidden md:flex items-center justify-center relative z-10">
+                <div class="w-[255px] h-[255px] rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 flex flex-col justify-between shadow-2xl">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#ef233c] text-white font-black text-xs">%35 İNDİRİM</span>
+                    <span class="text-xs font-bold text-[#ffd100]">★ 4.9 (1.420)</span>
+                  </div>
+                  <img id="hero-img" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80" alt="Kampanya Ürünü" class="w-full h-[135px] object-cover rounded-2xl my-1.5" />
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-[11px] text-purple-200 line-through">54.999 TL</div>
+                      <div class="text-lg font-black text-[#ffd100]">46.749 TL</div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-white text-[#5d3ebc] font-extrabold text-xs">İncele</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 bg-white border-t border-gray-100 divide-x divide-gray-100">
+              
+                <button type="button" onclick="setHeroSlide(0)" class="hero-tab-btn bg-[#fdf4fb] text-[#d41ca3] border-t-2 border-[#d41ca3] py-2.5 px-3 text-left transition-colors cursor-pointer">
+                  <div class="text-xs font-extrabold truncate">Kasım Gibi Kasım</div>
+                  <div class="text-[10.5px] opacity-75 truncate">Sepette %35 İndirim</div>
+                </button>
+              
+                <button type="button" onclick="setHeroSlide(1)" class="hero-tab-btn text-gray-600 hover:bg-gray-50 py-2.5 px-3 text-left transition-colors cursor-pointer">
+                  <div class="text-xs font-extrabold truncate">Aracını Kışa Hazırla</div>
+                  <div class="text-[10.5px] opacity-75 truncate">%15 Sepette İndirim</div>
+                </button>
+              
+                <button type="button" onclick="setHeroSlide(2)" class="hero-tab-btn text-gray-600 hover:bg-gray-50 py-2.5 px-3 text-left transition-colors cursor-pointer">
+                  <div class="text-xs font-extrabold truncate">Çizmeler & Botlar</div>
+                  <div class="text-[10.5px] opacity-75 truncate">Peşin Fiyatına 3 Taksit</div>
+                </button>
+              
+                <button type="button" onclick="setHeroSlide(3)" class="hero-tab-btn text-gray-600 hover:bg-gray-50 py-2.5 px-3 text-left transition-colors cursor-pointer">
+                  <div class="text-xs font-extrabold truncate">Miniklerin Kışlık Stili</div>
+                  <div class="text-[10.5px] opacity-75 truncate">Yeni Sezon Ürünler</div>
+                </button>
+              
+                <button type="button" onclick="setHeroSlide(4)" class="hero-tab-btn text-gray-600 hover:bg-gray-50 py-2.5 px-3 text-left transition-colors cursor-pointer">
+                  <div class="text-xs font-extrabold truncate">Ev & Küçük Ev Aletleri</div>
+                  <div class="text-[10.5px] opacity-75 truncate">500 TL Kupon Yağmuru</div>
+                </button>
+              
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 bg-white rounded-2xl border-2 border-[#5d3ebc] p-4 flex flex-col justify-between shadow-2xs relative overflow-hidden">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-[#5d3ebc] text-white font-extrabold text-[11px]">⚡ GÜNÜN YILDIZI</span>
+              <span class="text-xs font-mono font-extrabold text-[#ef233c]" id="deal-mini-timer">04:38:19</span>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-gray-50 p-2.5 flex items-center justify-center">
+              <img src="https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=500&q=80" alt="Dyson V15" class="h-[145px] w-full object-cover rounded-lg" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#ef233c] text-white font-black text-[11px]">-%24</span>
+            </div>
+            <div class="my-1.5">
+              <div class="text-[11px] font-bold text-[#00b96b]">✓ Ücretsiz Kargo • Yarın Kapında</div>
+              <h3 class="text-xs font-bold text-gray-800 line-clamp-2 mt-0.5">Dyson V15 Detect Absolute Kablosuz Süpürge Lazer Başlıklı</h3>
+            </div>
+            <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-gray-400 line-through">32.999 TL</div>
+                <div class="text-base font-black text-[#5d3ebc]">24.999 TL</div>
+              </div>
+              <button type="button" onclick="addToCart('dyson-v15')" class="px-3.5 py-2 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-xs cursor-pointer">
+                + Sepete Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           1.C BANNER ALTI KATEGORİ TAB CAROUSEL ("Yeni Mağazalardan Ürünler")
+           =================================================================== -->
+      <section id="yeni-magazalar-carousel" class="max-w-[1240px] mx-auto px-4 py-4">
+        <div class="bg-white rounded-2xl border border-gray-200/90 p-5 sm:p-6 shadow-2xs relative">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[20px] sm:text-[22px] font-bold text-[#1f1f1f] tracking-tight">
+              Yeni Mağazalardan Ürünler
+            </h2>
+            <a href="javascript:void(0)" onclick="selectTabCarouselCategory('all')" class="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#c91f9c] hover:text-[#9d1579] transition-colors">
+              <span>Tümünü Gör</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <!-- Kategori Tab Pill Carousel -->
+          <div class="relative mb-5">
+            <button
+              type="button"
+              onclick="scrollTabPillStrip(-260)"
+              id="tab-pill-prev-btn"
+              class="hidden absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#d41ca3] cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <div id="tab-pill-scroll-track" onscroll="updateTabPillArrows()" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pr-12 scroll-smooth">
+              
+                <button
+                  type="button"
+                  data-tab-pill="all"
+                  onclick="selectTabCarouselCategory('all')"
+                  class="n11-cat-pill active"
+                >
+                  Tümü
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="kuponlu"
+                  onclick="selectTabCarouselCategory('kuponlu')"
+                  class="n11-cat-pill "
+                >
+                  Kuponlu Ürün
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="indirimli"
+                  onclick="selectTabCarouselCategory('indirimli')"
+                  class="n11-cat-pill "
+                >
+                  İndirimli Ürün
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="cok-al"
+                  onclick="selectTabCarouselCategory('cok-al')"
+                  class="n11-cat-pill "
+                >
+                  Çok Al Az Öde
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="moda"
+                  onclick="selectTabCarouselCategory('moda')"
+                  class="n11-cat-pill "
+                >
+                  Moda
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="elektronik"
+                  onclick="selectTabCarouselCategory('elektronik')"
+                  class="n11-cat-pill "
+                >
+                  Elektronik
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="ev"
+                  onclick="selectTabCarouselCategory('ev')"
+                  class="n11-cat-pill "
+                >
+                  Ev & Yaşam
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="anne"
+                  onclick="selectTabCarouselCategory('anne')"
+                  class="n11-cat-pill "
+                >
+                  Anne & Bebek
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="kozmetik"
+                  onclick="selectTabCarouselCategory('kozmetik')"
+                  class="n11-cat-pill "
+                >
+                  Kozmetik & Kişisel Bakım
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="mucevher"
+                  onclick="selectTabCarouselCategory('mucevher')"
+                  class="n11-cat-pill "
+                >
+                  Mücevher & Saat
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="spor"
+                  onclick="selectTabCarouselCategory('spor')"
+                  class="n11-cat-pill "
+                >
+                  Spor & Outdoor
+                </button>
+              
+                <button
+                  type="button"
+                  data-tab-pill="otomotiv"
+                  onclick="selectTabCarouselCategory('otomotiv')"
+                  class="n11-cat-pill "
+                >
+                  Otomotiv & Motosiklet
+                </button>
+              
+            </div>
+
+            <button
+              type="button"
+              onclick="scrollTabPillStrip(260)"
+              id="tab-pill-next-btn"
+              class="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#d41ca3] transition-transform hover:scale-105 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- 5 Sütunlu Ürün Carousel -->
+          <div class="relative">
+            <button
+              type="button"
+              onclick="scrollNewStoreProducts(-480)"
+              class="absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#d41ca3] cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <div id="new-store-carousel-track" class="flex items-stretch gap-3.5 overflow-x-auto no-scrollbar scroll-smooth py-1">
+              <!-- JS ile doldurulur -->
+            </div>
+
+            <button
+              type="button"
+              onclick="scrollNewStoreProducts(480)"
+              class="absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:text-[#d41ca3] cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           1.D KATEGORİ BAZLI BANNER ÜSTÜ BİNDİRME MARKA + ÜRÜN CAROUSEL BLOKLARI
+           (1., 2., 3. ve 4. Görsellerdeki Birebir n11 Tasarımı:
+            Sol: Kampanya Görseli + Hotspot Noktaları + KASIM GİBİ KASIM Rozeti
+            Sağ Üst: Yuvarlak Marka Logoları Carousel (< > oklarıyla)
+            Sağ Alt: Banner Üstü Bindirmeli Ürün Kartları Carousel (< > oklarıyla))
+           =================================================================== -->
+      <section id="banner-overlay-carousels-section" class="max-w-[1240px] mx-auto px-4 py-2 space-y-6">
+        <div id="desktop-banner-overlay-container" class="space-y-6">
+          <!-- JS ile 3 Kategori Kampanya Banner Bloğu ("Aracını Kışa Hazırla", "Çizmeler & Botlarda", "Miniklerin Kışlık Stili") render edilir -->
+        </div>
+      </section>
+
+      <!-- 1.E KUPON YAĞMURU ŞERİDİ -->
+      <section id="kuponlar-section" class="max-w-[1240px] mx-auto px-4 py-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🎟️</span>
+            <h2 class="text-base font-extrabold text-gray-900">Tıkla Kupon Kazan</h2>
+            <span class="text-xs text-gray-500 hidden sm:inline">• Kuponları toplayın, sepette otomatik indirim uygulansın!</span>
+          </div>
+          <span id="active-coupon-indicator" class="text-xs font-bold text-[#5d3ebc]">Aktif Kupon: Yok</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+            <div class="coupon-ticket p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-[#f3f0fe] text-[#5d3ebc] font-bold text-[10px] mb-1">Tüm Kategoriler</span>
+                <div class="text-xl font-black text-[#5d3ebc] leading-none">150 TL <span class="text-xs font-bold text-gray-700">İndirim</span></div>
+                <div class="text-[11px] text-gray-500 mt-1">Alt Limit: <strong>1.000 TL</strong> • Kod: <span class="font-mono font-bold text-gray-800">MERHABA150</span></div>
+              </div>
+              <button
+                type="button"
+                id="cp-btn-MERHABA150"
+                onclick="collectCoupon('MERHABA150', 150)"
+                class="px-3.5 py-2 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-xs shrink-0 transition-colors cursor-pointer"
+              >
+                Kuponu Al
+              </button>
+            </div>
+          
+            <div class="coupon-ticket p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-[#f3f0fe] text-[#5d3ebc] font-bold text-[10px] mb-1">Moda & Kozmetik</span>
+                <div class="text-xl font-black text-[#5d3ebc] leading-none">300 TL <span class="text-xs font-bold text-gray-700">İndirim</span></div>
+                <div class="text-[11px] text-gray-500 mt-1">Alt Limit: <strong>2.500 TL</strong> • Kod: <span class="font-mono font-bold text-gray-800">SUPER300</span></div>
+              </div>
+              <button
+                type="button"
+                id="cp-btn-SUPER300"
+                onclick="collectCoupon('SUPER300', 300)"
+                class="px-3.5 py-2 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-xs shrink-0 transition-colors cursor-pointer"
+              >
+                Kuponu Al
+              </button>
+            </div>
+          
+            <div class="coupon-ticket p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-[#f3f0fe] text-[#5d3ebc] font-bold text-[10px] mb-1">Elektronik & Ev</span>
+                <div class="text-xl font-black text-[#5d3ebc] leading-none">500 TL <span class="text-xs font-bold text-gray-700">İndirim</span></div>
+                <div class="text-[11px] text-gray-500 mt-1">Alt Limit: <strong>5.000 TL</strong> • Kod: <span class="font-mono font-bold text-gray-800">N11MEGA500</span></div>
+              </div>
+              <button
+                type="button"
+                id="cp-btn-N11MEGA500"
+                onclick="collectCoupon('N11MEGA500', 500)"
+                class="px-3.5 py-2 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-xs shrink-0 transition-colors cursor-pointer"
+              >
+                Kuponu Al
+              </button>
+            </div>
+          
+            <div class="coupon-ticket p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded bg-[#f3f0fe] text-[#5d3ebc] font-bold text-[10px] mb-1">Oto Aksesuar</span>
+                <div class="text-xl font-black text-[#5d3ebc] leading-none">750 TL <span class="text-xs font-bold text-gray-700">İndirim</span></div>
+                <div class="text-[11px] text-gray-500 mt-1">Alt Limit: <strong>7.500 TL</strong> • Kod: <span class="font-mono font-bold text-gray-800">OTOMOTIV750</span></div>
+              </div>
+              <button
+                type="button"
+                id="cp-btn-OTOMOTIV750"
+                onclick="collectCoupon('OTOMOTIV750', 750)"
+                class="px-3.5 py-2 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-xs shrink-0 transition-colors cursor-pointer"
+              >
+                Kuponu Al
+              </button>
+            </div>
+          
+        </div>
+      </section>
+
+      <!-- 1.F SÜPER FIRSATLAR VİTRİNİ -->
+      <section id="super-firsatlar" class="max-w-[1240px] mx-auto px-4 py-4">
+        <div class="rounded-3xl p-5 sm:p-6 shadow-md" style="background: linear-gradient(135deg, #472b9c 0%, #5d3ebc 60%, #7c3aed 100%);">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5 text-white">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#ffd100] text-slate-950 flex items-center justify-center font-black text-xl shadow-sm">⚡</div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
+                  <span>Süper Fırsatlar</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#ef233c] text-white text-[11px] font-extrabold">SINIRLI STOK</span>
+                </h2>
+                <p class="text-xs text-purple-200">Her gün yenilenen kaçırılmayacak fiyatlar, sepette ek indirimlerle!</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-purple-200 font-semibold mr-1">Bitişe Kalan Süre:</span>
+              <div class="w-9 h-9 rounded-xl bg-white text-[#5d3ebc] font-mono font-black text-sm flex items-center justify-center shadow" id="timer-h">04</div>
+              <span class="font-black text-white">:</span>
+              <div class="w-9 h-9 rounded-xl bg-white text-[#5d3ebc] font-mono font-black text-sm flex items-center justify-center shadow" id="timer-m">38</div>
+              <span class="font-black text-white">:</span>
+              <div class="w-9 h-9 rounded-xl bg-[#ffd100] text-slate-950 font-mono font-black text-sm flex items-center justify-center shadow" id="timer-s">19</div>
+            </div>
+          </div>
+
+          <div id="super-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- 1.G TÜM ÜRÜNLER & KATEGORİ VİTRİNİ -->
+      <section class="max-w-[1240px] mx-auto px-4 py-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="catalog-section-title" class="text-lg sm:text-xl font-black text-gray-900">Öne Çıkan Vitrin Ürünleri</h2>
+            <p id="catalog-section-sub" class="text-xs text-gray-500">Yüksek puanlı, aynı gün kargo ve sepette ek indirimli ürünler</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="filterByCategory('all')" class="px-3.5 py-1.5 rounded-full bg-[#5d3ebc] text-white text-xs font-bold cursor-pointer">Tümü</button>
+            <button type="button" onclick="filterByBadge('Ücretsiz Kargo')" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 cursor-pointer">🚚 Ücretsiz Kargo</button>
+            <button type="button" onclick="filterByBadge('Sepette Ek İndirim')" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 cursor-pointer">🏷️ Sepette İndirim</button>
+            <select id="desktop-sort-select" onchange="handleSort(this.value)" class="h-8 px-3 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-700">
+              <option value="populer">Akıllı Sıralama (Popüler)</option>
+              <option value="fiyat-artan">Fiyat: En Düşük</option>
+              <option value="fiyat-azalan">Fiyat: En Yüksek</option>
+              <option value="indirim">İndirim Oranı</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="desktop-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- 1.H FOOTER -->
+      <footer class="bg-gray-50 border-t border-gray-200 mt-10">
+        <div class="max-w-[1240px] mx-auto px-4 py-8">
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+            <div class="flex items-center gap-2">
+              <span class="font-black text-[#18181b] text-base">n11</span>
+              <span>Konsept Mağaza Teması • EntegreShop v5.2.1 Altyapısı ile Güçlendirilmiştir.</span>
+            </div>
+            <div class="flex items-center gap-3 font-semibold text-gray-600">
+              <span>PayTR</span>•<span>iyzico</span>•<span>Garanti BBVA</span>•<span>İş Bankası</span>•<span>Yapı Kredi</span>•<span>Akbank</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- ===================================================================
+         2. MOBİL (MOBILE APP / 390px) n11 SİMÜLATÖR GÖRÜNÜMÜ
+         (5. Görsel İle Birebir Aynı Beyaz Üst Header + Banner Üstü Marka & Ürün Carousel)
+         =================================================================== -->
+    <div id="mobile-view-wrapper" class="hidden py-6 px-4 flex flex-col items-center justify-start">
+      <div class="mb-3 text-center">
+        <span class="px-3 py-1 rounded-full bg-[#d41ca3]/10 text-[#d41ca3] font-extrabold text-xs">
+          📱 5. Görsel Birebir Mobil Görünüm (n11 Header + Banner Üstü Marka &amp; Ürün Carousel)
+        </span>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+
+        <!-- 5. Görseldeki Birebir Beyaz Mobil Header (Üstte Ortada n11 + Uğur Böceği, Altta ☰ + Gri Pill Arama + Lime Rozetli Sepet) -->
+        <div class="bg-white pt-6 pb-2.5 px-3.5 shrink-0 border-b border-gray-100 z-20">
+          <!-- Üst Satır: Ortada n11 + Pembe/Mor Uğur Böceği -->
+          <div class="flex items-center justify-center gap-1 mb-2">
+            <span class="text-[24px] font-black tracking-tighter text-[#18181b] leading-none">n11</span>
+            <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#9333ea] via-[#d41ca3] to-[#f43f5e] relative inline-flex items-center justify-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#18181b] absolute top-0.5 left-1"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#18181b] absolute bottom-0.5 right-1"></span>
+            </span>
+          </div>
+
+          <!-- Alt Satır: ☰ Hamburger + Gri Yuvarlak Arama Çubuğu + Sağda Lime Rozetli Sepet -->
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="openAddressModal()" class="p-1 text-gray-800 cursor-pointer" title="Menü / Kategoriler">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+
+            <div class="flex-1 flex items-center bg-[#f3f4f6] rounded-full h-9 px-3.5 text-gray-700">
+              <svg class="w-4 h-4 text-gray-600 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+              <input
+                type="text"
+                id="mobile-search-input"
+                oninput="handleSearch(this.value)"
+                placeholder="Ürün, kategori, marka ara"
+                class="w-full bg-transparent text-[12px] text-gray-800 placeholder-gray-500 focus:outline-none"
+              />
+            </div>
+
+            <button type="button" onclick="toggleCartDrawer(true)" class="relative p-1 text-gray-900 cursor-pointer">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12m-9 0a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"/>
+              </svg>
+              <span id="mobile-cart-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e2ff32] text-gray-950 font-extrabold text-[10px] flex items-center justify-center">2</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobil Kaydırılabilir İçerik Alanı -->
+        <div class="flex-1 overflow-y-auto no-scrollbar pb-16 space-y-3 bg-white">
+
+          <!-- 5. GÖRSEL BİREBİR: MOBİL KATEGORİ BAZLI BANNER ÜSTÜ MARKA + ÜRÜN CAROUSEL BLOKLARI -->
+          <div id="mobile-banner-overlay-container" class="space-y-3">
+            <!-- JS ile 5. görseldeki "Aracını Kışa Hazırla" + "Çizmeler & Botlarda" + "Miniklerin Kışlık Stili" mobil blokları doldurulur -->
+          </div>
+
+          <!-- Mobil Yeni Mağazalardan Ürünler Kategori Tab Carousel -->
+          <div class="px-3 pt-1">
+            <div class="bg-white rounded-2xl border border-gray-200 p-3 shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-[#1f1f1f]">Yeni Mağazalardan Ürünler</span>
+                <span class="text-[10.5px] font-bold text-[#c91f9c]">Tümünü Gör ›</span>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-2.5 pb-0.5">
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="all"
+                    onclick="selectTabCarouselCategory('all')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-[#d41ca3] bg-[#fdf4fb] font-bold text-gray-900"
+                  >
+                    Tümü
+                  </button>
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="kuponlu"
+                    onclick="selectTabCarouselCategory('kuponlu')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600"
+                  >
+                    Kuponlu Ürün
+                  </button>
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="indirimli"
+                    onclick="selectTabCarouselCategory('indirimli')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600"
+                  >
+                    İndirimli Ürün
+                  </button>
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="cok-al"
+                    onclick="selectTabCarouselCategory('cok-al')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600"
+                  >
+                    Çok Al Az Öde
+                  </button>
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="moda"
+                    onclick="selectTabCarouselCategory('moda')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600"
+                  >
+                    Moda
+                  </button>
+                
+                  <button
+                    type="button"
+                    data-mob-tab-pill="elektronik"
+                    onclick="selectTabCarouselCategory('elektronik')"
+                    class="px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600"
+                  >
+                    Elektronik
+                  </button>
+                
+              </div>
+              <div id="mobile-new-store-carousel" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+          </div>
+
+          <!-- Mobil 2 Sütunlu Ürün Grid -->
+          <div class="px-3 pb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-gray-900">Sana Özel Ürünler</span>
+              <span class="text-[11px] text-[#5d3ebc] font-bold">Tümünü Gör →</span>
+            </div>
+            <div id="mobile-catalog-grid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+        </div>
+
+        <!-- Mobil Alt Sabit Tab Bar -->
+        <div class="absolute bottom-0 inset-x-0 h-[56px] bg-white border-t border-gray-200 px-2 flex items-center justify-around z-30">
+          <button type="button" onclick="filterByCategory('all')" class="flex flex-col items-center gap-0.5 text-[#d41ca3] cursor-pointer">
+            <span class="text-sm">🏠</span>
+            <span class="text-[10px] font-extrabold">Ana Sayfa</span>
+          </button>
+          <button type="button" onclick="filterByCategory('otomotiv')" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="text-sm">📂</span>
+            <span class="text-[10px] font-semibold">Kategoriler</span>
+          </button>
+          <button type="button" onclick="toggleCartDrawer(true)" class="flex flex-col items-center gap-0.5 text-gray-700 cursor-pointer">
+            <span class="text-sm">🛒</span>
+            <span class="text-[10px] font-bold">Sepetim</span>
+          </button>
+          <button type="button" onclick="toggleFavoritesFilter()" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="text-sm">🤍</span>
+            <span class="text-[10px] font-semibold">Favorilerim</span>
+          </button>
+          <button type="button" onclick="openAccountModal()" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="text-sm">👤</span>
+            <span class="text-[10px] font-semibold">Hesabım</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================================================
+       CANLI SEPET ÇEKMECESİ (SLIDE-OVER CART DRAWER)
+       =================================================================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 bg-black/50 z-50 flex justify-end">
+    <div class="w-full max-w-[410px] bg-white h-full flex flex-col justify-between shadow-2xl">
+      <div class="p-4 bg-[#5d3ebc] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🛒</span>
+          <div>
+            <div class="text-sm font-extrabold">Sepetim</div>
+            <div class="text-[11px] text-purple-200">Sepette ek indirim &amp; ücretsiz kargo aktif!</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div class="p-4 border-t border-gray-200 bg-gray-50 space-y-3">
+        <div class="flex items-center justify-between text-xs text-gray-600">
+          <span>Kupon İndirimi:</span>
+          <span id="cart-discount-val" class="font-bold text-[#00b96b]">-0 TL</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-black text-gray-900">
+          <span>Ödenecek Tutar:</span>
+          <span id="cart-total-val" class="text-[#5d3ebc]">0 TL</span>
+        </div>
+        <button type="button" onclick="alert('Sipariş ödeme adımına yönlendiriliyorsunuz! (PayTR / iyzico 3D Secure)')" class="w-full py-3.5 rounded-xl bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-extrabold text-xs shadow-lg cursor-pointer">
+          ✓ Alışverişi Tamamla (Güvenli Ödeme)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESLİMAT ADRESİ SEÇİM MODALI -->
+  <div id="address-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-gray-900">📍 Teslimat Adresi Seçin</h3>
+        <button type="button" onclick="closeAddressModal()" class="text-gray-400 hover:text-gray-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <select id="city-select" class="w-full h-10 px-3 rounded-xl border border-gray-300 text-xs font-semibold">
+          <option value="İstanbul/Küçükç...">İstanbul / Küçükçekmece</option>
+          <option value="İstanbul/Şişli">İstanbul / Şişli</option>
+          <option value="İstanbul/Kadıköy">İstanbul / Kadıköy</option>
+          <option value="Ankara/Çankaya">Ankara / Çankaya</option>
+          <option value="İzmir/Karşıyaka">İzmir / Karşıyaka</option>
+        </select>
+        <button type="button" onclick="saveAddressSelection()" class="w-full py-3 rounded-xl bg-[#5d3ebc] text-white font-extrabold text-xs cursor-pointer">
+          ✓ Adresi Güncelle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===================================================================
+       KASIM GİBİ KASIM 3D NEON PEMBE/GÜMÜŞ ROZET HTML
+       =================================================================== */
+    function getKasimBadgeHtml(sizeClass) {
+      return `
+        <div class="${sizeClass || 'w-[126px]'} select-none pointer-events-none drop-shadow-[0_8px_16px_rgba(212,28,163,0.45)]">
+          <div class="relative bg-gradient-to-b from-[#f8fafc] via-[#f5d0fe] to-[#d946ef] p-[2.5px] rounded-xl transform -rotate-2">
+            <div class="bg-gradient-to-br from-[#3b0764] via-[#86198f] to-[#d946ef] rounded-[10px] px-2.5 py-1.5 text-center border border-white/40">
+              <div class="text-[15px] font-black tracking-tighter text-white leading-none drop-shadow">KASIM</div>
+              <div class="inline-block px-1.5 py-0.2 my-0.5 rounded bg-white text-[#86198f] text-[8px] font-black uppercase tracking-widest leading-none">GİBİ</div>
+              <div class="text-[15px] font-black tracking-tighter text-[#f5d0fe] leading-none drop-shadow">KASIM</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===================================================================
+       1., 2., 3., 4. ve 5. GÖRSELLERDEKİ KATEGORİ BAZLI BANNER ÜSTÜ
+       MARKA CAROUSEL + ÜRÜN CAROUSEL VERİ SETİ
+       =================================================================== */
+    const CATEGORY_BANNER_SHOWCASES = [
+      {
+        id: 'oto-kis',
+        title: 'Aracını Kışa Hazırla',
+        titleColor: 'text-white',
+        ctaText: "%15'e Varan Sepette İndirim",
+        ctaColor: 'text-[#e2ff32]',
+        validText: "30 Kasım'a kadar geçerlidir.",
+        validColor: 'text-white/90',
+        desktopBgStyle: 'background: linear-gradient(95deg, #271f19 0%, #4a382b 42%, #685344 100%);',
+        mobileBgStyle: 'background: linear-gradient(180deg, #3b2d22 0%, #635145 48%, #6d5c50 100%);',
+        backdropImg: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=60',
+        heroSceneType: 'automotive',
+        selectedBrand: 'all',
+        brands: [
+          {
+            id: 'tozlu',
+            name: 'TOZLU',
+            bg: '#ffffff',
+            logoHtml: '<div class="w-[70px] bg-[#e11d24] px-1.5 py-1 text-center rounded-xs shadow-2xs"><div class="text-white font-black text-[13px] tracking-tighter leading-none">TOZLU</div><div class="bg-black text-white text-[5px] font-bold mt-0.5 py-0.2 truncate">Madeni Yağlar & Oto</div></div>'
+          },
+          {
+            id: 'mobil',
+            name: 'Mobil',
+            bg: '#ffffff',
+            logoHtml: '<div class="font-black text-[21px] tracking-tight text-[#004b93] leading-none">M<span class="text-[#ed1c24]">o</span>bil<sup class="text-[7px] text-[#004b93]">™</sup></div>'
+          },
+          {
+            id: 'sahler',
+            name: 'SAHLER',
+            bg: '#09090b',
+            logoHtml: '<div class="text-center"><div class="w-6 h-6 mx-auto rounded-full border border-gray-400 text-gray-200 text-xs font-serif flex items-center justify-center mb-0.5">S</div><div class="text-gray-200 font-extrabold text-[11.5px] tracking-widest leading-none">SAHLER</div></div>'
+          },
+          {
+            id: 'super-oto',
+            name: 'SUPER OTO',
+            bg: '#ffffff',
+            logoHtml: '<div class="w-[68px] rounded overflow-hidden border border-gray-800"><div class="bg-[#84cc16] text-white font-black text-[11px] text-center leading-tight py-0.5">SUPER</div><div class="bg-[#18181b] text-white font-black text-[12px] text-center leading-tight py-0.5">OTO</div></div>'
+          },
+          {
+            id: 'goodyear',
+            name: 'GOODYEAR',
+            bg: '#165296',
+            logoHtml: '<div class="text-center px-1"><div class="text-[#ffd100] font-black italic text-[11.5px] tracking-tight leading-none">GOOD⚡YEAR</div><div class="text-white/85 text-[5.5px] font-bold tracking-wider uppercase mt-0.5">CAR ACCESSORIES</div></div>'
+          },
+          {
+            id: 'bosch',
+            name: 'BOSCH',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-[#e11d24] font-black text-[15px] tracking-tight">BOSCH</div>'
+          },
+          {
+            id: 'luxor',
+            name: 'LUXOR',
+            bg: '#18181b',
+            logoHtml: '<div class="text-[#ffd100] font-black text-[13px] tracking-wider">LUXOR</div>'
+          }
+        ],
+        products: [
+          {
+            id: 'oto-motto-antifriz',
+            brand: 'tozlu',
+            title: 'Oto Motto Newada Süper Mavi Antifiriz -56 C 3 Lt Korozyon Önleyici',
+            oldPriceText: '499 TL',
+            oldPriceStrike: true,
+            priceText: '399,20 TL',
+            cartPrice: 399,
+            price: 499,
+            oldPrice: 499,
+            discount: 20,
+            stars: 5,
+            reviews: 5,
+            badgeStyle: 'kuponlu',
+            lowest10Days: true,
+            img: 'https://images.unsplash.com/photo-1635784063388-1ff609e12d7c?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'yigit-aku-60ah',
+            brand: 'super-oto',
+            title: '12 V 60 AH YİĞİT AKÜ Yeni Üretim Tam Bakımsız Kalsiyum Akü',
+            oldPriceText: '3.599 TL',
+            oldPriceStrike: false,
+            priceText: '3.005,60 TL',
+            cartPrice: 3006,
+            price: 3599,
+            oldPrice: 3599,
+            discount: 16,
+            stars: 5,
+            reviews: 9,
+            badgeStyle: 'akakce-iyi-fiyat',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'auhma-jump-starter',
+            brand: 'goodyear',
+            title: 'Auhma A7711 Jump Starter / Akü Takviye Cihazı Dijital Hava Pompalı',
+            oldPriceText: '3.199 TL',
+            oldPriceStrike: false,
+            priceText: '2.349 TL',
+            cartPrice: 2349,
+            price: 3199,
+            oldPrice: 3199,
+            discount: 27,
+            stars: 5,
+            reviews: 84,
+            badgeStyle: 'akakce-iyi-fiyat',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'luxor-kirmizi-antifriz',
+            brand: 'luxor',
+            title: 'Luxor Kimya -42 Kırmızı 5Lt Antifriz 4 Mevsim Organik Radyatör Koruyucu',
+            oldPriceText: '608,25 TL',
+            oldPriceStrike: false,
+            priceText: '565,67 TL',
+            cartPrice: 566,
+            price: 608,
+            oldPrice: 608,
+            discount: 7,
+            stars: 5,
+            reviews: 167,
+            badgeStyle: 'kuponlu',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'fiorino-silecek-seti',
+            brand: 'mobil',
+            title: 'Fiat Fiorino Ön Arka Silecek 2008-2021 Muz Tipi Sessiz Silecek Takımı',
+            oldPriceText: '1.155 TL',
+            oldPriceStrike: false,
+            priceText: '1.108,80 TL',
+            cartPrice: 1109,
+            price: 1155,
+            oldPrice: 1155,
+            discount: 4,
+            stars: 5,
+            reviews: 47,
+            badgeStyle: 'kuponlu',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'bosch-aerotwin-polo',
+            brand: 'bosch',
+            title: 'Bosch Aerotwin Vw Polo Ön Arka Silecek Seti Orijinal Alman Üretimi',
+            oldPriceText: '1.256,20 TL',
+            oldPriceStrike: false,
+            priceText: '1.183,16 TL',
+            cartPrice: 1183,
+            price: 1256,
+            oldPrice: 1256,
+            discount: 6,
+            stars: 5,
+            reviews: 55,
+            badgeStyle: 'iyi-fiyat',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=400&q=80'
+          }
+        ]
+      },
+      {
+        id: 'cizme-bot',
+        title: 'Çizmeler & Botlarda',
+        titleColor: 'text-[#18181b]',
+        ctaText: 'Fırsatları Yakala',
+        ctaColor: 'text-[#d41ca3]',
+        validText: "31 Kasım'a kadar geçerlidir. Fırsat, kupon ve sepette indirim avantajlarını kapsar.",
+        validColor: 'text-slate-700',
+        desktopBgStyle: 'background: linear-gradient(100deg, #eef4fa 0%, #dbe7f3 48%, #c7d9ec 100%);',
+        mobileBgStyle: 'background: linear-gradient(180deg, #e7f0f8 0%, #cbdced 52%, #b8cde3 100%);',
+        heroSceneType: 'boots',
+        selectedBrand: 'all',
+        brands: [
+          {
+            id: 'hotic',
+            name: 'HOTİÇ',
+            bg: '#ffffff',
+            logoHtml: '<div class="font-serif font-bold text-[17px] tracking-widest text-[#7c5832]">HOTİÇ</div>'
+          },
+          {
+            id: 'manijero',
+            name: 'MANIJERO',
+            bg: '#09090b',
+            logoHtml: '<div class="text-white font-bold text-[11.5px] tracking-[0.14em]">MANIJERO</div>'
+          },
+          {
+            id: 'luvi',
+            name: 'LUVİ',
+            bg: '#ffffff',
+            logoHtml: '<div class="font-black text-[20px] tracking-widest text-[#18181b]">LUVİ</div>'
+          },
+          {
+            id: 'derimod',
+            name: 'DERİMOD',
+            bg: '#ffffff',
+            logoHtml: '<div class="w-9 h-9 border-2 border-[#18181b] rotate-45 flex items-center justify-center"><div class="w-4 h-4 border-2 border-[#18181b]"></div></div>'
+          },
+          {
+            id: 'daktors',
+            name: 'DAKTORS',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-center"><div class="text-[8px] text-amber-700 font-bold">★ EST 1988 ★</div><div class="text-[11px] font-black text-[#5c3a21] tracking-wider">DAKTORS</div></div>'
+          },
+          {
+            id: 'ninewest',
+            name: 'NINE WEST',
+            bg: '#18181b',
+            logoHtml: '<div class="text-white font-extrabold text-[10.5px] tracking-widest text-center leading-tight">NINE<br/>WEST</div>'
+          }
+        ],
+        products: [
+          {
+            id: 'manijero-ellinor',
+            brand: 'manijero',
+            title: 'Manijero Ellinor Kadın Hakiki Deri Western Siyah Çizme',
+            oldPriceText: '',
+            oldPriceStrike: false,
+            priceText: '4.999,99 TL',
+            cartPrice: 5000,
+            price: 5000,
+            oldPrice: 5699,
+            discount: 12,
+            stars: 5,
+            reviews: 1,
+            badgeStyle: 'taksit-3',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'luvi-dovena-suet',
+            brand: 'luvi',
+            title: 'Luvi Shoes Dovena Kahverengi Süet Hakiki Deri Kadın Bot',
+            oldPriceText: '3.399 TL',
+            oldPriceStrike: false,
+            priceText: '3.059,10 TL',
+            cartPrice: 3059,
+            price: 3399,
+            oldPrice: 3399,
+            discount: 10,
+            stars: 5,
+            reviews: 14,
+            badgeStyle: 'taksit-3',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'manijero-gitana',
+            brand: 'manijero',
+            title: 'Manijero Gitana Kadın Hakiki Deri Çift Taraflı Fermuarlı Postal Bot',
+            oldPriceText: '',
+            oldPriceStrike: false,
+            priceText: '4.999,99 TL',
+            cartPrice: 5000,
+            price: 5000,
+            oldPrice: 5499,
+            discount: 9,
+            stars: 5,
+            reviews: 8,
+            badgeStyle: 'taksit-3',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'hotic-siyah-cizme',
+            brand: 'hotic',
+            title: 'Hotiç Hakiki Deri Siyah Kadın Topuklu Diz Altı Kışlık Çizme',
+            oldPriceText: '4.299 TL',
+            oldPriceStrike: false,
+            priceText: '3.439,20 TL',
+            cartPrice: 3439,
+            price: 4299,
+            oldPrice: 4299,
+            discount: 20,
+            stars: 5,
+            reviews: 39,
+            badgeStyle: 'kuponlu',
+            lowest10Days: true,
+            img: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=400&q=80'
+          }
+        ]
+      },
+      {
+        id: 'minikler-kis',
+        title: 'Miniklerin Kışlık Stili',
+        titleColor: 'text-white',
+        ctaText: 'Yeni Sezon Ürünler',
+        ctaColor: 'text-[#e2ff32]',
+        validText: "30 Kasım'a kadar geçerlidir. Seçili çocuk giyim ürünlerinde sepette ek indirim.",
+        validColor: 'text-blue-100',
+        desktopBgStyle: 'background: linear-gradient(100deg, #1d56c9 0%, #2b6ee8 50%, #4686f5 100%);',
+        mobileBgStyle: 'background: linear-gradient(180deg, #1d56c9 0%, #2b6ee8 55%, #3b7bf0 100%);',
+        heroSceneType: 'kids',
+        selectedBrand: 'all',
+        brands: [
+          {
+            id: 'panco',
+            name: 'panço',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-center"><div class="text-[#9333ea] text-xs leading-none">🚲</div><div class="text-[#7e22ce] font-extrabold text-[14px] leading-tight">panço</div></div>'
+          },
+          {
+            id: 'cigit',
+            name: 'cigit',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-[#18181b] font-black text-[20px] tracking-tight">cigit</div>'
+          },
+          {
+            id: 'koton',
+            name: 'KOTON',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-[#18181b] font-black text-[14px] tracking-widest">KOTON</div>'
+          },
+          {
+            id: 'defacto',
+            name: 'DeFacto',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-[#18181b] font-bold text-[14px] tracking-tight">DeFacto</div>'
+          },
+          {
+            id: 'uspolo',
+            name: 'U.S. Polo',
+            bg: '#ffffff',
+            logoHtml: '<div class="text-center text-[#1e3a8a] font-serif font-bold text-[10.5px] leading-tight">U.S. POLO<br/>ASSN.</div>'
+          }
+        ],
+        products: [
+          {
+            id: 'panco-pelus-mont',
+            brand: 'panco',
+            title: 'Panço Kız Çocuk Kapüşonlu İçi Polarlı Kışlık Peluş Mont Krem',
+            oldPriceText: '1.899 TL',
+            oldPriceStrike: false,
+            priceText: '1.499,90 TL',
+            cartPrice: 1500,
+            price: 1899,
+            oldPrice: 1899,
+            discount: 21,
+            stars: 5,
+            reviews: 64,
+            badgeStyle: 'kuponlu',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'cigit-kadife-takim',
+            brand: 'cigit',
+            title: 'Cigit Concept Çocuk %100 Pamuklu Kışlık Sweatshirt Eşofman Takımı',
+            oldPriceText: '950 TL',
+            oldPriceStrike: false,
+            priceText: '789,00 TL',
+            cartPrice: 789,
+            price: 950,
+            oldPrice: 950,
+            discount: 17,
+            stars: 5,
+            reviews: 112,
+            badgeStyle: 'iyi-fiyat',
+            lowest10Days: true,
+            img: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'koton-kislik-kazak',
+            brand: 'koton',
+            title: 'Koton Erkek Çocuk Ayıcık Desenli Triko Kışlık Kazak Kahverengi',
+            oldPriceText: '699,99 TL',
+            oldPriceStrike: false,
+            priceText: '559,99 TL',
+            cartPrice: 560,
+            price: 700,
+            oldPrice: 700,
+            discount: 20,
+            stars: 5,
+            reviews: 38,
+            badgeStyle: 'kuponlu',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=400&q=80'
+          },
+          {
+            id: 'defacto-cocuk-bot',
+            brand: 'defacto',
+            title: 'DeFacto Çocuk Su Geçirmez Cırt Cırtlı Kışlık Kar Botu Lacivert',
+            oldPriceText: '1.299 TL',
+            oldPriceStrike: false,
+            priceText: '999,90 TL',
+            cartPrice: 1000,
+            price: 1299,
+            oldPrice: 1299,
+            discount: 23,
+            stars: 5,
+            reviews: 29,
+            badgeStyle: 'taksit-3',
+            lowest10Days: false,
+            img: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&w=400&q=80'
+          }
+        ]
+      }
+    ];
+
+    /* ===================================================================
+       BANNER SOL GÖRSEL KOMPOZİSYONU + HOTSPOT NOKTALARI (◎)
+       =================================================================== */
+    function renderBannerHeroComposition(showcase, isMobile) {
+      if (showcase.heroSceneType === 'automotive') {
+        return `
+          <div class="relative w-full ${isMobile ? 'h-[215px]' : 'h-[285px]'} flex items-end justify-start select-none">
+            <!-- Kış Lastiği Kartı + Hotspot -->
+            <div class="relative z-10 w-[135px] sm:w-[162px] h-[165px] sm:h-[195px] rounded-full bg-gradient-to-tr from-[#18181b] via-[#27272a] to-[#52525b] p-3 shadow-2xl border-4 border-zinc-700 flex items-center justify-center">
+              <div class="w-full h-full rounded-full bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 border-4 border-zinc-800 flex items-center justify-center shadow-inner">
+                <div class="w-6 h-6 rounded-full bg-zinc-700 border-2 border-white"></div>
+              </div>
+              <button type="button" onclick="addToCart('yigit-aku-60ah')" title="Kışlık Oto Ekipmanlarını İncele" class="n11-hotspot-dot ! absolute top-1/2 right-3"></button>
+            </div>
+
+            <!-- Sarı Motor Yağı Bidonu (Shell Helix Stili) + Hotspot -->
+            <div class="relative z-10 -ml-3 mb-4 w-[102px] sm:w-[122px] h-[155px] sm:h-[180px] rounded-2xl bg-gradient-to-b from-[#facc15] via-[#eab308] to-[#ca8a04] p-2.5 shadow-2xl border border-yellow-300 flex flex-col justify-between">
+              <div class="w-8 h-3 rounded bg-red-600 -mt-3.5 ml-1"></div>
+              <div class="bg-white/95 rounded-lg p-1.5 text-left shadow-xs">
+                <div class="text-[9px] font-black text-red-600 uppercase leading-none">Shell</div>
+                <div class="text-[12px] font-black text-slate-900 leading-tight">HELIX</div>
+                <div class="text-[9px] font-extrabold text-sky-700">HX6 10W-40</div>
+              </div>
+              <div class="text-[8px] font-bold text-slate-900 text-right">4L SENTETİK</div>
+              <button type="button" onclick="addToCart('oto-motto-antifriz')" title="Motor Yağı & Bakım Ürünleri" class="n11-hotspot-dot ! absolute top-7 right-3"></button>
+            </div>
+
+            <!-- Gri Süper Antifriz Bidonu -->
+            <div class="relative z-10 -ml-2 mb-2 w-[92px] sm:w-[108px] h-[138px] sm:h-[158px] rounded-2xl bg-gradient-to-b from-slate-300 via-slate-400 to-slate-500 p-2 shadow-2xl border border-slate-200 flex flex-col justify-between">
+              <div class="w-7 h-3 rounded bg-slate-700 -mt-3 ml-1.5"></div>
+              <div class="bg-[#0f172a] rounded-lg p-1.5 text-center text-white">
+                <div class="text-[8px] text-cyan-300 font-bold">❄️ -56°C</div>
+                <div class="text-[9.5px] font-black tracking-tight leading-tight">SÜPER ANTİFRİZ</div>
+              </div>
+              <div class="text-[7.5px] font-extrabold text-slate-900 text-center">3 LT KORUMA</div>
+            </div>
+
+            <!-- Sağ Alt KASIM GİBİ KASIM 3D Rozeti -->
+            <div class="absolute right-1 bottom-1 z-20">
+              ${getKasimBadgeHtml(isMobile ? 'w-[108px]' : 'w-[122px]')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (showcase.heroSceneType === 'boots') {
+        return `
+          <div class="relative w-full ${isMobile ? 'h-[205px]' : 'h-[285px]'} flex items-end justify-start gap-2.5 select-none">
+            <div class="relative rounded-2xl overflow-hidden shadow-xl border-2 border-white w-[115px] sm:w-[138px] h-[155px] sm:h-[195px] bg-white">
+              <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=400&q=80" alt="Süet Bot" class="w-full h-full object-cover" />
+              <button type="button" onclick="addToCart('luvi-dovena-suet')" class="n11-hotspot-dot ! absolute bottom-6 left-1/2 -translate-x-1/2"></button>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-white w-[125px] sm:w-[152px] h-[185px] sm:h-[235px] bg-white">
+              <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=400&q=80" alt="Deri Çizme" class="w-full h-full object-cover" />
+              <button type="button" onclick="addToCart('manijero-ellinor')" class="n11-hotspot-dot ! absolute top-1/2 left-1/2 -translate-x-1/2"></button>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden shadow-xl border-2 border-white w-[108px] sm:w-[132px] h-[140px] sm:h-[170px] bg-white hidden sm:block">
+              <img src="https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=400&q=80" alt="Postal Bot" class="w-full h-full object-cover" />
+            </div>
+            <div class="absolute right-2 bottom-1 z-20">
+              ${getKasimBadgeHtml(isMobile ? 'w-[104px]' : 'w-[118px]')}
+            </div>
+          </div>
+        `;
+      }
+
+      // kids
+      return `
+        <div class="relative w-full ${isMobile ? 'h-[205px]' : 'h-[285px]'} flex items-end justify-start gap-3 select-none">
+          <div class="relative rounded-2xl overflow-hidden shadow-xl border-2 border-white/80 w-[135px] sm:w-[165px] h-[175px] sm:h-[220px] bg-white">
+            <img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=400&q=80" alt="Çocuk Mont" class="w-full h-full object-cover" />
+            <button type="button" onclick="addToCart('panco-pelus-mont')" class="n11-hotspot-dot ! absolute top-1/2 left-1/2 -translate-x-1/2"></button>
+          </div>
+          <div class="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-white/80 w-[135px] sm:w-[165px] h-[185px] sm:h-[235px] bg-white">
+            <img src="https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=400&q=80" alt="Çocuk Kışlık Stil" class="w-full h-full object-cover" />
+            <button type="button" onclick="addToCart('cigit-kadife-takim')" class="n11-hotspot-dot ! absolute bottom-8 right-6"></button>
+          </div>
+          <div class="absolute right-2 bottom-1 z-20">
+            ${getKasimBadgeHtml(isMobile ? 'w-[104px]' : 'w-[118px]')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===================================================================
+       ÜRÜN KARTI SOL ÜST ROZETLERİ (3. ve 5. Görseldeki akakçe + İYİ FİYAT + KUPONLU)
+       =================================================================== */
+    function renderOverlayCardBadges(style) {
+      if (style === 'akakce-iyi-fiyat') {
+        return `
+          <div class="absolute top-2 left-2 z-10 flex flex-col items-center">
+            <div class="w-[48px] h-[48px] rounded-full bg-[#242028] text-white flex flex-col items-center justify-center text-center leading-none shadow-md border border-white/15">
+              <span class="text-[6.5px] font-semibold text-gray-200 lowercase">akakçe</span>
+              <span class="text-[7.5px] font-black text-[#e834be] uppercase mt-0.5">EN İYİ</span>
+              <span class="text-[8px] font-black text-white uppercase">FİYAT</span>
+            </div>
+            <div class="-mt-2 w-[46px] h-[46px] rounded-full bg-[#242028] text-white flex flex-col items-center justify-center text-center leading-none shadow-md border border-white/20">
+              <span class="text-[7px] text-cyan-400 leading-none mb-0.5">★★★</span>
+              <span class="text-[9px] font-black text-white uppercase leading-none">İYİ</span>
+              <span class="text-[8.5px] font-black text-[#e834be] uppercase leading-none mt-0.5">FİYAT</span>
+            </div>
+          </div>
+        `;
+      }
+      if (style === 'iyi-fiyat') {
+        return `
+          <div class="absolute top-2 left-2 z-10 w-[48px] h-[48px] rounded-full bg-[#242028] text-white flex flex-col items-center justify-center text-center leading-none shadow-md">
+            <span class="text-[7px] text-cyan-400 leading-none mb-0.5">★★★</span>
+            <span class="text-[9.5px] font-black text-white uppercase leading-none">İYİ</span>
+            <span class="text-[9px] font-black text-[#e834be] uppercase leading-none mt-0.5">FİYAT</span>
+          </div>
+        `;
+      }
+      if (style === 'taksit-3') {
+        return `
+          <div class="absolute top-2 left-2 z-10 w-[48px] h-[48px] rounded-full bg-[#242028] text-white flex flex-col items-center justify-center text-center leading-none shadow-md">
+            <span class="text-[6.5px] font-bold text-white uppercase">PEŞİN</span>
+            <span class="text-[6.5px] font-bold text-white uppercase">FİYATINA</span>
+            <span class="text-[14px] font-black text-[#e834be] leading-none my-0.5">3</span>
+            <span class="text-[6.8px] font-extrabold text-white uppercase">TAKSİT</span>
+          </div>
+        `;
+      }
+      // kuponlu
+      return `
+        <div class="absolute top-2 left-2 z-10 w-[48px] h-[48px] rounded-full bg-[#242028] text-white flex flex-col items-center justify-center text-center leading-none shadow-md px-1">
+          <span class="text-[7.5px] font-extrabold text-[#e834be] uppercase">KUPONLU</span>
+          <span class="text-[10px] font-black text-white uppercase mt-0.5">ÜRÜN</span>
+        </div>
+      `;
+    }
+
+    /* ===================================================================
+       MASAÜSTÜ VE MOBİL BANNER ÜSTÜ MARKA + ÜRÜN CAROUSEL RENDER
+       =================================================================== */
+    function renderCategoryBannerShowcases() {
+      // 1. MASAÜSTÜ RENDER (1., 2., 3., 4. Görsel Birebir)
+      const deskContainer = document.getElementById('desktop-banner-overlay-container');
+      if (deskContainer) {
+        deskContainer.innerHTML = CATEGORY_BANNER_SHOWCASES.map(sc => {
+          const visibleProducts = sc.selectedBrand === 'all'
+            ? sc.products
+            : sc.products.filter(p => p.brand === sc.selectedBrand);
+          const listToRender = visibleProducts.length > 0 ? visibleProducts : sc.products;
+
+          return `
+            <div class="relative rounded-[16px] overflow-hidden shadow-md border border-gray-200/80" style="${sc.desktopBgStyle}">
+              <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[438px]">
+                
+                <!-- SOL %44: KAMPANYA BAŞLIĞI + GÖRSEL KOMPOZİSYON + HOTSPOT + GEÇERLİLİK -->
+                <div class="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between relative z-10">
+                  <div>
+                    <h2 class="text-[28px] sm:text-[31px] font-extrabold ${sc.titleColor} leading-[1.15] tracking-tight">
+                      ${sc.title}
+                    </h2>
+                    <a href="javascript:void(0)" onclick="selectBannerBrand('${sc.id}', 'all')" class="inline-flex items-center gap-1.5 text-[23px] sm:text-[25px] font-extrabold ${sc.ctaColor} leading-snug mt-0.5 hover:opacity-90 transition-opacity">
+                      <span>${sc.ctaText}</span>
+                      <svg class="w-5 h-5 mt-0.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                    ${sc.selectedBrand !== 'all' ? `
+                      <div class="mt-2">
+                        <button type="button" onclick="selectBannerBrand('${sc.id}', 'all')" class="px-2.5 py-1 rounded-full bg-black/50 text-white text-[11px] font-bold hover:bg-black/70 cursor-pointer">
+                          ✕ Marka Filtresini Temizle (${sc.selectedBrand.toUpperCase()})
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Orta Sol Görsel Sahne + Hotspot Noktaları + KASIM GİBİ KASIM -->
+                  ${renderBannerHeroComposition(sc, false)}
+
+                  <div class="text-[11.5px] font-medium ${sc.validColor} mt-1">
+                    ${sc.validText}
+                  </div>
+                </div>
+
+                <!-- SAĞ %56: BANNER ÜSTÜ BİNDİRME ÜSTTE MARKA CAROUSEL + ALTTA ÜRÜN CAROUSEL -->
+                <div class="lg:col-span-7 py-5 pr-4 pl-4 lg:pl-0 flex flex-col justify-between relative z-10">
+                  
+                  <!-- ÜST SATIR: YUVARLAK MARKA CAROUSEL (2. Görsel Birebir) -->
+                  <div class="relative mb-3.5 px-2">
+                    <button
+                      type="button"
+                      onclick="scrollBannerTrack('brand-track-${sc.id}', -240)"
+                      class="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center text-gray-800 hover:text-[#d41ca3] cursor-pointer"
+                      title="Önceki Markalar"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+
+                    <div id="brand-track-${sc.id}" class="flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth px-6 py-1">
+                      ${sc.brands.map(br => `
+                        <button
+                          type="button"
+                          onclick="selectBannerBrand('${sc.id}', '${br.id}')"
+                          class="n11-brand-medallion ${sc.selectedBrand === br.id ? 'active-brand' : ''}"
+                          style="background:${br.bg}"
+                          title="${br.name} ürünlerini filtrele"
+                        >
+                          ${br.logoHtml}
+                        </button>
+                      `).join('')}
+                    </div>
+
+                    <button
+                      type="button"
+                      onclick="scrollBannerTrack('brand-track-${sc.id}', 240)"
+                      class="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center text-gray-800 hover:text-[#d41ca3] cursor-pointer"
+                      title="Sonraki Markalar"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+
+                  <!-- ALT SATIR: BANNER ÜSTÜ BİNDİRME ÜRÜN KARTLARI CAROUSEL (3. ve 4. Görsel Birebir) -->
+                  <div class="relative px-2">
+                    <button
+                      type="button"
+                      onclick="scrollBannerTrack('prod-track-${sc.id}', -380)"
+                      class="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-800 hover:text-[#d41ca3] cursor-pointer"
+                      title="Önceki Ürünler"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+
+                    <div id="prod-track-${sc.id}" class="flex items-stretch gap-3 overflow-x-auto no-scrollbar scroll-smooth px-4 py-1">
+                      ${listToRender.map(item => {
+                        const isFav = favorites.has(item.id);
+                        return `
+                          <div class="min-w-[196px] max-w-[196px] bg-white rounded-[10px] shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between shrink-0 group">
+                            <div>
+                              <!-- Ürün Görseli + Sol Üst Rozet + Sağ Üst Kalp -->
+                              <div class="relative h-[156px] bg-white p-2.5 flex items-center justify-center">
+                                ${renderOverlayCardBadges(item.badgeStyle)}
+                                <button
+                                  type="button"
+                                  onclick="toggleFavorite('${item.id}')"
+                                  class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white shadow border border-gray-100 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+                                >
+                                  ${isFav
+                                    ? '<svg class="w-4 h-4 text-[#ef233c] fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+                                    : '<svg class="w-4 h-4 text-gray-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>'
+                                  }
+                                </button>
+                                <img src="${item.img}" alt="${item.title}" class="w-full h-[132px] object-contain group-hover:scale-105 transition-transform duration-300" />
+                              </div>
+
+                              <!-- Siyah ÜCRETSİZ KARGO Şeridi -->
+                              <div class="bg-[#1f1f1f] text-white text-[10.5px] font-extrabold tracking-wider uppercase py-1 text-center">
+                                ÜCRETSİZ KARGO
+                              </div>
+
+                              <!-- Başlık + Yıldız + 10 Günün En Düşük Fiyatı -->
+                              <div class="px-3 pt-2.5">
+                                <h3 class="text-[12.5px] text-[#2b2b2b] font-normal leading-[1.32] line-clamp-2 min-h-[33px]">
+                                  ${item.title}
+                                </h3>
+                                ${renderBlackStarsHtml(item.stars, item.reviews)}
+                                ${item.lowest10Days ? `
+                                  <div class="mt-1 px-2 py-0.5 rounded bg-[#e2ff32] text-[#141414] text-[10px] font-extrabold inline-flex items-center gap-1 leading-tight">
+                                    <span>︾</span><span>10 günün en düşük fiyatı!</span>
+                                  </div>
+                                ` : '<div class="h-[18px] mt-1"></div>'}
+                              </div>
+                            </div>
+
+                            <!-- Alt SEPETTE Fiyat Bloğu (3. Görsel Birebir) -->
+                            <div onclick="addToCart('${item.id}')" class="px-3 pb-3 pt-2 cursor-pointer group/price" title="Sepete Ekle">
+                              ${item.oldPriceText ? `
+                                <div class="text-[11.5px] text-gray-500 ${item.oldPriceStrike ? 'line-through' : ''} leading-none">${item.oldPriceText}</div>
+                                <div class="text-[10px] font-extrabold text-[#d41ca3] uppercase tracking-wide mt-0.5 leading-tight">SEPETTE</div>
+                              ` : '<div class="h-[24px]"></div>'}
+                              <div class="flex items-center justify-between">
+                                <span class="text-[16px] font-extrabold text-[#111111] tracking-tight group-hover/price:text-[#5d3ebc]">${item.priceText}</span>
+                                <span class="w-6 h-6 rounded-md bg-gray-100 group-hover/price:bg-[#5d3ebc] group-hover/price:text-white text-gray-700 text-xs font-bold flex items-center justify-center transition-colors">+</span>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <button
+                      type="button"
+                      onclick="scrollBannerTrack('prod-track-${sc.id}', 380)"
+                      class="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-800 hover:text-[#d41ca3] cursor-pointer"
+                      title="Sonraki Ürünler"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. MOBİL RENDER (5. Görsel Birebir: Üstte Başlık + Paylaş İkonu + Görsel Sahne + Ortada Yuvarlak Marka Carousel + Altta 3'lü Ürün Carousel)
+      const mobContainer = document.getElementById('mobile-banner-overlay-container');
+      if (mobContainer) {
+        mobContainer.innerHTML = CATEGORY_BANNER_SHOWCASES.map(sc => {
+          const visibleProducts = sc.selectedBrand === 'all'
+            ? sc.products
+            : sc.products.filter(p => p.brand === sc.selectedBrand);
+          const listToRender = visibleProducts.length > 0 ? visibleProducts : sc.products;
+
+          return `
+            <div class="w-full overflow-hidden pb-4" style="${sc.mobileBgStyle}">
+              <!-- Üst Başlık + Sağ Üst Paylaş İkonu (5. Görseldeki gibi) -->
+              <div class="px-3.5 pt-4 flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-[20px] font-extrabold ${sc.titleColor} leading-tight tracking-tight">${sc.title}</h3>
+                  <div class="inline-flex items-center gap-1 text-[17px] font-extrabold ${sc.ctaColor} leading-snug">
+                    <span>${sc.ctaText}</span>
+                    <span>›</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="alert('Kampanya bağlantısı panoya kopyalandı!')"
+                  class="w-8 h-8 rounded-full bg-white text-gray-800 shadow flex items-center justify-center shrink-0 cursor-pointer"
+                  title="Paylaş"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Görsel Sahne + Hotspot + KASIM GİBİ KASIM -->
+              <div class="px-3.5 pt-1">
+                ${renderBannerHeroComposition(sc, true)}
+                <div class="text-[10.5px] ${sc.validColor} mt-1.5 mb-2.5">${sc.validText}</div>
+              </div>
+
+              <!-- Orta Satır: Yatay Kaydırılabilir Yuvarlak Marka Carousel (5. Görsel Birebir) -->
+              <div class="flex items-center gap-3 overflow-x-auto no-scrollbar px-3.5 py-1.5 mb-2.5">
+                ${sc.brands.map(br => `
+                  <button
+                    type="button"
+                    onclick="selectBannerBrand('${sc.id}', '${br.id}')"
+                    class="w-[74px] h-[74px] rounded-full border-[3px] ${sc.selectedBrand === br.id ? 'border-[#e2ff32] scale-105' : 'border-white'} shadow-md shrink-0 overflow-hidden flex items-center justify-center transition-transform cursor-pointer"
+                    style="background:${br.bg}"
+                  >
+                    <div class="scale-90">${br.logoHtml}</div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Alt Satır: Yatay Kaydırılabilir 3'lü Ürün Kartları (5. Görseldeki Luxor / Fiat Fiorino / Bosch Aerotwin Düzeni) -->
+              <div class="flex items-stretch gap-2 overflow-x-auto no-scrollbar px-3">
+                ${listToRender.map(item => `
+                  <div onclick="addToCart('${item.id}')" class="min-w-[114px] max-w-[114px] bg-white rounded-[9px] shadow overflow-hidden flex flex-col justify-between shrink-0 cursor-pointer">
+                    <div>
+                      <div class="relative h-[96px] p-1.5 bg-white flex items-center justify-center">
+                        <div class="scale-[0.68] origin-top-left absolute top-1 left-1 z-10">
+                          ${renderOverlayCardBadges(item.badgeStyle)}
+                        </div>
+                        <span class="absolute top-1.5 right-1.5 text-gray-700 text-xs">♡</span>
+                        <img src="${item.img}" alt="${item.title}" class="w-full h-[78px] object-contain" />
+                      </div>
+                      <div class="bg-[#1f1f1f] text-white text-[8px] font-extrabold uppercase py-0.5 text-center tracking-wide">
+                        ÜCRETSİZ KARGO
+                      </div>
+                      <div class="p-1.5">
+                        <div class="text-[10px] text-[#2b2b2b] leading-[1.25] line-clamp-2 h-[25px]">${item.title}</div>
+                        <div class="text-[9px] text-[#18181b] mt-1">★★★★★ <span class="text-gray-400">(${item.reviews})</span></div>
+                      </div>
+                    </div>
+                    <div class="px-1.5 pb-2 pt-0.5">
+                      ${item.oldPriceText ? `
+                        <div class="text-[9.5px] text-gray-500 leading-none">${item.oldPriceText}</div>
+                        <div class="text-[8px] font-extrabold text-[#d41ca3] uppercase mt-0.5 leading-none">SEPETTE</div>
+                      ` : ''}
+                      <div class="text-[12px] font-extrabold text-[#111] mt-0.5 leading-tight">${item.priceText}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectBannerBrand(showcaseId, brandId) {
+      const sc = CATEGORY_BANNER_SHOWCASES.find(s => s.id === showcaseId);
+      if (!sc) return;
+      sc.selectedBrand = sc.selectedBrand === brandId ? 'all' : brandId;
+      renderCategoryBannerShowcases();
+    }
+
+    function scrollBannerTrack(trackId, delta) {
+      const el = document.getElementById(trackId);
+      if (el) el.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    /* ===================================================================
+       BANNER ALTI KATEGORİ TAB CAROUSEL ÜRÜNLERİ
+       =================================================================== */
+    const NEW_STORE_CAROUSEL_ITEMS = [
+      {
+        id: 'hot-wheels-supra',
+        title: 'Hot Wheels Elite Serisi 94 Toyota Supra Mkiv Araba Modeli 1:64 Özel Kutu',
+        price: 6949,
+        cartPrice: 6949,
+        oldPrice: 7490,
+        discount: 7,
+        stars: 1,
+        reviews: 1,
+        roundBadge: 'taksit-3',
+        tabs: ['all', 'indirimli', 'anne', 'otomotiv'],
+        cat: 'otomotiv',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1581235720704-06d3acfcb36f?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'braun-series-5',
+        title: 'Braun Series 5 Elektrikli Tıraş Makinesi, Islak Ve Kuru Kullanım EasyClean',
+        price: 5550,
+        cartPrice: 5550,
+        oldPrice: 6250,
+        discount: 11,
+        stars: 5,
+        reviews: 3,
+        roundBadge: 'taksit-3',
+        tabs: ['all', 'indirimli', 'kozmetik', 'elektronik'],
+        cat: 'kozmetik',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'peaq-32-tv',
+        title: 'Peaq 32A7000 32" Android Smart Hd Led Tv Dahili Uydu Alıcılı',
+        price: 8986,
+        cartPrice: 8986,
+        oldPrice: 9999,
+        discount: 10,
+        stars: 5,
+        reviews: 42,
+        roundBadge: 'taksit-3',
+        tabs: ['all', 'elektronik', 'indirimli'],
+        cat: 'elektronik',
+        extraSubBadge: 'MediaMarkt MARKASIDIR.',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'karaca-home-pike',
+        title: 'Karaca Home Ellie Çift Kişilik Pike Yeşil %100 Pamuk Özel Dokuma',
+        price: 1295,
+        cartPrice: 1295,
+        oldPrice: 1699,
+        discount: 24,
+        stars: 5,
+        reviews: 68,
+        roundBadge: 'kuponlu',
+        tabs: ['all', 'kuponlu', 'ev', 'cok-al'],
+        cat: 'ev',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'bosch-air-4000',
+        title: 'Bosch Uyumlu Air 4000 Hava Temizleme Cihazı Yedek HEPA Filtresi',
+        price: 8999,
+        cartPrice: 8999,
+        oldPrice: 9850,
+        discount: 9,
+        stars: 0,
+        reviews: 0,
+        roundBadge: 'taksit-6',
+        tabs: ['all', 'ev', 'elektronik', 'kuponlu'],
+        cat: 'ev',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'sila-saten-bluz',
+        title: 'Sıla Butik Kadın Drapeli Yaka Uzun Kollu Şık Saten Bluz Ekru',
+        price: 899,
+        cartPrice: 899,
+        oldPrice: 1299,
+        discount: 31,
+        stars: 5,
+        reviews: 124,
+        roundBadge: 'kuponlu',
+        tabs: ['all', 'moda', 'kuponlu', 'cok-al'],
+        cat: 'moda',
+        badges: ['Ücretsiz Kargo'],
+        img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80'
+      }
+    ];
+
+    const OVERLAY_ALL_PRODUCTS = CATEGORY_BANNER_SHOWCASES.flatMap(s =>
+      s.products.map(p => ({
+        ...p,
+        cat: s.id === 'oto-kis' ? 'otomotiv' : s.id === 'cizme-bot' ? 'moda' : 'anne',
+        badges: ['Ücretsiz Kargo', 'Sepette Ek İndirim']
+      }))
+    );
+
+    const PRODUCTS = [
+      ...NEW_STORE_CAROUSEL_ITEMS,
+      ...OVERLAY_ALL_PRODUCTS,
+      {
+        id: 'iphone-16',
+        cat: 'elektronik',
+        title: 'Apple iPhone 16 Pro 256 GB Çöl Titanyumu (Apple Türkiye Garantili)',
+        oldPrice: 89999,
+        price: 82499,
+        cartPrice: 79999,
+        discount: 11,
+        rating: 4.9,
+        reviews: 612,
+        badges: ['Ücretsiz Kargo', 'Yarın Kapında', 'Sepette Ek İndirim'],
+        superDeal: true,
+        img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'dyson-v15',
+        cat: 'ev',
+        title: 'Dyson V15 Detect Absolute Kablosuz Dikey Süpürge',
+        oldPrice: 32999,
+        price: 26499,
+        cartPrice: 24999,
+        discount: 24,
+        rating: 4.9,
+        reviews: 842,
+        badges: ['Ücretsiz Kargo', 'Yarın Kapında', 'Sepette Ek İndirim'],
+        superDeal: true,
+        img: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'bmw-g20-bodykit',
+        cat: 'otomotiv',
+        title: 'BMW G20 M3 Dönüşüm Tam Bodykit Seti Ön Tampon Panjur Difüzör',
+        oldPrice: 34500,
+        price: 29900,
+        cartPrice: 28500,
+        discount: 17,
+        rating: 4.8,
+        reviews: 194,
+        badges: ['Ücretsiz Kargo', 'Sepette Ek İndirim'],
+        superDeal: true,
+        img: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'sila-elbise',
+        cat: 'moda',
+        title: 'Sıla Butik Kadın Kruvaze Yaka Kuşaklı Midi Boy Saten Abiye Elbise',
+        oldPrice: 2499,
+        price: 1699,
+        cartPrice: 1499,
+        discount: 40,
+        rating: 4.9,
+        reviews: 530,
+        badges: ['Ücretsiz Kargo', 'Yarın Kapında', 'Sepette Ek İndirim'],
+        superDeal: true,
+        img: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=500&q=80'
+      },
+      {
+        id: 'stanley-termos',
+        cat: 'spor',
+        title: 'Stanley Quencher Pipetli Termos Bardak 1.18 Lt Krem',
+        oldPrice: 3200,
+        price: 2490,
+        cartPrice: 2190,
+        discount: 31,
+        rating: 4.9,
+        reviews: 1280,
+        badges: ['Ücretsiz Kargo', 'Yarın Kapında'],
+        superDeal: true,
+        img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80'
+      }
+    ];
+
+    const HERO_SLIDES = [
+      {
+        badge: '🐞 KASIM GİBİ KASIM FIRSATLARI',
+        title: 'Elektronikten Modaya Sepette Ek %35 İndirim + Kupon Fırsatı!',
+        desc: 'Seçili binlerce üründe peşin fiyatına 6 taksit, aynı gün ücretsiz kargo ve anında 500 TL\'ye varan kupon yağmuru başladı.',
+        bg: 'linear-gradient(125deg, #3b1d8f 0%, #5d3ebc 52%, #8b5cf6 100%)',
+        img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        badge: '🚗 ARACINI KIŞA HAZIRLA',
+        title: 'Kış Lastiği, Motor Yağı, Akü ve Antifrizlerde %15 Sepette İndirim!',
+        desc: 'Mobil, Goodyear, Bosch, Sahler ve Yiğit Akü ürünlerinde ücretsiz kargo fırsatını yakalayın.',
+        bg: 'linear-gradient(125deg, #271f19 0%, #574132 55%, #7c5e48 100%)',
+        img: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        badge: '👢 ÇİZMELER & BOTLARDA',
+        title: 'Hotiç, Manijero ve Luvi Kış Koleksiyonunda Peşin Fiyatına 3 Taksit!',
+        desc: 'Hakiki deri çizme ve süet botlarda kupon ve sepette ek indirim avantajları.',
+        bg: 'linear-gradient(125deg, #334155 0%, #475569 55%, #9333ea 100%)',
+        img: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        badge: '🧸 MİNİKLERİN KIŞLIK STİLİ',
+        title: 'Panço, Cigit, Koton ve DeFacto Yeni Sezon Çocuk Ürünleri!',
+        desc: ' Polar montlar, pamuklu eşofman takımları ve su geçirmez botlarda süper fiyatlar.',
+        bg: 'linear-gradient(125deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%)',
+        img: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        badge: '🛋️ EV & YAŞAM FIRSATLARI',
+        title: 'Robot Süpürge, Kahve Makinesi ve Airfryer Modellerinde Kupon Yağmuru!',
+        desc: '5.000 TL üzeri alışverişinize anında 500 TL N11MEGA500 kupon indirimi.',
+        bg: 'linear-gradient(125deg, #064e3b 0%, #047857 55%, #10b981 100%)',
+        img: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    let currentCategory = 'all';
+    let currentTabCarouselCat = 'all';
+    let currentBadgeFilter = '';
+    let searchQuery = '';
+    let sortMode = 'populer';
+    let onlyFavorites = false;
+    let favorites = new Set(['iphone-16', 'sila-elbise']);
+    let activeCoupon = null;
+    let cartItems = [
+      { id: 'oto-motto-antifriz', qty: 1 },
+      { id: 'stanley-termos', qty: 1 }
+    ];
+
+    function formatTL(num) {
+      return new Intl.NumberFormat('tr-TR').format(num) + ' TL';
+    }
+
+    function renderRoundBadgeHtml(type) {
+      if (type === 'kuponlu') {
+        return `
+          <div class="absolute top-2.5 left-2.5 z-10 w-[52px] h-[52px] rounded-full bg-[#242028] flex flex-col items-center justify-center text-center shadow-md leading-none px-1">
+            <span class="text-[8.5px] font-extrabold text-[#e834be] uppercase tracking-tight">KUPONLU</span>
+            <span class="text-[11px] font-black text-white uppercase mt-0.5">ÜRÜN</span>
+          </div>
+        `;
+      }
+      if (type === 'taksit-6') {
+        return `
+          <div class="absolute top-2.5 left-2.5 z-10 w-[52px] h-[52px] rounded-full bg-[#242028] flex flex-col items-center justify-center text-center shadow-md leading-none">
+            <span class="text-[6.8px] font-bold text-white uppercase">PEŞİN</span>
+            <span class="text-[6.8px] font-bold text-white uppercase">FİYATINA</span>
+            <span class="text-[15px] font-black text-[#e834be] leading-none my-0.5">6</span>
+            <span class="text-[7px] font-extrabold text-white uppercase">TAKSİT</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="absolute top-2.5 left-2.5 z-10 w-[52px] h-[52px] rounded-full bg-[#242028] flex flex-col items-center justify-center text-center shadow-md leading-none">
+          <span class="text-[6.8px] font-bold text-white uppercase">PEŞİN</span>
+          <span class="text-[6.8px] font-bold text-white uppercase">FİYATINA</span>
+          <span class="text-[15px] font-black text-[#e834be] leading-none my-0.5">3</span>
+          <span class="text-[7px] font-extrabold text-white uppercase">TAKSİT</span>
+        </div>
+      `;
+    }
+
+    function renderBlackStarsHtml(starCount, reviewCount) {
+      if (!reviewCount || reviewCount <= 0) {
+        return '<div class="h-[16px] mt-1"></div>';
+      }
+      let starsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= starCount) {
+          starsHtml += '<span class="text-[#18181b] text-[11.5px] leading-none">★</span>';
+        } else {
+          starsHtml += '<span class="text-gray-300 text-[11.5px] leading-none">★</span>';
+        }
+      }
+      return `
+        <div class="flex items-center gap-1 mt-1 h-[16px]">
+          <div class="flex items-center gap-0.5">${starsHtml}</div>
+          <span class="text-[10.5px] text-gray-400 font-normal">(${reviewCount})</span>
+        </div>
+      `;
+    }
+
+    function renderNewStoreCarousel() {
+      let filtered = NEW_STORE_CAROUSEL_ITEMS.filter(item => {
+        if (currentTabCarouselCat === 'all') return true;
+        return item.tabs && item.tabs.includes(currentTabCarouselCat);
+      });
+      if (filtered.length === 0) filtered = NEW_STORE_CAROUSEL_ITEMS;
+
+      const track = document.getElementById('new-store-carousel-track');
+      if (track) {
+        track.innerHTML = filtered.map(item => {
+          const isFav = favorites.has(item.id);
+          return `
+            <div class="n11-carousel-card min-w-[224px] max-w-[232px] flex-1 shrink-0 flex flex-col justify-between group">
+              <div>
+                <div class="relative h-[200px] bg-white p-3 flex flex-col items-center justify-center overflow-hidden">
+                  ${renderRoundBadgeHtml(item.roundBadge)}
+                  <button
+                    type="button"
+                    onclick="toggleFavorite('${item.id}')"
+                    class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+                  >
+                    ${isFav
+                      ? '<svg class="w-5 h-5 text-[#ef233c] fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+                      : '<svg class="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>'
+                    }
+                  </button>
+                  <img src="${item.img}" alt="${item.title}" class="w-full h-[162px] object-contain group-hover:scale-105 transition-transform duration-300" />
+                  ${item.extraSubBadge ? `<span class="mt-1 px-2 py-0.5 rounded bg-red-600 text-white text-[8.5px] font-bold tracking-wide">${item.extraSubBadge}</span>` : ''}
+                </div>
+
+                <div class="bg-[#222222] text-white text-[11px] font-extrabold tracking-wider uppercase py-1.5 text-center">
+                  ÜCRETSİZ KARGO
+                </div>
+
+                <div class="px-3.5 pt-3">
+                  <h3 class="text-[13.5px] text-[#333333] font-normal leading-[1.36] line-clamp-2 min-h-[37px] group-hover:text-[#5d3ebc] transition-colors">
+                    ${item.title}
+                  </h3>
+                  ${renderBlackStarsHtml(item.stars, item.reviews)}
+                </div>
+              </div>
+
+              <div class="px-3.5 pb-3.5 pt-4 flex items-center justify-between">
+                <div class="text-[17.5px] font-extrabold text-[#141414] tracking-tight">
+                  ${formatTL(item.price)}
+                </div>
+                <button
+                  type="button"
+                  onclick="addToCart('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#f3f0fe] hover:bg-[#5d3ebc] text-[#5d3ebc] hover:text-white font-bold text-[11px] transition-colors cursor-pointer"
+                >
+                  + Sepete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const mobTrack = document.getElementById('mobile-new-store-carousel');
+      if (mobTrack) {
+        mobTrack.innerHTML = filtered.map(item => `
+          <div class="min-w-[140px] max-w-[140px] shrink-0 rounded-lg border border-gray-200 bg-white overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-28 p-2 flex items-center justify-center bg-white">
+                <img src="${item.img}" alt="${item.title}" class="w-full h-24 object-contain" />
+              </div>
+              <div class="bg-[#222222] text-white text-[9px] font-extrabold uppercase py-1 text-center">
+                ÜCRETSİZ KARGO
+              </div>
+              <div class="p-2">
+                <div class="text-[10.5px] text-gray-800 line-clamp-2 h-7 leading-tight">${item.title}</div>
+              </div>
+            </div>
+            <div class="px-2 pb-2 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-gray-900">${formatTL(item.price)}</span>
+              <button type="button" onclick="addToCart('${item.id}')" class="w-6 h-6 rounded bg-[#5d3ebc] text-white text-xs font-bold flex items-center justify-center cursor-pointer">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectTabCarouselCategory(tabId) {
+      currentTabCarouselCat = tabId;
+      document.querySelectorAll('[data-tab-pill]').forEach(btn => {
+        if (btn.getAttribute('data-tab-pill') === tabId) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      document.querySelectorAll('[data-mob-tab-pill]').forEach(btn => {
+        if (btn.getAttribute('data-mob-tab-pill') === tabId) {
+          btn.className = 'px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-[#d41ca3] bg-[#fdf4fb] font-bold text-gray-900';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full text-[10.5px] whitespace-nowrap cursor-pointer border border-gray-200 bg-white text-gray-600';
+        }
+      });
+      renderNewStoreCarousel();
+    }
+
+    function scrollTabPillStrip(delta) {
+      const track = document.getElementById('tab-pill-scroll-track');
+      if (track) track.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    function updateTabPillArrows() {
+      const track = document.getElementById('tab-pill-scroll-track');
+      const prevBtn = document.getElementById('tab-pill-prev-btn');
+      if (!track || !prevBtn) return;
+      if (track.scrollLeft > 16) prevBtn.classList.remove('hidden');
+      else prevBtn.classList.add('hidden');
+    }
+
+    function scrollNewStoreProducts(delta) {
+      const track = document.getElementById('new-store-carousel-track');
+      if (track) track.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    function setHeroSlide(idx) {
+      const s = HERO_SLIDES[idx] || HERO_SLIDES[0];
+      document.getElementById('hero-slide-stage').style.background = s.bg;
+      document.getElementById('hero-badge').textContent = s.badge;
+      document.getElementById('hero-title').textContent = s.title;
+      document.getElementById('hero-desc').textContent = s.desc;
+      document.getElementById('hero-img').src = s.img;
+
+      document.querySelectorAll('.hero-tab-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'hero-tab-btn bg-[#fdf4fb] text-[#d41ca3] border-t-2 border-[#d41ca3] py-2.5 px-3 text-left transition-colors cursor-pointer';
+        } else {
+          btn.className = 'hero-tab-btn text-gray-600 hover:bg-gray-50 py-2.5 px-3 text-left transition-colors cursor-pointer';
+        }
+      });
+    }
+
+    function renderSuperDeals() {
+      const deals = PRODUCTS.filter(p => p.superDeal);
+      const desktopEl = document.getElementById('super-deals-grid');
+      if (desktopEl) {
+        desktopEl.innerHTML = deals.map(p => renderDesktopProductCard(p)).join('');
+      }
+    }
+
+    function renderDesktopProductCard(p) {
+      const isFav = favorites.has(p.id);
+      return `
+        <div class="n11-prod-card p-3.5 flex flex-col justify-between relative group">
+          <div>
+            <div class="relative rounded-xl overflow-hidden bg-gray-50 mb-3">
+              <img src="${p.img}" alt="${p.title}" class="w-full h-[180px] object-cover group-hover:scale-105 transition-transform duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#ef233c] text-white font-black text-[11px] shadow-xs">
+                %${p.discount || 15} İndirim
+              </span>
+              <button
+                type="button"
+                onclick="toggleFavorite('${p.id}')"
+                class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-sm cursor-pointer"
+              >
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+            </div>
+
+            <h3 class="text-xs font-bold text-gray-800 line-clamp-2 leading-snug min-h-[34px] group-hover:text-[#5d3ebc] transition-colors">
+              ${p.title}
+            </h3>
+
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <span class="text-amber-400 text-xs">★★★★★</span>
+              <span class="text-[10.5px] text-gray-400">(${p.reviews || 12})</span>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-gray-100">
+            <div class="text-[11px] text-gray-400 line-through">${formatTL(p.oldPrice || p.price)}</div>
+            <div class="mt-1 flex items-center justify-between">
+              <div>
+                <div class="text-[9.5px] font-extrabold text-[#d41ca3] uppercase">SEPETTE</div>
+                <div class="text-sm font-black text-gray-950">${formatTL(p.cartPrice)}</div>
+              </div>
+              <button
+                type="button"
+                onclick="addToCart('${p.id}')"
+                class="px-3 py-1.5 rounded-lg bg-[#5d3ebc] hover:bg-[#472b9c] text-white font-bold text-[11px] transition-colors cursor-pointer"
+              >
+                + Sepete
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      let list = PRODUCTS.filter(p => {
+        if (onlyFavorites && !favorites.has(p.id)) return false;
+        if (currentCategory !== 'all' && p.cat !== currentCategory) return false;
+        if (currentBadgeFilter && !(p.badges || []).includes(currentBadgeFilter)) return false;
+        if (searchQuery) {
+          const hay = (p.title + ' ' + p.cat + ' ' + (p.badges || []).join(' ')).toLowerCase();
+          if (!hay.includes(searchQuery.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'fiyat-artan') list.sort((a, b) => a.cartPrice - b.cartPrice);
+      if (sortMode === 'fiyat-azalan') list.sort((a, b) => b.cartPrice - a.cartPrice);
+      if (sortMode === 'indirim') list.sort((a, b) => (b.discount || 0) - (a.discount || 0));
+
+      const desktopGrid = document.getElementById('desktop-catalog-grid');
+      if (desktopGrid) {
+        desktopGrid.innerHTML = list.slice(0, 12).map(p => renderDesktopProductCard(p)).join('');
+      }
+
+      const mobileGrid = document.getElementById('mobile-catalog-grid');
+      if (mobileGrid) {
+        mobileGrid.innerHTML = list.slice(0, 8).map(p => `
+          <div class="bg-white rounded-xl border border-gray-200 p-2.5 flex flex-col justify-between">
+            <div>
+              <div class="relative mb-2">
+                <img src="${p.img}" alt="${p.title}" class="w-full h-28 object-cover rounded-lg" />
+                <button type="button" onclick="toggleFavorite('${p.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-xs cursor-pointer">
+                  ${favorites.has(p.id) ? '❤️' : '🤍'}
+                </button>
+              </div>
+              <div class="bg-[#1f1f1f] text-white text-[8.5px] font-extrabold uppercase py-0.5 text-center rounded-xs mb-1">ÜCRETSİZ KARGO</div>
+              <div class="text-[11px] font-medium text-gray-800 line-clamp-2 h-7 leading-tight">${p.title}</div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between">
+              <div>
+                <div class="text-[8.5px] font-extrabold text-[#d41ca3] uppercase">SEPETTE</div>
+                <div class="text-xs font-black text-gray-900">${formatTL(p.cartPrice)}</div>
+              </div>
+              <button type="button" onclick="addToCart('${p.id}')" class="w-7 h-7 rounded-lg bg-[#5d3ebc] text-white font-bold text-sm flex items-center justify-center cursor-pointer">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function filterByCategory(cat) {
+      currentCategory = cat;
+      currentBadgeFilter = '';
+      onlyFavorites = false;
+      document.querySelectorAll('.cat-nav-item').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.classList.add('border-[#d41ca3]', 'text-[#18181b]', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-gray-700');
+        } else {
+          btn.classList.remove('border-[#d41ca3]', 'text-[#18181b]', 'font-bold');
+          btn.classList.add('border-transparent', 'text-gray-700');
+        }
+      });
+      renderCatalog();
+    }
+
+    function filterByBadge(badge) {
+      currentBadgeFilter = badge;
+      onlyFavorites = false;
+      renderCatalog();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val || '';
+      renderCatalog();
+    }
+
+    function handleSort(val) {
+      sortMode = val;
+      renderCatalog();
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      renderCategoryBannerShowcases();
+      renderNewStoreCarousel();
+      renderSuperDeals();
+      renderCatalog();
+    }
+
+    function toggleFavoritesFilter() {
+      onlyFavorites = !onlyFavorites;
+      renderCatalog();
+    }
+
+    function collectCoupon(code, amount) {
+      activeCoupon = { code, amount };
+      const ind = document.getElementById('active-coupon-indicator');
+      if (ind) ind.textContent = '✓ Aktif Kupon: ' + code + ' (-' + amount + ' TL)';
+      const btn = document.getElementById('cp-btn-' + code);
+      if (btn) {
+        btn.textContent = '✓ Tanımlandı';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-[#00b96b] text-white font-bold text-xs shrink-0 cursor-pointer';
+      }
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const existing = cartItems.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else cartItems.push({ id, qty: 1 });
+      renderCart();
+      toggleCartDrawer(true);
+    }
+
+    function changeCartQty(id, delta) {
+      const idx = cartItems.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      cartItems[idx].qty += delta;
+      if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cartItems.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('desktop-cart-badge').textContent = count;
+      document.getElementById('mobile-cart-badge').textContent = count;
+
+      const listEl = document.getElementById('cart-items-list');
+      let subtotal = 0;
+
+      if (cartItems.length === 0) {
+        listEl.innerHTML = '<div class="py-12 text-center text-xs text-gray-400">Sepetinizde henüz ürün bulunmuyor.</div>';
+      } else {
+        listEl.innerHTML = cartItems.map(item => {
+          const p = PRODUCTS.find(x => x.id === item.id);
+          if (!p) return '';
+          subtotal += p.cartPrice * item.qty;
+          return `
+            <div class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-white">
+              <img src="${p.img}" alt="${p.title}" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-gray-800 truncate">${p.title}</div>
+                <div class="text-xs font-black text-[#5d3ebc] mt-0.5">${formatTL(p.cartPrice)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeCartQty('${p.id}', -1)" class="w-6 h-6 rounded bg-gray-100 font-bold text-xs cursor-pointer">-</button>
+                <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                <button type="button" onclick="changeCartQty('${p.id}', 1)" class="w-6 h-6 rounded bg-[#5d3ebc] text-white font-bold text-xs cursor-pointer">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const discount = activeCoupon && subtotal > 0 ? activeCoupon.amount : 0;
+      const finalTotal = Math.max(0, subtotal - discount);
+      document.getElementById('cart-discount-val').textContent = '-' + formatTL(discount);
+      document.getElementById('cart-total-val').textContent = formatTL(finalTotal);
+    }
+
+    function toggleCartDrawer(show) {
+      const el = document.getElementById('cart-drawer-backdrop');
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    function openAddressModal() {
+      document.getElementById('address-modal').classList.remove('hidden');
+    }
+    function closeAddressModal() {
+      document.getElementById('address-modal').classList.add('hidden');
+    }
+    function saveAddressSelection() {
+      const val = document.getElementById('city-select').value;
+      document.getElementById('desktop-address-label').textContent = val;
+      closeAddressModal();
+    }
+    function openAccountModal() {
+      alert('Hesabım: Üye girişi / Kuponlarım / Siparişlerim ekranı.');
+    }
+
+    function setViewportMode(mode) {
+      const desk = document.getElementById('desktop-view-wrapper');
+      const mob = document.getElementById('mobile-view-wrapper');
+      const stage = document.getElementById('main-viewport-stage');
+
+      document.querySelectorAll('.vp-btn').forEach(b => {
+        b.classList.remove('bg-[#5d3ebc]', 'text-white');
+        b.classList.add('text-slate-300');
+      });
+      document.getElementById('vp-btn-' + mode).classList.add('bg-[#5d3ebc]', 'text-white');
+
+      if (mode === 'desktop') {
+        stage.className = 'w-full';
+        desk.className = 'w-full block';
+        mob.className = 'hidden';
+      } else if (mode === 'mobile') {
+        stage.className = 'w-full flex justify-center bg-slate-100 min-h-screen';
+        desk.className = 'hidden';
+        mob.className = 'py-6 px-4 flex flex-col items-center justify-start';
+      } else if (mode === 'split') {
+        stage.className = 'max-w-[1680px] mx-auto px-4 py-4 flex flex-col xl:flex-row items-start gap-6 bg-slate-50';
+        desk.className = 'flex-1 min-w-0 border border-gray-300 rounded-3xl overflow-hidden shadow-lg bg-white';
+        mob.className = 'py-2 flex flex-col items-center justify-start shrink-0 sticky top-16';
+      }
+    }
+
+    // Live countdown timer
+    let remainingSec = 4 * 3600 + 38 * 60 + 19;
+    setInterval(() => {
+      remainingSec = Math.max(0, remainingSec - 1);
+      const h = String(Math.floor(remainingSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      const th = document.getElementById('timer-h');
+      const tm = document.getElementById('timer-m');
+      const ts = document.getElementById('timer-s');
+      if (th) th.textContent = h;
+      if (tm) tm.textContent = m;
+      if (ts) ts.textContent = s;
+      const mini = document.getElementById('deal-mini-timer');
+      if (mini) mini.textContent = h + ':' + m + ':' + s;
+    }, 1000);
+
+    renderCategoryBannerShowcases();
+    renderNewStoreCarousel();
+    renderSuperDeals();
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>

@@ -21,7 +21,9 @@
   <meta name="twitter:description" content="Meta, Google Ads, TikTok ve OpenAI reklam yönetimi; anahtar teslim Entegre AI Studio e-ticaret ve kurumsal web altyapıları.">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="icon" type="image/png" sizes="800x800" href="/favicon.png?v=2.6.0">
+  <link rel="shortcut icon" href="/favicon.ico?v=2.6.0">
+  <link rel="apple-touch-icon" href="/favicon.png?v=2.6.0">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -52,7 +54,68 @@
   </script>
 
   <!-- Custom Styles (Qukasoft Aesthetic) -->
-  <link rel="stylesheet" href="/css/style.css?v=2.5.0">
+  <link rel="stylesheet" href="/css/style.css?v=2.6.0">
+  <style>
+    @keyframes entegreLogoWave {
+      0% { background-position: 180% 0; }
+      65% { background-position: -60% 0; }
+      100% { background-position: -60% 0; }
+    }
+    @keyframes entegreNodePulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.75); opacity: 0.28; }
+      18% { transform: translate(-50%, -50%) scale(1.38); opacity: 1; }
+      45% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.38; }
+    }
+    @keyframes entegreNodeRing {
+      0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.92; }
+      45%, 100% { transform: translate(-50%, -50%) scale(2.85); opacity: 0; }
+    }
+    .entegre-logo-mask-shine {
+      background-image: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(16, 185, 129, 0.92) 44%,
+        rgba(255, 255, 255, 0.98) 50%,
+        rgba(56, 189, 248, 0.92) 56%,
+        transparent 70%
+      );
+      background-size: 240% 100%;
+      background-repeat: no-repeat;
+      -webkit-mask-image: url('/assets/images/entegreshop-logo.png');
+      mask-image: url('/assets/images/entegreshop-logo.png');
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      animation: entegreLogoWave 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .entegre-logo-action:hover .entegre-logo-mask-shine {
+      animation-duration: 1.8s;
+    }
+    .entegre-node-dot {
+      animation: entegreNodePulse 3.2s ease-in-out infinite;
+    }
+    .entegre-node-ripple {
+      animation: entegreNodeRing 3.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .es-nav-group { position: relative; }
+    .es-nav-dropdown {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.98);
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+      pointer-events: none;
+    }
+    .es-nav-group:hover .es-nav-dropdown,
+    .es-nav-group:focus-within .es-nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+  </style>
 </head>
 <body class="bg-[#f8fafc] text-slate-800 antialiased selection:bg-blue-600 selection:text-white relative">
 
@@ -64,16 +127,16 @@
       
       <!-- Promo Text & Call to Action -->
       <div class="flex items-center gap-3">
-        <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[11px] font-mono border border-blue-400">
+        <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-bold text-[11px] font-mono border border-blue-400 whitespace-nowrap">
           ÖZEL KAMPANYA
         </span>
         <span class="text-slate-200 font-medium hidden sm:inline" style="color: #e2e8f0 !important;">
-          Ekim ayına özel tüm E-Ticaret ve Dijital Reklam Paketlerinde <strong class="text-white" style="color: #ffffff !important;">%30'a varan indirim!</strong>
+          Tüm E-Ticaret ve Dijital Reklam Paketlerinde <strong class="text-white" style="color: #ffffff !important;">%30'a varan indirim!</strong>
         </span>
         <span class="text-slate-200 font-medium sm:hidden" style="color: #e2e8f0 !important;">
           Tüm paketlerde <strong class="text-white" style="color: #ffffff !important;">%30 indirim!</strong>
         </span>
-        <button class="btn-trigger-callback px-3 py-1 rounded-full bg-white text-slate-900 font-bold hover:bg-slate-200 transition-colors text-[11px] font-mono shadow">
+        <button class="btn-trigger-callback px-3 py-1 rounded-full bg-white text-slate-900 font-bold hover:bg-slate-200 transition-colors text-[11px] font-mono shadow whitespace-nowrap cursor-pointer">
           Sizi Arayalım
         </button>
       </div>
@@ -105,83 +168,213 @@
   </div>
 
   <!-- =========================================================
-       2. MAIN HEADER NAVIGATION (QUKASOFT CLEAN STYLE)
+       2. MAIN HEADER NAVIGATION (ENTERPRISE SAAS + ANIMATED LOGO)
        ========================================================= -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-[45px] z-40 transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-[45px] z-40 shadow-2xs transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[82px] flex items-center justify-between gap-4">
       
-      <!-- Brand Logo -->
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 p-[2px] shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-          <div class="w-full h-full bg-[#080d1a] rounded-[14px] flex items-center justify-center">
-            <svg class="w-6 h-6 text-cyan-400 group-hover:rotate-12 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-          </div>
-        </div>
-        <div class="flex flex-col">
-          <div class="flex items-center gap-1.5">
-            <span class="text-2xl font-black tracking-tight font-heading text-slate-900">ENTEGRE</span>
-            <span class="text-2xl font-black tracking-tight font-heading text-blue-600">SHOP</span>
-          </div>
-          <span class="text-[10px] font-mono tracking-widest text-slate-500 uppercase font-semibold">Gelişmiş E-Ticaret &amp; Reklam</span>
-        </div>
+      <!-- Brand Logo (1:1 CizgiButik Interactive EntegreShop Logo: Wave Shine + Emerald Node Pulse) -->
+      <a href="#" title="EntegreShop Ana Sayfa" class="entegre-logo-action group relative inline-flex items-center justify-center shrink-0 cursor-pointer select-none transition-transform duration-300 hover:scale-[1.04]">
+        <img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-12 sm:h-[54px] w-auto object-contain block" />
+        <span aria-hidden="true" class="entegre-logo-mask-shine pointer-events-none absolute inset-0 z-10"></span>
+        <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-ripple pointer-events-none absolute w-3 h-3 rounded-full bg-emerald-400/70 z-20"></span>
+        <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-dot pointer-events-none absolute w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_9px_#10b981] z-20"></span>
       </a>
 
-      <!-- Desktop Nav Menu -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+      <!-- Desktop Structured Navigation Menu -->
+      <nav aria-label="Ana Menü" class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[13.5px] font-semibold text-slate-700">
         
-        <!-- Özellikler / Çözümler Dropdown Trigger -->
-        <a href="#ozellikler" class="hover:text-blue-600 transition-colors flex items-center gap-1">
-          <span>Özellikler</span>
-          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-        </a>
+        <!-- 1. Çözümler Mega Dropdown -->
+        <div class="es-nav-group py-2">
+          <a href="#ozellikler" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span>Çözümler</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </a>
 
-        <!-- Fiyatlar -->
-        <a href="#paketler-fiyatlar" class="hover:text-blue-600 transition-colors">Fiyatlar &amp; Paketler</a>
+          <!-- Mega Dropdown Panel -->
+          <div class="es-nav-dropdown absolute left-0 top-full pt-1 w-[520px] z-50">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 p-4 overflow-hidden">
+              <div class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-slate-400 px-2 pb-2.5 border-b border-slate-100">
+                Uçtan Uca Dijital Ticaret &amp; Büyüme Ekosistemi
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-3">
+                <a href="#e-ticaret-paketleri" onclick="window.setPricingTab && window.setPricingTab('ecom')" class="flex items-start gap-3 p-3 rounded-xl hover:bg-blue-50/70 transition-colors group/item">
+                  <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-base shrink-0 group-hover/item:bg-blue-600 group-hover/item:text-white transition-colors">🛒</div>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 group-hover/item:text-blue-600">E-Ticaret Altyapısı</div>
+                    <div class="text-[11px] text-slate-500 font-normal leading-snug mt-0.5">Pazaryeri, ERP ve Sanal POS hazır mağaza</div>
+                  </div>
+                </a>
 
-        <!-- Pazaryeri & Entegrasyonlar -->
-        <a href="#entegrasyonlar" class="hover:text-blue-600 transition-colors flex items-center gap-1.5">
+                <a href="#dijital-reklam" onclick="window.setPricingTab && window.setPricingTab('ads')" class="flex items-start gap-3 p-3 rounded-xl hover:bg-emerald-50/70 transition-colors group/item">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center text-base shrink-0 group-hover/item:bg-emerald-600 group-hover/item:text-white transition-colors">📈</div>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 group-hover/item:text-emerald-600">Dijital Reklam Yönetimi</div>
+                    <div class="text-[11px] text-slate-500 font-normal leading-snug mt-0.5">Meta CAPI, Google PMax &amp; TikTok ROAS</div>
+                  </div>
+                </a>
+
+                <a href="#kurumsal-web" onclick="window.setPricingTab && window.setPricingTab('web')" class="flex items-start gap-3 p-3 rounded-xl hover:bg-indigo-50/70 transition-colors group/item">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-base shrink-0 group-hover/item:bg-indigo-600 group-hover/item:text-white transition-colors">🌐</div>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 group-hover/item:text-indigo-600">Kurumsal Web Tasarım</div>
+                    <div class="text-[11px] text-slate-500 font-normal leading-snug mt-0.5">Yüksek dönüşümlü kurumsal &amp; OnePage web</div>
+                  </div>
+                </a>
+
+                <a href="#ozellikler" class="flex items-start gap-3 p-3 rounded-xl hover:bg-cyan-50/70 transition-colors group/item">
+                  <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-100 flex items-center justify-center text-base shrink-0 group-hover/item:bg-cyan-600 group-hover/item:text-white transition-colors">⚡</div>
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 group-hover/item:text-cyan-600">Platform Özellikleri</div>
+                    <div class="text-[11px] text-slate-500 font-normal leading-snug mt-0.5">Çoklu dil, döviz, yapay zeka &amp; yönetim</div>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Dropdown Bottom Highlight Bar -->
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between px-2">
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                  <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-mono font-bold text-[10px]">YENİ VİTRİN</span>
+                  <span class="font-medium">Pazaryeri Konsept Mağaza Teması</span>
+                </div>
+                <a href="/n11-tema.html" class="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 whitespace-nowrap">
+                  <span>Canlı İncele</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Paketler & Fiyatlar Dropdown -->
+        <div class="es-nav-group py-2">
+          <a href="#paketler-fiyatlar" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span>Paketler &amp; Fiyatlar</span>
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+
+          <div class="es-nav-dropdown absolute left-0 top-full pt-1 w-[290px] z-50">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 p-2.5 space-y-1">
+              <a href="#e-ticaret-paketleri" onclick="window.setPricingTab && window.setPricingTab('ecom')" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-50 text-xs font-bold text-slate-800 hover:text-blue-600 transition-colors">
+                <span>🛒 E-Ticaret Paketleri</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">4 Paket</span>
+              </a>
+              <a href="#dijital-reklam" onclick="window.setPricingTab && window.setPricingTab('ads')" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-50 text-xs font-bold text-slate-800 hover:text-blue-600 transition-colors">
+                <span>📈 Dijital Reklam Paketleri</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600">ROAS</span>
+              </a>
+              <a href="#kurumsal-web" onclick="window.setPricingTab && window.setPricingTab('web')" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-50 text-xs font-bold text-slate-800 hover:text-blue-600 transition-colors">
+                <span>🌐 Kurumsal Web Paketleri</span>
+              </a>
+              <div class="border-t border-slate-100 my-1"></div>
+              <a href="#paket-karsilastirma" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 text-xs font-extrabold text-blue-600 transition-colors">
+                <span>⚖️ Paketleri Karşılaştır</span>
+                <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Entegrasyonlar -->
+        <a href="#entegrasyonlar" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all inline-flex items-center gap-1.5 whitespace-nowrap">
           <span>Entegrasyonlar</span>
-          <span class="px-1.5 py-0.5 text-[10px] font-mono bg-blue-50 text-blue-600 rounded border border-blue-200 font-bold">+50</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-mono bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200 font-bold leading-none">50+</span>
         </a>
 
-        <!-- Referanslar -->
-        <a href="#referanslar" class="hover:text-blue-600 transition-colors">Referanslar</a>
+        <!-- 4. Referanslar -->
+        <a href="#referanslar" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all whitespace-nowrap">
+          Referanslar
+        </a>
 
-        <!-- Kurumsal Web -->
-        <a href="#kurumsal-web" class="hover:text-blue-600 transition-colors">Kurumsal Web</a>
+        <!-- 5. SSS -->
+        <a href="#sss" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all whitespace-nowrap">
+          SSS
+        </a>
 
-        <!-- SSS -->
-        <a href="#sss" class="hover:text-blue-600 transition-colors">SSS</a>
+        <!-- 6. İletişim / Ücretsiz Analiz -->
+        <a href="#ucretsiz-analiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-blue-600 transition-all whitespace-nowrap">
+          İletişim
+        </a>
+
       </nav>
 
-      <!-- Right Action Area: Phone, Cart & Free Try Button -->
-      <div class="flex items-center gap-3">
+      <!-- Right Action Area: Clean, Non-Wrapping Buttons -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         
-        <!-- Phone Support -->
-        <a href="tel:08505320000" class="hidden xl:flex items-center gap-2 text-xs font-mono font-bold text-slate-700 hover:text-blue-600 transition-colors px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200">
-          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-          <span>0850 532 00 00</span>
+        <!-- Phone Support (Full number on 2xl, compact icon button on xl) -->
+        <a href="tel:08505320000" title="Müşteri Hizmetleri: 0850 532 00 00" class="hidden xl:inline-flex items-center gap-2 text-xs font-mono font-bold text-slate-700 hover:text-blue-600 hover:border-blue-200 transition-colors px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/90 whitespace-nowrap shrink-0">
+          <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span class="hidden 2xl:inline">0850 532 00 00</span>
         </a>
 
         <!-- Cart Button -->
-        <button id="cart-open-btn" class="relative px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 transition-all flex items-center gap-2 group shadow-sm">
-          <svg class="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button id="cart-open-btn" class="relative px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 transition-all inline-flex items-center gap-2 group whitespace-nowrap shrink-0 cursor-pointer">
+          <svg class="w-4 h-4 text-blue-600 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
           </svg>
           <span class="hidden sm:inline text-xs font-bold">Sepet</span>
-          <span class="cart-count-badge hidden px-2 py-0.5 text-[11px] font-mono font-bold bg-blue-600 text-white rounded-full leading-none">0</span>
+          <span class="cart-count-badge hidden px-1.5 py-0.5 text-[10.5px] font-mono font-bold bg-blue-600 text-white rounded-full leading-none">0</span>
         </button>
 
-        <!-- Primary CTA: Ücretsiz Deneyin (Qukasoft Signature Button) -->
-        <button class="btn-trigger-callback px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/25 transition-all hover:scale-[1.02] flex items-center gap-2">
+        <!-- Primary CTA: Ücretsiz Deneyin -->
+        <button class="btn-trigger-callback px-4 sm:px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all hover:scale-[1.02] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
           <span>Ücretsiz Deneyin</span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button
+          type="button"
+          id="mobile-menu-toggle-btn"
+          onclick="document.getElementById('mobile-nav-drawer').classList.toggle('hidden')"
+          aria-label="Menüyü Aç / Kapat"
+          class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
         </button>
 
       </div>
 
+    </div>
+
+    <!-- Mobile Responsive Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-5 shadow-xl space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-bold text-slate-800">
+        <a href="#e-ticaret-paketleri" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden'); window.setPricingTab && window.setPricingTab('ecom');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>🛒</span><span>E-Ticaret Paketleri</span>
+        </a>
+        <a href="#dijital-reklam" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden'); window.setPricingTab && window.setPricingTab('ads');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>📈</span><span>Dijital Reklam Yönetimi</span>
+        </a>
+        <a href="#kurumsal-web" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden'); window.setPricingTab && window.setPricingTab('web');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>🌐</span><span>Kurumsal Web Tasarım</span>
+        </a>
+        <a href="#paket-karsilastirma" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50 text-blue-600">
+          <span>⚖️</span><span>Paketleri Karşılaştır</span>
+        </a>
+        <a href="#ozellikler" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>⚡</span><span>Platform Özellikleri</span>
+        </a>
+        <a href="#entegrasyonlar" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>🔌</span><span>Entegrasyonlar (50+)</span>
+        </a>
+        <a href="#referanslar" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>🏆</span><span>Referanslar</span>
+        </a>
+        <a href="#sss" onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-slate-50">
+          <span>❓</span><span>Sıkça Sorulan Sorular</span>
+        </a>
+      </div>
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+        <a href="tel:08505320000" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-mono font-bold text-center">
+          📞 0850 532 00 00
+        </a>
+        <button onclick="document.getElementById('mobile-nav-drawer').classList.add('hidden');" class="btn-trigger-callback flex-1 py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-bold text-center cursor-pointer">
+          Ücretsiz Deneyin →
+        </button>
+      </div>
     </div>
   </header>
 
@@ -627,6 +820,10 @@
           <a href="#dijital-reklam" id="tab-btn-ads" data-tab="ads" onclick="setPricingTab('ads')" class="pricing-tab-btn px-5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all">
             Dijital Reklam Danışmanlığı
           </a>
+          <a href="#paket-karsilastirma" onclick="setPricingTab('ecom', false); document.getElementById('paket-karsilastirma').scrollIntoView({behavior:'smooth'}); return false;" class="px-5 py-2.5 rounded-xl text-xs font-bold font-mono bg-slate-900 text-cyan-300 hover:bg-slate-800 border border-slate-700 shadow-sm transition-all flex items-center gap-1.5">
+            <span>⚖️</span>
+            <span>Paketleri Karşılaştır</span>
+          </a>
         </div>
 
         <!-- Monthly vs. 3-Monthly Discount Toggler for Ads -->
@@ -652,12 +849,12 @@
           <div class="space-y-4">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 text-xs font-mono font-bold">
-                Tek Ürün E-Ticaret
+                Tek Ürün / Viral Satış
               </span>
-              <span class="text-[11px] font-mono text-cyan-700 font-bold">Express Checkout</span>
+              <span class="text-[11px] font-mono text-cyan-700 font-bold">v5.2.1 Express</span>
             </div>
             <h3 class="text-xl font-bold text-slate-900 font-heading">OnePage E-Ticaret Paketi</h3>
-            <p class="text-xs text-slate-500">Tek bir ürünü veya viral koleksiyonu patlatmak için tek tıkla sipariş hunisi.</p>
+            <p class="text-xs text-slate-500">Tek bir ürünü veya viral koleksiyonu hızlıca satmak için tek tıkla ödeme ve hazır kargo/POS hunisi.</p>
             
             <div class="py-3 border-y border-slate-100">
               <span class="text-xs font-mono text-slate-400 block">Tek Seferlik Kurulum</span>
@@ -665,15 +862,18 @@
               <span class="text-[11px] text-slate-500 font-mono">+ KDV (Sıfır Komisyon)</span>
             </div>
 
-            <ul class="space-y-2.5 text-xs text-slate-600">
-              <li class="flex items-center gap-2">✓ Tek Tıkla Ödeme (Express Checkout)</li>
-              <li class="flex items-center gap-2">✓ PayTR / iyzico &amp; Kapıda Ödeme</li>
-              <li class="flex items-center gap-2">✓ Meta Piksel &amp; TikTok Huni Entegre</li>
-              <li class="flex items-center gap-2">✓ Entegre AI Studio Süper Hızlı Altyapı</li>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Ürün &amp; Sipariş:</strong> 50 Ürüne Kadar Varyant, Stok &amp; Canlı Sipariş Akışı Paneli</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Ödeme &amp; POS:</strong> PayTR, iyzico, Moka, Param, SiPay + Kapıda Nakit/Kart &amp; Havale/EFT</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Kargo &amp; Teslimat:</strong> 6 Kargo Firması (Yurtiçi, Aras, Kargoist, PTT, MNG, Sürat) Sabit/Ücretsiz Limit</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Kampanya:</strong> Klasik Kupon Kodu &amp; Sepette İndirim Kurgusu</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Bildirim:</strong> Otomatik E-Posta Sipariş Bildirimleri (Varsayılan / SMTP)</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Tasarım &amp; Ayarlar:</strong> Mobil OnePage Tema, Logo/Favicon, Sözleşmeler, Meta &amp; TikTok Pixel</span></li>
             </ul>
           </div>
 
-          <div class="pt-8 space-y-2">
+          <div class="pt-6 space-y-2">
+            <a href="#paket-karsilastirma" class="block text-center text-[11px] font-mono font-bold text-blue-600 hover:underline pb-1">Tüm Paket Özelliklerini Karşılaştır ↓</a>
             <button data-pkg="ecom-onepage" class="btn-add-to-cart w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2">
               <span>Sepete Ekle</span>
             </button>
@@ -690,10 +890,10 @@
               <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-mono font-bold">
                 Standart E-Ticaret
               </span>
-              <span class="text-[11px] font-mono text-slate-500">Entegre AI Studio</span>
+              <span class="text-[11px] font-mono text-emerald-700 font-bold">E-Fatura &amp; 13 POS</span>
             </div>
             <h3 class="text-xl font-bold text-slate-900 font-heading">Standart E-Ticaret Paketi</h3>
-            <p class="text-xs text-slate-500">1.000 ürüne kadar varyantlı stok yönetimi ve sanal pos entegrasyonu.</p>
+            <p class="text-xs text-slate-500">Çoklu ürün/kategori yönetimi, 13 banka sanal POS, Trendyol E-Fatura ve 16 tasarım modülü.</p>
             
             <div class="py-3 border-y border-slate-100">
               <span class="text-xs font-mono text-slate-400 block">Kurulum Bedeli</span>
@@ -701,15 +901,18 @@
               <span class="text-[11px] text-slate-500 font-mono">+ KDV (Tek Seferlik)</span>
             </div>
 
-            <ul class="space-y-2.5 text-xs text-slate-600">
-              <li class="flex items-center gap-2">✓ Entegre AI Studio Çekirdek Altyapı</li>
-              <li class="flex items-center gap-2">✓ 1.000 Ürün Varyant &amp; Stok Yönetimi</li>
-              <li class="flex items-center gap-2">✓ PayTR / iyzico Sanal POS Entegrasyonu</li>
-              <li class="flex items-center gap-2">✓ Yurtiçi / MNG Kargo Takip Modülü</li>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>2.500 Ürüne Kadar:</strong> Kategori, Marka, Varyant &amp; Toplu Excel Ürün Yönetimi</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>13 Sanal POS &amp; Banka:</strong> PayTR, iyzico + Garanti, Akbank, İş Bankası, Yapı Kredi, Ziraat, QNB, Halkbank, VakıfBank Taksit Tablosu</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Gelişmiş Kargo (6 Firma):</strong> Bölgesel Teslimat (İl/İlçe), Desi Hesaplama &amp; Kargo Barkod Etiketi</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>E-Fatura &amp; Ön Muhasebe:</strong> <strong>Trendyol E-Fatura (E-Faturam)</strong>, BirFatura, Paraşüt, BizimHesap, Logo İşbaşı, KolayBi</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Kampanya &amp; SMS:</strong> Kupon, Sepette İndirim, <strong>X Al Y Öde (BOGO)</strong> + SMS Bildirimleri (Netgsm, Verimor, Mobildev)</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>16 Tasarım Modülü &amp; Rapor:</strong> Tema, Blok Yönetimi, Slayt, Story Bar, Blog, SSS, Yorumlar + Satış/Stok Raporları</span></li>
             </ul>
           </div>
 
-          <div class="pt-8 space-y-2">
+          <div class="pt-6 space-y-2">
+            <a href="#paket-karsilastirma" class="block text-center text-[11px] font-mono font-bold text-blue-600 hover:underline pb-1">Tüm Paket Özelliklerini Karşılaştır ↓</a>
             <button data-pkg="ecom-standard" class="btn-add-to-cart w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2">
               <span>Sepete Ekle</span>
             </button>
@@ -726,10 +929,10 @@
               <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-mono font-bold">
                 Profesyonel
               </span>
-              <span class="text-[11px] font-mono text-indigo-700 font-bold">Next.js 14</span>
+              <span class="text-[11px] font-mono text-indigo-700 font-bold">Pazaryeri + WhatsApp + 20 ERP</span>
             </div>
             <h3 class="text-xl font-bold text-slate-900 font-heading">Profesyonel E-Ticaret</h3>
-            <p class="text-xs text-slate-500">Next.js 14 hızında, yüksek reklam trafiğini kaldıran modern headless mağaza.</p>
+            <p class="text-xs text-slate-500">Yurtiçi pazaryeri entegrasyonları, WhatsApp bildirimleri, 7 dinamik kampanya kurgusu ve 20+ ERP entegrasyonu.</p>
             
             <div class="py-3 border-y border-slate-100">
               <span class="text-xs font-mono text-slate-400 block">Kurulum Bedeli</span>
@@ -737,15 +940,18 @@
               <span class="text-[11px] text-slate-500 font-mono">+ KDV (Tek Seferlik)</span>
             </div>
 
-            <ul class="space-y-2.5 text-xs text-slate-600">
-              <li class="flex items-center gap-2">✓ Next.js 14 App Router + Entegre AI Studio</li>
-              <li class="flex items-center gap-2">✓ Terk Edilmiş Sepet WhatsApp/SMS Botu</li>
-              <li class="flex items-center gap-2">✓ Meta CAPI + Google Data Layer Entegre</li>
-              <li class="flex items-center gap-2">✓ 3 Ay Ücretsiz Sunucu Yönetimi &amp; Destek</li>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>25.000 Ürün &amp; Rocket Cache:</strong> Next.js 14 Hızında Vitrin + Redis/Edge Tam Sayfa Önbellek</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Pazaryeri Entegrasyonu:</strong> Trendyol, Hepsiburada, N11, ÇiçekSepeti, Pazarama, İdefix Çift Yönlü Senkronizasyon</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>20+ Muhasebe &amp; ERP:</strong> Trendyol E-Fatura + Mikro, Netsis (Logo), Tiger 3, Akınsoft, Dia, Eta, Zirve, Vega, Sentez, Standart XML</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>7 Kampanya Kurgusu Tamamı:</strong> Sepete Özel İndirim, Hediye Ürünler, Sepette Fırsat, Dinamik İndirim Otomasyonu, Hızlı İndirimler</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>E-Posta + SMS + WhatsApp (70 Şablon):</strong> Ultramsg, Qpien, Connexease WhatsApp Otomasyonu &amp; Terk Edilen Sepet Kurtarma</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>AI SEO &amp; 5 BI Raporlama:</strong> Meta CAPI, GA4 Data Layer, Google/Meta XML Feed, AI SEO Sihirbazı &amp; 5 Kategori BI Raporu</span></li>
             </ul>
           </div>
 
-          <div class="pt-8 space-y-2">
+          <div class="pt-6 space-y-2">
+            <a href="#paket-karsilastirma" class="block text-center text-[11px] font-mono font-bold text-blue-600 hover:underline pb-1">Tüm Paket Özelliklerini Karşılaştır ↓</a>
             <button data-pkg="ecom-professional" class="btn-add-to-cart w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2">
               <span>Sepete Ekle</span>
             </button>
@@ -761,12 +967,12 @@
           <div class="space-y-4 pt-1">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-mono font-bold">
-                Global &amp; B2B Entegre
+                42 ERP + B2B + E-İhracat
               </span>
               <span class="text-[11px] font-mono text-amber-700 font-extrabold">🌟 EN POPÜLER / ÖNERİLEN</span>
             </div>
             <h3 class="text-xl font-bold text-slate-900 font-heading">Premium E-Ticaret Paketi</h3>
-            <p class="text-xs text-slate-500">Özel Entegre AI Studio modülleri, B2B bayi ağı ve yapay zeka tavsiye motoru.</p>
+            <p class="text-xs text-slate-500">Sınırsız ürün, tüm 42 kurumsal ERP entegrasyonu, B2B bayi &amp; XML/API ağı, Affiliate ve global e-ihracat.</p>
             
             <div class="py-3 border-y border-slate-100">
               <span class="text-xs font-mono text-slate-400 block">Kurulum Bedeli</span>
@@ -774,15 +980,17 @@
               <span class="text-[11px] text-blue-600 font-mono font-bold">+ KDV (Sıfır Komisyon)</span>
             </div>
 
-            <ul class="space-y-2.5 text-xs text-slate-700 font-medium">
-              <li class="flex items-center gap-2">✓ Çoklu Para Birimi (EUR, USD, TRY) &amp; Dil</li>
-              <li class="flex items-center gap-2">✓ B2B Bayi İskontosu &amp; Cari Yönetim</li>
-              <li class="flex items-center gap-2">✓ OpenAI Ürün Öneri ve Arama Motoru</li>
-              <li class="flex items-center gap-2">✓ 7/24 VIP Destek &amp; 6 Ay Sunucu Bakımı Dahil</li>
+            <ul class="space-y-2 text-xs text-slate-700 font-medium">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Sınırsız Ürün &amp; Tüm 42 ERP Entegrasyonu:</strong> Trendyol E-Fatura + Nebim V3, Canias ERP, Workcube, Netsis, Tiger 3, Mikro, Derinsis, Self ERP/B2B, ERP12, Karpin, Bay.t, Korgün, Barsoft, JBI, Flap, Hitit, Pusula, Evobulut, Visera, DaraPlus, Winka, ASB, Luca NET, Barkodsis, BenimPOS, Opak</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Global Pazaryeri &amp; E-İhracat:</strong> Amazon, Etsy, PTT AVM + Çoklu Dil &amp; Çoklu Para Birimi (TRY, USD, EUR, GBP) + İhracat Vergi Muafiyeti</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>B2B Bayi Ekosistemi (14 Ayar Kategorisi):</strong> Bayi Ayarları, Bayi Özel İndirimleri, <strong>Bayi XML &amp; Bayi API</strong>, B2B Cari Ekstre &amp; POS Tahsilat</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Affiliate, Influencer &amp; Hızlı Satış (POS):</strong> Satış Ortaklığı Komisyon Sistemi, Mağaza İçi Barkodlu Hızlı Satış (POS) &amp; Satış Kotaları</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span><strong>Mobil Push, Web Servis &amp; VIP Destek:</strong> Mobil Uygulama Bildirimleri, REST API/Webhook, Çoklu Personel Yetki Grubu &amp; 6 Ay VIP Sunucu Bakımı</span></li>
             </ul>
           </div>
 
-          <div class="pt-8 space-y-2">
+          <div class="pt-6 space-y-2">
+            <a href="#paket-karsilastirma" class="block text-center text-[11px] font-mono font-bold text-blue-600 hover:underline pb-1">Tüm Paket Özelliklerini Karşılaştır ↓</a>
             <button data-pkg="ecom-premium" class="btn-add-to-cart shimmer-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:opacity-95 text-white font-extrabold text-xs shadow-lg transition-all flex items-center justify-center gap-2">
               <span>Sepete Ekle (Önerilen)</span>
             </button>
@@ -1014,6 +1222,238 @@
 
       </div>
 
+      <!-- =========================================================
+           7.B İNTERAKTİF PAKETLERİ KARŞILAŞTIRMA MODÜLÜ (v5.2.1)
+           ========================================================= -->
+      <div id="paket-karsilastirma" class="mt-16 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+        
+        <!-- Modül Üst Başlık & Akıllı Paket Öneri Sihirbazı -->
+        <div class="p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-cyan-400/30 text-cyan-300 text-[11px] font-mono font-bold mb-2">
+                <span>⚖️ İNTERAKTİF PAKET KARŞILAŞTIRMA MODÜLÜ</span>
+                <span class="px-1.5 py-0.2 bg-cyan-400/20 rounded text-[10px]">v5.2.1</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold font-heading text-white">
+                E-Ticaret Paketlerini Yan Yana Karşılaştırın
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
+                İstediğiniz paketleri seçin, sadece farkları filtreleyin veya entegrasyon adı (<strong class="text-white">Trendyol E-Fatura, Nebim, Mikro, PayTR, WhatsApp, B2B</strong>) arayarak hangi pakette yer aldığını anında görün.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" id="btn-cmp-reset" onclick="window.resetPkgComparison && window.resetPkgComparison()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-mono font-semibold transition-all cursor-pointer">
+                ↺ Filtreleri Sıfırla
+              </button>
+              <button type="button" onclick="document.getElementById('cmp-module-body').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-mono font-extrabold transition-all cursor-pointer shadow-lg">
+                Tabloyu Aç / Kapat ▾
+              </button>
+            </div>
+          </div>
+
+          <!-- Akıllı Paket Bulucu ("Hangi Paket Bana Uygun?") -->
+          <div class="mt-6 pt-5 border-t border-white/10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                  🎯 Hangi Paket Bana Uygun? (İhtiyaçlarınızı İşaretleyin)
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-2.5" id="cmp-wizard-needs">
+                  <button type="button" data-need="efatura" onclick="window.toggleWizardNeed && window.toggleWizardNeed('efatura', this)" class="cmp-need-pill px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 font-medium transition-all cursor-pointer">
+                    📄 E-Fatura &amp; Ön Muhasebe
+                  </button>
+                  <button type="button" data-need="pazaryeri" onclick="window.toggleWizardNeed && window.toggleWizardNeed('pazaryeri', this)" class="cmp-need-pill px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 font-medium transition-all cursor-pointer">
+                    🏪 Trendyol / Hepsiburada Pazaryeri
+                  </button>
+                  <button type="button" data-need="whatsapp" onclick="window.toggleWizardNeed && window.toggleWizardNeed('whatsapp', this)" class="cmp-need-pill px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 font-medium transition-all cursor-pointer">
+                    💬 WhatsApp Otomatik Mesaj &amp; Sepet Kurtarma
+                  </button>
+                  <button type="button" data-need="erp42" onclick="window.toggleWizardNeed && window.toggleWizardNeed('erp42', this)" class="cmp-need-pill px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 font-medium transition-all cursor-pointer">
+                    🏢 Kurumsal 42 ERP (Nebim V3 / Canias / Workcube)
+                  </button>
+                  <button type="button" data-need="b2b" onclick="window.toggleWizardNeed && window.toggleWizardNeed('b2b', this)" class="cmp-need-pill px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs text-slate-200 font-medium transition-all cursor-pointer">
+                    🌍 B2B Bayi (XML/API) &amp; Global E-İhracat
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dinamik Öneri Kutusu -->
+              <div id="cmp-wizard-recommendation" class="hidden lg:min-w-[300px] p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-emerald-300 font-bold">Sizin İçin Önerilen Paket:</div>
+                  <div id="cmp-wizard-rec-title" class="text-sm font-extrabold text-white mt-0.5">Premium E-Ticaret Paketi</div>
+                </div>
+                <button type="button" id="cmp-wizard-rec-btn" data-pkg="ecom-premium" class="btn-add-to-cart px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs font-mono shrink-0 cursor-pointer">
+                  Sepete Ekle →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cmp-module-body">
+          <!-- Araç Çubuğu: Paket Seçimi, Arama, Sadece Farklar & Kategori Sekmeleri -->
+          <div class="p-4 sm:p-6 bg-slate-50 border-b border-slate-200 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              
+              <!-- Karşılaştırılan Paket Sütun Seçicileri -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold text-slate-500 mr-1">Karşılaştırılan Paketler:</span>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer shadow-2xs select-none">
+                  <input type="checkbox" checked data-col-pkg="onepage" onchange="window.toggleCompareColumn && window.toggleCompareColumn('onepage', this.checked)" class="w-3.5 h-3.5 accent-blue-600 rounded" />
+                  <span>OnePage (14.500 ₺)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer shadow-2xs select-none">
+                  <input type="checkbox" checked data-col-pkg="standart" onchange="window.toggleCompareColumn && window.toggleCompareColumn('standart', this.checked)" class="w-3.5 h-3.5 accent-blue-600 rounded" />
+                  <span>Standart (24.500 ₺)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-indigo-700 cursor-pointer shadow-2xs select-none">
+                  <input type="checkbox" checked data-col-pkg="profesyonel" onchange="window.toggleCompareColumn && window.toggleCompareColumn('profesyonel', this.checked)" class="w-3.5 h-3.5 accent-blue-600 rounded" />
+                  <span>Profesyonel (38.500 ₺)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-700 cursor-pointer shadow-2xs select-none">
+                  <input type="checkbox" checked data-col-pkg="premium" onchange="window.toggleCompareColumn && window.toggleCompareColumn('premium', this.checked)" class="w-3.5 h-3.5 accent-blue-600 rounded" />
+                  <span>🌟 Premium (58.500 ₺)</span>
+                </label>
+              </div>
+
+              <!-- Arama ve "Sadece Farkları Göster" -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="relative flex-1 sm:w-72">
+                  <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+                  <input
+                    type="text"
+                    id="cmp-search-input"
+                    oninput="window.filterComparisonTable && window.filterComparisonTable()"
+                    placeholder="Özellik veya ERP ara (Nebim, PayTR, WhatsApp...)"
+                    class="w-full h-9 pl-8 pr-3 rounded-xl bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer hover:border-blue-500 transition-colors select-none">
+                  <input
+                    type="checkbox"
+                    id="cmp-diff-only"
+                    onchange="window.filterComparisonTable && window.filterComparisonTable()"
+                    class="w-4 h-4 accent-blue-600 rounded"
+                  />
+                  <span>Sadece Farkları Göster</span>
+                </label>
+              </div>
+
+            </div>
+
+            <!-- Modül Grubu Filtre Sekmeleri -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="cmp-category-tabs">
+              <button type="button" data-cmp-cat="all" onclick="window.setComparisonCategory && window.setComparisonCategory('all', this)" class="cmp-cat-btn active px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-mono font-bold whitespace-nowrap cursor-pointer">
+                Tümü
+              </button>
+              <button type="button" data-cmp-cat="magaza" onclick="window.setComparisonCategory && window.setComparisonCategory('magaza', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                🛒 Mağaza &amp; Ürün
+              </button>
+              <button type="button" data-cmp-cat="odeme" onclick="window.setComparisonCategory && window.setComparisonCategory('odeme', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                💳 Ödeme &amp; 13 POS
+              </button>
+              <button type="button" data-cmp-cat="kargo" onclick="window.setComparisonCategory && window.setComparisonCategory('kargo', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                🚚 Kargo (6 Firma)
+              </button>
+              <button type="button" data-cmp-cat="erp" onclick="window.setComparisonCategory && window.setComparisonCategory('erp', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                📄 E-Fatura &amp; 42 ERP
+              </button>
+              <button type="button" data-cmp-cat="pazaryeri" onclick="window.setComparisonCategory && window.setComparisonCategory('pazaryeri', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                🏪 Pazaryeri (9 Kanal)
+              </button>
+              <button type="button" data-cmp-cat="kampanya" onclick="window.setComparisonCategory && window.setComparisonCategory('kampanya', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                🎁 Kampanyalar (7 Kurgu)
+              </button>
+              <button type="button" data-cmp-cat="bildirim" onclick="window.setComparisonCategory && window.setComparisonCategory('bildirim', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                💬 E-Posta / SMS / WhatsApp
+              </button>
+              <button type="button" data-cmp-cat="tasarim" onclick="window.setComparisonCategory && window.setComparisonCategory('tasarim', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                🎨 Tasarım (16 Modül) &amp; Eklenti
+              </button>
+              <button type="button" data-cmp-cat="ayarlar" onclick="window.setComparisonCategory && window.setComparisonCategory('ayarlar', this)" class="cmp-cat-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-semibold whitespace-nowrap cursor-pointer">
+                📊 Raporlar, B2B &amp; E-İhracat
+              </button>
+            </div>
+          </div>
+
+          <!-- Karşılaştırma Tablosu -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs" id="cmp-main-table">
+              <thead>
+                <tr class="bg-white border-b-2 border-slate-200 text-slate-800 font-heading">
+                  <th class="py-5 px-5 min-w-[270px] align-bottom">
+                    <div class="text-[11px] font-mono uppercase text-blue-600 font-bold">Özellik Matrisi</div>
+                    <div class="font-extrabold text-base text-slate-900 mt-0.5">Sistem Modülleri &amp; Entegrasyonlar</div>
+                    <div id="cmp-visible-count" class="text-[11px] font-normal text-slate-500 mt-1">Tüm özellikler gösteriliyor</div>
+                  </th>
+                  <th data-col="onepage" class="py-4 px-4 text-center min-w-[155px] align-bottom border-l border-slate-100">
+                    <div class="text-cyan-700 font-mono text-[10px] uppercase font-bold">Başlangıç</div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-0.5">OnePage</div>
+                    <div class="text-slate-900 font-mono font-extrabold text-base mt-1">14.500 ₺</div>
+                    <button type="button" data-pkg="ecom-onepage" class="btn-add-to-cart mt-2.5 w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-blue-600 text-white font-bold text-[11px] transition-colors cursor-pointer">
+                      Sepete Ekle
+                    </button>
+                  </th>
+                  <th data-col="standart" class="py-4 px-4 text-center min-w-[165px] align-bottom border-l border-slate-100">
+                    <div class="text-slate-600 font-mono text-[10px] uppercase font-bold">KOBİ &amp; E-Fatura</div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-0.5">Standart</div>
+                    <div class="text-slate-900 font-mono font-extrabold text-base mt-1">24.500 ₺</div>
+                    <button type="button" data-pkg="ecom-standard" class="btn-add-to-cart mt-2.5 w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-blue-600 text-white font-bold text-[11px] transition-colors cursor-pointer">
+                      Sepete Ekle
+                    </button>
+                  </th>
+                  <th data-col="profesyonel" class="py-4 px-4 text-center min-w-[175px] align-bottom border-l border-slate-100">
+                    <div class="text-indigo-600 font-mono text-[10px] uppercase font-bold">Pazaryeri &amp; ERP</div>
+                    <div class="font-extrabold text-slate-900 text-sm mt-0.5">Profesyonel</div>
+                    <div class="text-indigo-700 font-mono font-extrabold text-base mt-1">38.500 ₺</div>
+                    <button type="button" data-pkg="ecom-professional" class="btn-add-to-cart mt-2.5 w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] transition-colors cursor-pointer">
+                      Sepete Ekle
+                    </button>
+                  </th>
+                  <th data-col="premium" class="py-4 px-4 text-center min-w-[190px] align-bottom bg-blue-50/70 border-l border-blue-100">
+                    <div class="text-amber-600 font-mono text-[10px] uppercase font-extrabold">🌟 En Popüler</div>
+                    <div class="font-extrabold text-blue-700 text-sm mt-0.5">Premium (Full)</div>
+                    <div class="text-blue-700 font-mono font-extrabold text-base mt-1">58.500 ₺</div>
+                    <button type="button" data-pkg="ecom-premium" class="btn-add-to-cart mt-2.5 w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] shadow-sm transition-colors cursor-pointer">
+                      Sepete Ekle (Önerilen)
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="cmp-table-tbody" class="divide-y divide-slate-200 text-slate-700">
+                <!-- Populated & enhanced dynamically or rendered below -->
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-50 border-t-2 border-slate-200">
+                  <td class="py-4 px-5 font-bold text-slate-800">
+                    Hemen Başlayın <span class="block text-[11px] font-normal text-slate-500">24 saatte anahtar teslim kurulum &amp; %0 komisyon</span>
+                  </td>
+                  <td data-col="onepage" class="py-4 px-4 text-center border-l border-slate-100">
+                    <div class="font-mono font-extrabold text-slate-900 text-sm mb-2">14.500 ₺</div>
+                    <button type="button" data-pkg="ecom-onepage" class="btn-direct-buy w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-[11px] cursor-pointer">Hemen Satın Al</button>
+                  </td>
+                  <td data-col="standart" class="py-4 px-4 text-center border-l border-slate-100">
+                    <div class="font-mono font-extrabold text-slate-900 text-sm mb-2">24.500 ₺</div>
+                    <button type="button" data-pkg="ecom-standard" class="btn-direct-buy w-full py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-[11px] cursor-pointer">Hemen Satın Al</button>
+                  </td>
+                  <td data-col="profesyonel" class="py-4 px-4 text-center border-l border-slate-100">
+                    <div class="font-mono font-extrabold text-indigo-700 text-sm mb-2">38.500 ₺</div>
+                    <button type="button" data-pkg="ecom-professional" class="btn-direct-buy w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] cursor-pointer">Hemen Satın Al</button>
+                  </td>
+                  <td data-col="premium" class="py-4 px-4 text-center bg-blue-50/70 border-l border-blue-100">
+                    <div class="font-mono font-extrabold text-blue-700 text-sm mb-2">58.500 ₺</div>
+                    <button type="button" data-pkg="ecom-premium" class="btn-direct-buy w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-[11px] shadow-sm cursor-pointer">Hemen Satın Al</button>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -1028,7 +1468,7 @@
           İş Ortaklarımız Gücünüze Güç Katacak
         </h2>
         <p class="text-slate-500 text-sm">
-          Alanında lider çözüm ortaklarımız ve entegrasyonlarımız, artık sizin de gücünüz.
+          Alanında lider çözüm ortaklarımız ve orijinal logolu resmi entegrasyonlarımız, artık sizin de gücünüz.
         </p>
       </div>
 
@@ -1036,16 +1476,16 @@
         
         <div class="partner-pill">
           <div>
-            <div class="text-sm font-bold text-slate-900 font-heading">ERP &amp; Muhasebe Çözümleri</div>
-            <div class="text-xs text-slate-500 mt-1">Logo, Mikro, Nebim, Paraşüt, Akınsoft...</div>
+            <div class="text-sm font-bold text-slate-900 font-heading">ERP, Muhasebe &amp; E-Fatura</div>
+            <div class="text-xs text-slate-500 mt-1">Trendyol E-Faturam, Logo, Mikro, Nebim, Paraşüt, Dia, Akınsoft, Canias...</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold text-xs">+33</span>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono font-bold text-xs">+43</span>
         </div>
 
         <div class="partner-pill">
           <div>
             <div class="text-sm font-bold text-slate-900 font-heading">Pazaryerleri Entegrasyonu</div>
-            <div class="text-xs text-slate-500 mt-1">Trendyol, Hepsiburada, Amazon, ÇiçekSepeti...</div>
+            <div class="text-xs text-slate-500 mt-1">Trendyol, Hepsiburada, N11, ÇiçekSepeti, Pazarama, İdefix, Amazon, Etsy...</div>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 font-mono font-bold text-xs">+9</span>
         </div>
@@ -1053,33 +1493,33 @@
         <div class="partner-pill">
           <div>
             <div class="text-sm font-bold text-slate-900 font-heading">Kargo ve Lojistik</div>
-            <div class="text-xs text-slate-500 mt-1">Yurtiçi, MNG, Aras, Sürat, HepsiJet, PTT...</div>
+            <div class="text-xs text-slate-500 mt-1">Yurtiçi Kargo, Aras Kargo, Kargoist, PTT Kargo, MNG (DHL), Sürat Kargo...</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-mono font-bold text-xs">+14</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-mono font-bold text-xs">+6</span>
         </div>
 
         <div class="partner-pill">
           <div>
-            <div class="text-sm font-bold text-slate-900 font-heading">Ödeme &amp; Sanal POS</div>
-            <div class="text-xs text-slate-500 mt-1">PayTR, iyzico, Param, Sipay, Garanti, Akbank...</div>
+            <div class="text-sm font-bold text-slate-900 font-heading">Ödeme &amp; 13 Sanal POS</div>
+            <div class="text-xs text-slate-500 mt-1">PayTR, iyzico, Moka, Param, SiPay, Garanti, Akbank, İş Bankası, Yapı Kredi...</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-bold text-xs">+20</span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-mono font-bold text-xs">+13</span>
         </div>
 
         <div class="partner-pill">
           <div>
-            <div class="text-sm font-bold text-slate-900 font-heading">Reklam &amp; Veri Ağları</div>
-            <div class="text-xs text-slate-500 mt-1">Meta CAPI, Google Ads, TikTok Pixel, GA4...</div>
+            <div class="text-sm font-bold text-slate-900 font-heading">E-Posta, SMS &amp; WhatsApp</div>
+            <div class="text-xs text-slate-500 mt-1">Mailjet, Netgsm, Verimor, Mobildev, Ultramsg, Qpien, Connexease (70 Şablon)...</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-mono font-bold text-xs">+8</span>
+          <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-mono font-bold text-xs">+70</span>
         </div>
 
         <div class="partner-pill">
           <div>
-            <div class="text-sm font-bold text-slate-900 font-heading">Bankalar &amp; Fintek</div>
-            <div class="text-xs text-slate-500 mt-1">İş Bankası, Yapı Kredi, TEB, QNB, Ziraat...</div>
+            <div class="text-sm font-bold text-slate-900 font-heading">Tasarım, Kampanya &amp; AI</div>
+            <div class="text-xs text-slate-500 mt-1">16 Tasarım Modülü, 7 Kampanya Kurgusu, Rocket Cache, Meta CAPI &amp; GA4...</div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 font-mono font-bold text-xs">+10</span>
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-700 font-mono font-bold text-xs">+32</span>
         </div>
 
       </div>
@@ -1291,66 +1731,105 @@
   </section>
 
   <!-- =========================================================
-       11. FOOTER (QUKASOFT CLEAN STYLE)
+       11. FOOTER (ENTERPRISE SAAS + CIZGIBUTIK 1:1 ANIMATED LOGO)
        ========================================================= -->
-  <footer class="bg-white border-t border-slate-200 pt-16 pb-12 text-slate-600 text-xs">
+  <footer class="bg-white border-t border-slate-200 pt-16 pb-10 text-slate-600 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       
       <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-200">
         
         <div class="space-y-4">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center font-black text-white text-xs">
-              ES
-            </div>
-            <span class="text-lg font-bold text-slate-900 font-heading">ENTEGRE SHOP</span>
+          <div>
+            <a href="#" title="EntegreShop" class="entegre-logo-action group relative inline-flex items-center justify-center cursor-pointer select-none transition-transform duration-300 hover:scale-105">
+              <img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-10 sm:h-11 w-auto object-contain block" loading="lazy" />
+              <span aria-hidden="true" class="entegre-logo-mask-shine pointer-events-none absolute inset-0 z-10"></span>
+              <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-ripple pointer-events-none absolute w-2.5 h-2.5 rounded-full bg-emerald-400/70 z-20"></span>
+              <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-dot pointer-events-none absolute w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] z-20"></span>
+            </a>
           </div>
           <p class="text-slate-600 leading-relaxed font-normal">
             Gelişmiş e-ticaret altyapısı, Entegre AI Studio headless mimari ve yapay zeka destekli çok kanallı reklam masası ajansı.
           </p>
-          <div class="font-mono text-emerald-600 font-bold">
-            ● Sistemler Aktif &amp; Siparişe Açık
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 font-mono text-[11px] text-emerald-700 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Sistemler Aktif &amp; Siparişe Açık</span>
           </div>
         </div>
 
         <div class="space-y-3">
-          <h4 class="font-bold uppercase tracking-wider text-slate-900 font-mono">Çözümler</h4>
-          <ul class="space-y-2 text-slate-600">
-            <li><a href="#e-ticaret-paketleri" class="hover:text-blue-600 transition-colors">Entegre AI Studio E-Ticaret</a></li>
-            <li><a href="#dijital-reklam" class="hover:text-blue-600 transition-colors">Meta Ads Danışmanlığı</a></li>
-            <li><a href="#dijital-reklam" class="hover:text-blue-600 transition-colors">Google Ads &amp; PMax</a></li>
-            <li><a href="#dijital-reklam" class="hover:text-blue-600 transition-colors">TikTok Viral Satış</a></li>
-            <li><a href="#kurumsal-web" class="hover:text-blue-600 transition-colors">OnePage Kurumsal Web</a></li>
+          <h4 class="font-bold uppercase tracking-wider text-slate-900 font-mono">Çözümler &amp; Paketler</h4>
+          <ul class="space-y-2.5 text-slate-600">
+            <li><a href="#e-ticaret-paketleri" onclick="window.setPricingTab && window.setPricingTab('ecom')" class="hover:text-blue-600 transition-colors">Entegre AI Studio E-Ticaret</a></li>
+            <li><a href="#dijital-reklam" onclick="window.setPricingTab && window.setPricingTab('ads')" class="hover:text-blue-600 transition-colors">Meta &amp; Google Ads Danışmanlığı</a></li>
+            <li><a href="#kurumsal-web" onclick="window.setPricingTab && window.setPricingTab('web')" class="hover:text-blue-600 transition-colors">Kurumsal &amp; OnePage Web</a></li>
+            <li><a href="#paket-karsilastirma" class="hover:text-blue-600 transition-colors font-semibold text-slate-800">Paket Karşılaştırma Tablosu</a></li>
+            <li><a href="/n11-tema.html" class="hover:text-blue-600 transition-colors">Pazaryeri Konsept Mağaza Teması</a></li>
           </ul>
         </div>
 
         <div class="space-y-3">
-          <h4 class="font-bold uppercase tracking-wider text-slate-900 font-mono">Entegrasyonlar</h4>
-          <ul class="space-y-2 text-slate-600">
-            <li><span>Trendyol, Hepsiburada, Amazon</span></li>
-            <li><span>PayTR &amp; iyzico Sanal POS</span></li>
-            <li><span>Logo, Mikro, Nebim ERP</span></li>
-            <li><span>Yurtiçi, MNG, Aras Kargo</span></li>
-            <li><span>OpenAI GPT-4o Robotu</span></li>
+          <h4 class="font-bold uppercase tracking-wider text-slate-900 font-mono">Entegrasyon Ekosistemi</h4>
+          <ul class="space-y-2.5 text-slate-600">
+            <li><a href="#entegrasyonlar" class="hover:text-blue-600 transition-colors">Trendyol, Hepsiburada, Amazon, N11</a></li>
+            <li><a href="#entegrasyonlar" class="hover:text-blue-600 transition-colors">PayTR, iyzico &amp; 13 Banka Sanal POS</a></li>
+            <li><a href="#entegrasyonlar" class="hover:text-blue-600 transition-colors">42 Resmi ERP &amp; E-Fatura Entegrasyonu</a></li>
+            <li><a href="#entegrasyonlar" class="hover:text-blue-600 transition-colors">Yurtiçi, MNG, Aras, HepsiJet Kargo</a></li>
+            <li><a href="#ozellikler" class="hover:text-blue-600 transition-colors">OpenAI Yapay Zeka &amp; CAPI Robotu</a></li>
           </ul>
         </div>
 
         <div class="space-y-3">
           <h4 class="font-bold uppercase tracking-wider text-slate-900 font-mono">İletişim &amp; Destek</h4>
-          <div class="space-y-2 text-slate-600">
-            <p>Müşteri Hizmetleri: <strong class="text-slate-900 font-mono">0850 532 00 00</strong></p>
-            <p>E-Posta: <a href="mailto:info@entegreshop.com" class="text-blue-600 hover:underline">info@entegreshop.com</a></p>
+          <div class="space-y-2.5 text-slate-600">
+            <p>Müşteri Hizmetleri: <a href="tel:08505320000" class="text-slate-900 font-mono font-bold hover:text-blue-600">0850 532 00 00</a></p>
+            <p>E-Posta: <a href="mailto:info@entegreshop.com" class="text-blue-600 font-semibold hover:underline">info@entegreshop.com</a></p>
+            <p class="pt-1">
+              <button type="button" class="btn-trigger-callback px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-colors cursor-pointer">
+                Ücretsiz Dijital Check-Up Al →
+              </button>
+            </p>
           </div>
         </div>
 
       </div>
 
-      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-slate-500 font-mono gap-4">
-        <div>
-          © 2026 Entegre Shop Yazılım ve Dijital Reklam Ajansı A.Ş. Tüm Hakları Saklıdır.
+      <!-- Bottom Signature Bar (1:1 CizgiButik Footer Animated Logo Structure) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 items-center pt-8 gap-y-5">
+        <div class="flex flex-col text-[11px] text-slate-500 text-center md:text-left gap-y-1 order-2 md:order-1">
+          <span>Bu site 256 Bit SSL sertifikası ile korunmaktadır.</span>
+          <span>© 2026 EntegreShop Yazılım ve Dijital Reklam Ajansı A.Ş. Tüm Hakları Saklıdır.</span>
         </div>
-        <div>
-          Powered by <strong class="text-slate-700">Entegre AI Studio &amp; Entegre Engine</strong>
+
+        <!-- Center Interactive Animated EntegreShop Logo -->
+        <div class="flex items-center justify-center order-1 md:order-2">
+          <a href="https://entegreshop.com" title="EntegreShop" class="entegre-logo-action group relative inline-flex items-center justify-center cursor-pointer select-none transition-transform duration-300 hover:scale-105">
+            <img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-11 sm:h-12 w-auto object-contain block" loading="lazy" />
+            <span aria-hidden="true" class="entegre-logo-mask-shine pointer-events-none absolute inset-0 z-10"></span>
+            <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-ripple pointer-events-none absolute w-2.5 h-2.5 rounded-full bg-emerald-400/70 z-20"></span>
+            <span aria-hidden="true" style="left:20.4%;top:32.5%" class="entegre-node-dot pointer-events-none absolute w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] z-20"></span>
+          </a>
+        </div>
+
+        <!-- Right Payment & Security Badges -->
+        <div class="flex items-center justify-center md:justify-end gap-x-2 order-3">
+          <div class="h-6 px-2 bg-slate-100 flex items-center justify-center rounded border border-slate-200">
+            <span class="text-[10px] font-extrabold text-emerald-700">PayTR</span>
+          </div>
+          <div class="h-6 px-2 bg-slate-100 flex items-center justify-center rounded border border-slate-200">
+            <span class="text-[10px] font-extrabold text-blue-600">iyzico</span>
+          </div>
+          <div class="h-6 w-10 bg-slate-100 flex items-center justify-center rounded border border-slate-200">
+            <span class="text-[10px] font-bold text-blue-800">VISA</span>
+          </div>
+          <div class="h-6 w-10 bg-slate-100 flex items-center justify-center rounded border border-slate-200">
+            <span class="text-[8.5px] font-bold text-blue-500 leading-none text-center">AMERICAN<br/>EXPRESS</span>
+          </div>
+          <div class="h-6 w-10 bg-slate-100 flex items-center justify-center rounded border border-slate-200">
+            <div class="flex relative">
+              <div class="w-3.5 h-3.5 bg-red-500 rounded-full mix-blend-multiply opacity-90 absolute -left-2"></div>
+              <div class="w-3.5 h-3.5 bg-yellow-500 rounded-full mix-blend-multiply opacity-90"></div>
+            </div>
+          </div>
         </div>
       </div>
 

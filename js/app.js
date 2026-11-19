@@ -68,32 +68,32 @@ const PACKAGES_CATALOG = {
     title: 'OnePage E-Ticaret Paketi (Tek Ürün / Viral Satış)',
     category: 'E-Ticaret',
     oneTimePrice: 14500,
-    badge: 'Tek Ürün Satış Hunisi',
-    desc: 'Tek ürün veya özel koleksiyon satışı için optimize edilmiş, tek tıkla ödeme (Express Checkout) destekli Entegre AI Studio altyapısı.'
+    badge: 'v5.2.1 Express Satış Hunisi',
+    desc: '50 ürüne kadar varyant/stok, PayTR/iyzico/Moka/Param/SiPay + Kapıda Ödeme, 6 kargo firması sabit/ücretsiz limit, kupon & sepette indirim, e-posta bildirimleri ve OnePage tema.'
   },
   'ecom-standard': {
     id: 'ecom-standard',
     title: 'Standart Çoklu Ürün E-Ticaret Paketi',
     category: 'E-Ticaret',
     oneTimePrice: 24500,
-    badge: 'Entegre AI Studio Çekirdek',
-    desc: '1.000 ürüne kadar varyant yönetimi, iyzico/PayTR sanal pos entegrasyonu, kargo takip modülü ve yönetim paneli.'
+    badge: 'E-Fatura & 13 Sanal POS',
+    desc: '2.500 ürüne kadar yönetim, 13 Sanal POS & Banka taksit tablosu, 6 kargo bölgesel/desi barkod modülü, Trendyol E-Fatura/BirFatura/Paraşüt/BizimHesap/Logo İşbaşı/KolayBi, X Al Y Öde (BOGO), SMS bildirimleri ve 16 tasarım modülü.'
   },
   'ecom-professional': {
     id: 'ecom-professional',
     title: 'Profesyonel Çoklu Ürün E-Ticaret Paketi',
     category: 'E-Ticaret',
     oneTimePrice: 38500,
-    badge: 'Next.js 14 App Router + Entegre AI Studio',
-    desc: 'Next.js 14 ultra hızlı Storefront, terk edilmiş sepet kurtarma botu, Meta CAPI & GA4 data layer tam entegrasyonu.'
+    badge: 'Pazaryeri + WhatsApp + 20 ERP',
+    desc: '25.000 ürün, Rocket Cache, Yurtiçi Pazaryeri entegrasyonları (Trendyol, Hepsiburada, N11, ÇiçekSepeti, Pazarama, İdefix), 20+ ERP (Mikro, Netsis, Tiger 3, Akınsoft, Dia, Eta, Zirve), 7 kampanya kurgusu tamamı, WhatsApp + 70 bildirim şablonu ve 5 BI raporlama.'
   },
   'ecom-premium': {
     id: 'ecom-premium',
-    title: 'Premium E-Ticaret Paketi (Global & B2B Entegre)',
+    title: 'Premium E-Ticaret Paketi (42 ERP + B2B + E-İhracat)',
     category: 'E-Ticaret',
     oneTimePrice: 58500,
     badge: '🌟 En Popüler / Önerilen',
-    desc: 'Çoklu para birimi ve çoklu dil (e-ihracat), B2B bayi fiyatlandırma modülü, OpenAI ürün tavsiye motoru ve 7/24 VIP destek.'
+    desc: 'Sınırsız ürün, Trendyol E-Fatura + tüm 42 kurumsal ERP entegrasyonu (Nebim V3, Canias, Workcube, Netsis, Mikro vb.), Global Pazaryeri & E-İhracat (Çoklu Dil/Döviz), B2B Bayi & Bayi XML/API, Affiliate/Influencer, Mağaza İçi Hızlı Satış (POS) ve Mobil Push bildirimleri.'
   }
 };
 
@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   initReferencesMarquee();
   initTracking();
+  initPackageComparisonModule();
 });
 
 /* -------------------------------------------------------------
@@ -254,6 +255,18 @@ window.setPricingTab = function(targetCategory, updateUrl = true) {
       billingWrapper.style.setProperty('display', 'none', 'important');
     } else {
       billingWrapper.style.setProperty('display', 'flex', 'important');
+    }
+  }
+
+  // Toggle E-Commerce detailed comparison matrix (visible on 'all' and 'ecom')
+  const comparisonMatrix = document.getElementById('paket-karsilastirma');
+  if (comparisonMatrix) {
+    if (targetCategory === 'all' || targetCategory === 'ecom') {
+      comparisonMatrix.classList.remove('hidden');
+      comparisonMatrix.style.removeProperty('display');
+    } else {
+      comparisonMatrix.classList.add('hidden');
+      comparisonMatrix.style.setProperty('display', 'none', 'important');
     }
   }
 
@@ -1324,3 +1337,278 @@ function renderIkasShowcaseGrid(gridEl) {
     `;
   }).join('');
 }
+
+/* -------------------------------------------------------------
+ * 12. Interactive Package Comparison Module (EntegreShop v5.2.1)
+ * ------------------------------------------------------------- */
+const COMPARISON_CATEGORIES = [
+  { id: 'magaza', title: '1. Mağaza Altyapısı, Ürün & Sipariş Yönetimi' },
+  { id: 'odeme', title: '2. Ödeme Yöntemleri & 13 Resmi Sanal POS Entegrasyonu (Araçlar › Ödeme Yöntemleri)' },
+  { id: 'kargo', title: '3. Kargo & Lojistik Yönetimi — 6 Resmi Kargo Firması (Araçlar › Kargo ve Teslimat)' },
+  { id: 'erp', title: '4. Muhasebe, Trendyol E-Fatura & 42 Orijinal ERP Entegrasyonu (Araçlar › Muhasebe / ERP)' },
+  { id: 'pazaryeri', title: '5. Pazaryeri Entegrasyonları — 9 Kanal (Pazaryeri)' },
+  { id: 'kampanya', title: '6. Kampanya Kurguları (7 Kurgu) & Promosyon Yönetimi (10 Alt Sekme)' },
+  { id: 'bildirim', title: '7. E-Posta, SMS, WhatsApp & Mobil Bildirim Otomasyonu (70 Hazır Şablon)' },
+  { id: 'tasarim', title: '8. Tasarım Yönetimi (16 Alt Kategori) & Sistem Eklentileri (9 Eklenti)' },
+  { id: 'ayarlar', title: '9. Raporlar (5 BI Kategori), Mağaza Ayarları (14 Kategori), B2B Bayi & E-İhracat' }
+];
+
+const COMPARISON_FEATURES = [
+  // 1. MAĞAZA & ÜRÜN
+  { cat: 'magaza', title: 'Ürün, Varyant & Stok Kapasitesi', sub: 'Renk, beden, asorti ve sınırsız varyant kombinasyonu', onepage: '50 Ürün', standart: '2.500 Ürün', profesyonel: '25.000 Ürün', premium: 'Sınırsız Ürün' },
+  { cat: 'magaza', title: 'Canlı Ziyaretçi Sayacı & Anlık Sipariş Akışı Dashboard', sub: 'Masaüstü/mobil anlık ziyaretçi ve çember içinde canlı yeni sipariş aksiyonu', onepage: '✓ Dahil', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+  { cat: 'magaza', title: 'Kategori, Marka & Toplu Excel/XML Ürün Yönetimi', sub: 'Toplu fiyat güncelleme, stok eşitleme ve dışa/içe aktarım', onepage: 'Temel', standart: '✓ Excel Aktarım', profesyonel: '✓ Excel + XML', premium: '✓ Sınırsız XML + API' },
+  { cat: 'magaza', title: 'Sipariş Yönetimi & Barkodlu Yazdırma Etiketleri', sub: 'Sipariş durumu, kargo fişi ve özel barkodlu paketleme etiketi', onepage: '✓ Dahil', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+
+  // 2. ÖDEME & 13 SANAL POS
+  { cat: 'odeme', title: 'Ödeme Kuruluşları (PayTR, iyzico, Moka United, Param, SiPay)', sub: 'Ertesi gün ödeme, komisyonlu/taksitli hazır ödeme geçitleri', onepage: '✓ 5 Kuruluş Dahil', standart: '✓ 5 Kuruluş Dahil', profesyonel: '✓ 5 Kuruluş Dahil', premium: '✓ 5 Kuruluş Dahil' },
+  { cat: 'odeme', title: '8 Banka Sanal POS (Garanti, Akbank, İş Bankası, Yapı Kredi, Ziraat, QNB, Halkbank, VakıfBank)', sub: 'Doğrudan banka sanal POS entegrasyonları ve 3D Secure tahsilat', onepage: '—', standart: '✓ 8 Banka Dahil', profesyonel: '✓ 8 Banka Dahil', premium: '✓ 8 Banka Dahil' },
+  { cat: 'odeme', title: 'Taksit Oranları Yönetimi, Havale/EFT & Kapıda Nakit/Kredi Kartı Ödeme', sub: 'Banka bazlı taksit matrisi, IBAN bildirim formu ve kapıda tahsilat', onepage: '✓ Dahil', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+
+  // 3. KARGO & LOJİSTİK (6 FİRMA)
+  { cat: 'kargo', title: '6 Resmi Kargo Firması (Yurtiçi Kargo, Aras Kargo, Kargoist, PTT Kargo, MNG / DHL, Sürat Kargo)', sub: 'Kargo API entegrasyonu ile otomatik takip kodu ve barkod oluşturma', onepage: '✓ Sabit / Limitli', standart: '✓ API + Barkod', profesyonel: '✓ Tam Otomasyon', premium: '✓ Tam Otomasyon' },
+  { cat: 'kargo', title: 'Gelişmiş / Basit Kargo Sistemi & Bölgesel Teslimat (Ülke / İl / İlçe)', sub: 'Desi, ağırlık, miktar veya sepet tutarına göre bölgesel kargo ücretlendirme', onepage: 'Basit Kargo', standart: '✓ Gelişmiş Sistem', profesyonel: '✓ Gelişmiş Sistem', premium: '✓ Yurt İçi + Yurt Dışı' },
+  { cat: 'kargo', title: 'Ücretsiz Kargo Limiti & Ürünlere / Kategorilere Özel Kargo Ücreti', sub: 'Belirli sepet tutarı üzeri ücretsiz kargo ve ürün bazlı ek lojistik bedeli', onepage: '✓ Ücretsiz Limit', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+
+  // 4. MUHASEBE, TRENDYOL E-FATURA & 42 ERP
+  { cat: 'erp', title: 'Trendyol E-Fatura (Trendyol E-Faturam & E-Arşiv Entegrasyonu)', sub: 'Mevcut seri ön eki (TYA/TYF) ve VKN ayarlarınızla otomatik canlı E-Fatura / E-Arşiv kesimi', onepage: '—', standart: '✓ Dahil (Canlı)', profesyonel: '✓ Dahil (Canlı)', premium: '✓ Dahil (Canlı)' },
+  { cat: 'erp', title: 'Bulut Ön Muhasebe & E-Fatura (Paraşüt, BirFatura, BizimHesap, Logo İşbaşı, KolayBi, BenimPOS)', sub: 'Otomatik cari kart, stok ve e-belge senkronizasyonu', onepage: '—', standart: '✓ 6 Entegrasyon', profesyonel: '✓ Tümü Dahil', premium: '✓ Tümü Dahil' },
+  { cat: 'erp', title: 'Ticari ERP Paketi (Mikro, Netsis [Logo], Tiger 3 [Logo], Akınsoft, Dia, Eta, Zirve, Vega, Sentez, Netsim, Standart XML)', sub: 'Orijinal logolu çift yönlü stok, fiyat listesi ve sipariş fişi aktarımı', onepage: '—', standart: '—', profesyonel: '✓ 20+ ERP Dahil', premium: '✓ Tümü Dahil' },
+  { cat: 'erp', title: 'Kurumsal 42 ERP Tam Paket (Nebim V3, Canias ERP, Workcube, Self ERP, Self B2B, ERP12, Derinsis, YeniYol Oselo, Karpin, Bay.t, Webticari, Korgün, Barsoft, JBI, Flap ERP, Hitit, Pusula, Evobulut, Visera, DaraPlus, Winka, ASB Yazılım, Luca NET, Barkodsis, Opak)', sub: '42 muhasebe ve kurumsal ERP entegrasyonunun tamamına tam erişim', onepage: '—', standart: '—', profesyonel: 'Opsiyonel', premium: '✓ 42 ERP Tamamı Dahil' },
+  { cat: 'erp', title: 'Tek Tıkla Ürünleri & Kategorileri Muhasebeye Aktar + E-Fatura Vergi Muafiyetleri', sub: 'Kategori bazlı %0 KDV ve 301 Mal İhracatı vergi muafiyet kodu tanımlama', onepage: '—', standart: '✓ Ürün/Kategori Aktarım', profesyonel: '✓ Aktarım + Muafiyet', premium: '✓ Tam Otomasyon' },
+
+  // 5. PAZARYERİ ENTEGRASYONLARI
+  { cat: 'pazaryeri', title: 'Yurtiçi Pazaryerleri (Trendyol, Hepsiburada, N11, ÇiçekSepeti, Pazarama, İdefix)', sub: 'Tek panelden ürün gönderimi, anlık stok/fiyat eşitleme ve sipariş çekme', onepage: '—', standart: 'Opsiyonel', profesyonel: '✓ 6 Pazaryeri Dahil', premium: '✓ 6 Pazaryeri Dahil' },
+  { cat: 'pazaryeri', title: 'Global Pazaryerleri (Amazon, Etsy, PTT AVM & Global XML)', sub: 'Yurt dışı pazaryeri mağazalarıyla döviz bazlı entegrasyon', onepage: '—', standart: '—', profesyonel: 'Opsiyonel', premium: '✓ 9 Pazaryeri Tamamı' },
+
+  // 6. KAMPANYALAR (7 KURGU & 10 SEKME)
+  { cat: 'kampanya', title: 'Kupon & Klasik İndirim + Sepette İndirim + Hediye Çekleri', sub: 'Yüzde veya tutar bazlı kupon kodları, alt limitsiz/limitli sepet indirimleri', onepage: '✓ Kupon & Sepet', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+  { cat: 'kampanya', title: 'X Al Y Öde (BOGO) & Sipariş Limitleri', sub: '3 Al 2 Öde, 2. ürüne %50 indirim ve minimum/maksimum sipariş kuralları', onepage: '—', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+  { cat: 'kampanya', title: 'Sepete Özel İndirim, Hediye Ürünler, Sepette Fırsat & Dinamik İndirim Otomasyonu', sub: '7 dinamik kampanya kurgusunun tamamı + Hızlı İndirimler, E-Posta & SMS Bültenleri', onepage: '—', standart: '—', profesyonel: '✓ 7 Kurgu Tamamı', premium: '✓ 7 Kurgu Tamamı' },
+  { cat: 'kampanya', title: 'Bayi İndirimleri, Affiliate (Satış Ortaklığı & Influencer) & Satış Kotaları', sub: 'Influencer referans linki komisyon takibi, bayi iskonto grupları ve ürün satış kotaları', onepage: '—', standart: '—', profesyonel: '—', premium: '✓ 10 Sekme Tamamı' },
+
+  // 7. BİLDİRİMLER (E-POSTA, SMS, WHATSAPP, MOBİL)
+  { cat: 'bildirim', title: 'E-Posta Otomasyonu (Varsayılan, SMTP, Mailjet) & Şablon Editörü', sub: 'Sipariş, üyelik ve kargo aşamalarında otomatik kurumsal e-posta gönderimi', onepage: '✓ Dahil', standart: '✓ Dahil', profesyonel: '✓ Dahil', premium: '✓ Dahil' },
+  { cat: 'bildirim', title: 'SMS Otomasyonu (Verimor, Mobildev, Sanal Santral, Netgsm, Self SMS)', sub: 'Başlıklı SMS ile sipariş onayı, kargo takip ve doğrulama kodu gönderimi', onepage: '—', standart: '✓ 5 SMS Servisi', profesyonel: '✓ 5 SMS Servisi', premium: '✓ 5 SMS Servisi' },
+  { cat: 'bildirim', title: 'WhatsApp Mesajları (Ultramsg, Qpien, Connexease) & 70 Hazır Bildirim Şablonu', sub: 'Müşteri ve yöneticiye otomatik WhatsApp sipariş, kargo ve sepet kurtarma mesajları', onepage: '—', standart: '35 Şablon', profesyonel: '✓ WhatsApp + 70 Şablon', premium: '✓ WhatsApp + 70 Şablon' },
+  { cat: 'bildirim', title: 'Mobil Uygulama Push Bildirimleri', sub: 'Mobil uygulamanızı yükleyen müşterilere anlık kampanya ve sipariş bildirimi', onepage: '—', standart: '—', profesyonel: '—', premium: '✓ Dahil' },
+
+  // 8. TASARIM (16 MODÜL) & EKLENTİLER (9 EKLENTİ)
+  { cat: 'tasarim', title: '16 Tasarım Modülü (Temalar, Blok Yönetimi, Menüler, Slaytlar, Bannerlar, Vitrinler, Story Bar, Popup, Sayfalar, Blog, SSS, Yorumlar, Formlar, Dosya Yöneticisi, CSS/JS, Bakım Modu)', sub: 'Kod bilmeden sürükle-bırak vitrin, Instagram hikaye barı ve içerik yönetimi', onepage: 'OnePage Tema', standart: '✓ 16 Modül Tamamı', profesyonel: '✓ 16 Modül Tamamı', premium: '✓ 16 Modül + Özel Tema' },
+  { cat: 'tasarim', title: 'Rocket Cache (Tam Sayfa Önbellek), AI SEO Sihirbazı & Google/Meta Dinamik XML Feed', sub: '45ms altı açılış hızı, yapay zeka ürün açıklaması ve otomatik reklam katalog beslemesi', onepage: '—', standart: 'XML Feed', profesyonel: '✓ Rocket Cache + AI SEO', premium: '✓ Rocket Cache + AI SEO' },
+  { cat: 'tasarim', title: 'Terk Edilen Sepet Kurtarma, Fotoğraflı Ürün Yorumları, Kurumsal Webmail & 301 Kırık Link', sub: 'Sepetini yarım bırakan müşteriyi otomatik kuponla geri kazanan dönüşüm eklentileri', onepage: 'WhatsApp & 301', standart: '✓ 5 Eklenti', profesyonel: '✓ 8 Eklenti', premium: '✓ 9 Eklenti Tamamı' },
+
+  // 9. RAPORLAR (5 BI), AYARLAR (14 KATEGORİ), B2B & E-İHRACAT
+  { cat: 'ayarlar', title: '5 BI Raporlama Kategorisi (Satış, Ürün & Stok, Müşteri & Sepet, Pazaryeri & Kanal, Muhasebe & Vergi)', sub: 'Tarih aralığı filtreli ciro, karlılık, en çok satanlar ve vergi/muhasebe raporları', onepage: 'Temel Satış', standart: 'Satış & Stok', profesyonel: '✓ 5 BI Rapor Tamamı', premium: '✓ 5 BI Rapor + Excel/CSV' },
+  { cat: 'ayarlar', title: 'Mağaza Ayarları, 5\'li Logo & AI Favicon, Sözleşmeler, Pazarlama & Doğrulama (Meta CAPI, GA4, TikTok, GTM)', sub: 'Genel, Logo, İletişim, Sipariş, İade, Ürün, Müşteri, Güvenlik ve Bakım Modu ayarları', onepage: '✓ Dahil', standart: '✓ Dahil', profesyonel: '✓ + Server-Side CAPI', premium: '✓ + Server-Side CAPI' },
+  { cat: 'ayarlar', title: 'Çoklu Para Birimi (TRY, USD, EUR, GBP) & Çoklu Dil (Global E-İhracat)', sub: 'Ülkeye göre otomatik dil, döviz kuru çevirici ve e-ihracat fatura altyapısı', onepage: '—', standart: '—', profesyonel: 'Opsiyonel', premium: '✓ Dahil (Sıfır Komisyon)' },
+  { cat: 'ayarlar', title: 'B2B Bayi Ekosistemi (Bayi Ayarları, Bayi XML, Bayi API, B2B Cari Tahsilat) & Mağaza İçi Hızlı Satış (POS)', sub: 'Bayilere özel fiyat/iskonto, XML/API tedarik paylaşımı ve barkodlu fiziki mağaza POS ekranı', onepage: '—', standart: '—', profesyonel: 'Web Servis API', premium: '✓ B2B + POS Tamamı' },
+  { cat: 'ayarlar', title: 'Personel Yetki Grubu Yönetimi, Ücretsiz Sunucu Bakımı & 7/24 Destek', sub: 'Departman bazlı admin yetkilendirme ve Docker/Cloud sunucu yönetimi', onepage: '1 Personel • 1 Ay', standart: '2 Personel • 2 Ay', profesyonel: '5 Personel • 3 Ay', premium: 'Sınırsız Personel • 6 Ay VIP' }
+];
+
+let cmpActiveCategory = 'all';
+let cmpVisibleCols = { onepage: true, standart: true, profesyonel: true, premium: true };
+let cmpActiveNeeds = new Set();
+
+function formatCmpCell(val, isPremium = false) {
+  if (val === '—') {
+    return '<span class="inline-block text-slate-300 font-mono text-sm">—</span>';
+  }
+  if (val.startsWith('✓')) {
+    const cls = isPremium
+      ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[11px] shadow-2xs'
+      : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]';
+    return `<span class="${cls}">${val}</span>`;
+  }
+  return `<span class="inline-block font-mono font-semibold text-slate-700 text-[11.5px]">${val}</span>`;
+}
+
+function initPackageComparisonModule() {
+  const tbody = document.getElementById('cmp-table-tbody');
+  if (!tbody) return;
+  renderComparisonTableRows();
+}
+
+function renderComparisonTableRows() {
+  const tbody = document.getElementById('cmp-table-tbody');
+  if (!tbody) return;
+
+  const searchInput = document.getElementById('cmp-search-input');
+  const diffOnlyCheckbox = document.getElementById('cmp-diff-only');
+  const countEl = document.getElementById('cmp-visible-count');
+
+  const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+  const diffOnly = diffOnlyCheckbox ? diffOnlyCheckbox.checked : false;
+
+  let totalShown = 0;
+  let html = '';
+
+  COMPARISON_CATEGORIES.forEach(cat => {
+    if (cmpActiveCategory !== 'all' && cmpActiveCategory !== cat.id) return;
+
+    const rows = COMPARISON_FEATURES.filter(f => {
+      if (f.cat !== cat.id) return false;
+      if (diffOnly) {
+        const allSame = f.onepage === f.standart && f.standart === f.profesyonel && f.profesyonel === f.premium;
+        if (allSame) return false;
+      }
+      if (query) {
+        const hay = `${f.title} ${f.sub} ${f.onepage} ${f.standart} ${f.profesyonel} ${f.premium}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (rows.length === 0) return;
+
+    html += `
+      <tr class="bg-slate-100/90 border-y border-slate-200">
+        <td colspan="5" class="py-2.5 px-5 font-mono text-[11px] uppercase tracking-wider font-extrabold text-blue-700">
+          ${cat.title}
+        </td>
+      </tr>
+    `;
+
+    rows.forEach(r => {
+      totalShown++;
+      html += `
+        <tr class="hover:bg-slate-50/90 transition-colors">
+          <td class="py-3.5 px-5">
+            <div class="font-bold text-slate-900 text-xs">${r.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${r.sub}</div>
+          </td>
+          <td data-col="onepage" class="py-3.5 px-4 text-center border-l border-slate-100 ${cmpVisibleCols.onepage ? '' : 'hidden'}">
+            ${formatCmpCell(r.onepage, false)}
+          </td>
+          <td data-col="standart" class="py-3.5 px-4 text-center border-l border-slate-100 ${cmpVisibleCols.standart ? '' : 'hidden'}">
+            ${formatCmpCell(r.standart, false)}
+          </td>
+          <td data-col="profesyonel" class="py-3.5 px-4 text-center border-l border-slate-100 ${cmpVisibleCols.profesyonel ? '' : 'hidden'}">
+            ${formatCmpCell(r.profesyonel, false)}
+          </td>
+          <td data-col="premium" class="py-3.5 px-4 text-center bg-blue-50/40 border-l border-blue-100 ${cmpVisibleCols.premium ? '' : 'hidden'}">
+            ${formatCmpCell(r.premium, true)}
+          </td>
+        </tr>
+      `;
+    });
+  });
+
+  if (totalShown === 0) {
+    html = `
+      <tr>
+        <td colspan="5" class="py-12 px-6 text-center text-slate-500">
+          <div class="text-base font-bold text-slate-700 mb-1">Aradığınız kriterlere uygun özellik bulunamadı.</div>
+          <div class="text-xs">Farklı bir entegrasyon adı deneyebilir veya filtreleri sıfırlayabilirsiniz.</div>
+        </td>
+      </tr>
+    `;
+  }
+
+  tbody.innerHTML = html;
+
+  if (countEl) {
+    countEl.textContent = `${totalShown} detaylı modül & özellik karşılaştırılıyor`;
+  }
+
+  // Re-bind add-to-cart / direct-buy buttons inside header/footer if needed
+  initAddToCartButtons();
+  initDirectBuyButtons();
+}
+
+window.filterComparisonTable = function() {
+  renderComparisonTableRows();
+};
+
+window.setComparisonCategory = function(catId, btnEl) {
+  cmpActiveCategory = catId;
+  document.querySelectorAll('.cmp-cat-btn').forEach(b => {
+    b.classList.remove('active', 'bg-blue-600', 'text-white', 'font-bold');
+    b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'font-semibold');
+  });
+  if (btnEl) {
+    btnEl.classList.add('active', 'bg-blue-600', 'text-white', 'font-bold');
+    btnEl.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200', 'font-semibold');
+  }
+  renderComparisonTableRows();
+};
+
+window.toggleCompareColumn = function(colKey, isChecked) {
+  const activeCount = Object.values(cmpVisibleCols).filter(Boolean).length;
+  if (!isChecked && activeCount <= 2) {
+    // Keep at least 2 columns for meaningful comparison
+    const cb = document.querySelector(`input[data-col-pkg="${colKey}"]`);
+    if (cb) cb.checked = true;
+    return;
+  }
+  cmpVisibleCols[colKey] = isChecked;
+  document.querySelectorAll(`#cmp-main-table [data-col="${colKey}"]`).forEach(el => {
+    if (isChecked) {
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+};
+
+window.toggleWizardNeed = function(needKey, btnEl) {
+  if (cmpActiveNeeds.has(needKey)) {
+    cmpActiveNeeds.delete(needKey);
+    btnEl.classList.remove('bg-cyan-400', 'text-slate-950', 'border-cyan-300', 'font-bold');
+    btnEl.classList.add('bg-white/10', 'text-slate-200', 'border-white/20');
+  } else {
+    cmpActiveNeeds.add(needKey);
+    btnEl.classList.add('bg-cyan-400', 'text-slate-950', 'border-cyan-300', 'font-bold');
+    btnEl.classList.remove('bg-white/10', 'text-slate-200', 'border-white/20');
+  }
+
+  const recBox = document.getElementById('cmp-wizard-recommendation');
+  const recTitle = document.getElementById('cmp-wizard-rec-title');
+  const recBtn = document.getElementById('cmp-wizard-rec-btn');
+  if (!recBox || !recTitle || !recBtn) return;
+
+  if (cmpActiveNeeds.size === 0) {
+    recBox.classList.add('hidden');
+    return;
+  }
+
+  recBox.classList.remove('hidden');
+  if (cmpActiveNeeds.has('erp42') || cmpActiveNeeds.has('b2b')) {
+    recTitle.textContent = '🌟 Premium E-Ticaret Paketi (58.500 ₺)';
+    recBtn.setAttribute('data-pkg', 'ecom-premium');
+  } else if (cmpActiveNeeds.has('pazaryeri') || cmpActiveNeeds.has('whatsapp')) {
+    recTitle.textContent = '🚀 Profesyonel E-Ticaret Paketi (38.500 ₺)';
+    recBtn.setAttribute('data-pkg', 'ecom-professional');
+  } else {
+    recTitle.textContent = '✅ Standart E-Ticaret Paketi (24.500 ₺)';
+    recBtn.setAttribute('data-pkg', 'ecom-standard');
+  }
+};
+
+window.resetPkgComparison = function() {
+  cmpActiveCategory = 'all';
+  cmpVisibleCols = { onepage: true, standart: true, profesyonel: true, premium: true };
+  cmpActiveNeeds.clear();
+
+  const searchInput = document.getElementById('cmp-search-input');
+  if (searchInput) searchInput.value = '';
+
+  const diffOnlyCheckbox = document.getElementById('cmp-diff-only');
+  if (diffOnlyCheckbox) diffOnlyCheckbox.checked = false;
+
+  document.querySelectorAll('input[data-col-pkg]').forEach(cb => {
+    cb.checked = true;
+  });
+  document.querySelectorAll('#cmp-main-table [data-col]').forEach(el => {
+    el.classList.remove('hidden');
+  });
+  document.querySelectorAll('.cmp-need-pill').forEach(btn => {
+    btn.classList.remove('bg-cyan-400', 'text-slate-950', 'border-cyan-300', 'font-bold');
+    btn.classList.add('bg-white/10', 'text-slate-200', 'border-white/20');
+  });
+  const recBox = document.getElementById('cmp-wizard-recommendation');
+  if (recBox) recBox.classList.add('hidden');
+
+  const firstCatBtn = document.querySelector('.cmp-cat-btn[data-cmp-cat="all"]');
+  window.setComparisonCategory('all', firstCatBtn);
+};
