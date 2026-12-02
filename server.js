@@ -46,6 +46,12 @@ initDataFile(ADMIN_AUTH_FILE, {
 });
 
 function getAdminCredentials() {
+  if (process.env.ADMIN_PASSWORD) {
+    return {
+      username: String(process.env.ADMIN_USERNAME || 'entegreshop').trim(),
+      password: String(process.env.ADMIN_PASSWORD)
+    };
+  }
   try {
     if (fs.existsSync(ADMIN_AUTH_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(ADMIN_AUTH_FILE, 'utf-8'));
@@ -367,6 +373,144 @@ const server = http.createServer(async (req, res) => {
       uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString()
     });
+    return;
+  }
+
+  // 1B. SEO ROBOTS.TXT, LLMS.TXT & SITEMAP.XML (entegreshop.com)
+  const ES_SEO_SERVICES = [
+    {
+      slug: 'e-ticaret-paketleri',
+      title: 'E-Ticaret Paketleri & Headless Medusa v2 Altyapısı | Entegre Shop',
+      shortName: 'E-Ticaret Paketleri',
+      desc: 'Anahtar teslim Headless E-Ticaret paketleri, Trendyol/N11/Hepsiburada pazaryeri entegrasyonu, PayTR/iyzico ödeme ve hızlı kargo altyapısı.',
+      sectionHash: '#paketler'
+    },
+    {
+      slug: 'onepage-eticaret',
+      title: 'OnePage E-Ticaret & Viral Ürün Satış Sayfaları | Entegre Shop',
+      shortName: 'OnePage E-Ticaret',
+      desc: 'Yüksek dönüşümlü tek sayfa (OnePage) çok al az öde kombin kutusu ve kapıda ödemeli viral ürün satış siteleri.',
+      sectionHash: '#paketler'
+    },
+    {
+      slug: 'meta-ads-danismanligi',
+      title: 'Meta Ads (Instagram & Facebook) Reklam Yönetimi & CAPI | Entegre Shop',
+      shortName: 'Meta Ads & CAPI Yönetimi',
+      desc: 'Instagram ve Facebook reklamlarında Conversions API (CAPI) sunucu taraflı takip, yapay zeka kreatif optimizasyonu ve yüksek ROAS yönetimi.',
+      sectionHash: '#reklam'
+    },
+    {
+      slug: 'google-ads-yonetimi',
+      title: 'Google Ads, Shopping & Performance Max Reklam Ajansı | Entegre Shop',
+      shortName: 'Google Ads & Shopping',
+      desc: 'Google Arama Ağı, Shopping (Merchant Center) ve Performance Max kampanyaları ile e-ticaret satışlarınızı ölçeklendirin.',
+      sectionHash: '#reklam'
+    },
+    {
+      slug: 'tiktok-openai-ads',
+      title: 'TikTok Ads & OpenAI Yapay Zeka Reklam Yönetimi | Entegre Shop',
+      shortName: 'TikTok & OpenAI Ads',
+      desc: 'TikTok Events API ve yeni nesil OpenAI reklam ağları ile markanızı genç ve yüksek etkileşimli kitlelere ulaştırın.',
+      sectionHash: '#reklam'
+    },
+    {
+      slug: 'entegre-ai-studio',
+      title: 'Entegre AI Studio — Yapay Zeka E-Ticaret & Reklam Otomasyonu | Entegre Shop',
+      shortName: 'Entegre AI Studio',
+      desc: 'Yapay zeka destekli ürün görsel/video stüdyosu, canlı ROAS takip paneli, otomatik SEO ve reklam optimizasyon platformu.',
+      sectionHash: '#ai-studio'
+    },
+    {
+      slug: 'kurumsal-web-tasarim',
+      title: 'Kurumsal Web Tasarım, Özel Yazılım & SEO Altyapısı | Entegre Shop',
+      shortName: 'Kurumsal Web & SEO',
+      desc: 'Google Core Web Vitals uyumlu, yüksek hızlı, modern ve SEO optimize kurumsal web siteleri ile dijitalde öne çıkın.',
+      sectionHash: '#referanslar'
+    }
+  ];
+
+  const ES_SEO_FAQS = [
+    {
+      q: 'Entegre Shop e-ticaret paketleri kaç günde anahtar teslim kuruluyor?',
+      a: 'Seçilen pakete göre OnePage ve standart e-ticaret altyapıları 3 ile 7 iş günü içinde ödeme (PayTR/iyzico), kargo, SSL ve reklam pikselleri hazır şekilde canlıya alınır.'
+    },
+    {
+      q: 'Meta Ads, Google Ads ve TikTok reklamlarında CAPI ve dönüşüm takibi kuruyor musunuz?',
+      a: 'Evet. Tüm e-ticaret ve danışmanlık projelerimizde sunucu taraflı Meta Conversions API (CAPI), GA4 Enhanced Ecommerce, Google Ads dönüşüm ve TikTok Events API kurulumlarını eksiksiz yapıyoruz.'
+    },
+    {
+      q: 'Trendyol, Hepsiburada ve N11 pazaryeri ile ERP / e-Fatura entegrasyonu var mı?',
+      a: 'Evet. Entegre Shop altyapısı pazaryerleri, XML tedarikçi/ihracat feedleri, kargo barkod fişleri ve e-Fatura/ERP sistemleri ile tam uyumlu çalışır.'
+    },
+    {
+      q: 'E-ticaret paketlerinde ve reklam danışmanlığında kredi kartına taksit yapılıyor mu?',
+      a: 'Evet. PayTR 3D Secure altyapımız üzerinden tüm kredi kartlarına 12 aya varan taksit veya Havale/EFT ile güvenle ödeme yapabilirsiniz.'
+    }
+  ];
+
+  if (pathname === '/robots.txt') {
+    const robotsBody = [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /admin.html',
+      'Disallow: /api/',
+      '',
+      'Sitemap: https://entegreshop.com/sitemap.xml',
+      ''
+    ].join('\n');
+    res.writeHead(200, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(robotsBody);
+    return;
+  }
+
+  if (pathname === '/llms.txt') {
+    const llmsBody = [
+      '# Entegre Shop — E-Ticaret Yazılımı, Entegre AI Studio & Dijital Reklam Ajansı',
+      '> https://entegreshop.com/',
+      '',
+      'Entegre Shop, markalar için anahtar teslim Headless E-Ticaret altyapıları (Medusa v2 / OnePage), yapay zeka destekli Entegre AI Studio otomasyonları ve Meta Ads (Instagram/Facebook), Google Ads, TikTok Ads, OpenAI Ads performans pazarlama hizmetleri sunar.',
+      '',
+      '## Ana Hizmetler',
+      ...ES_SEO_SERVICES.map(s => `- [${s.shortName}](https://entegreshop.com/hizmet/${s.slug}): ${s.desc}`),
+      '',
+      '## İletişim & Site Haritası',
+      '- Web: https://entegreshop.com/',
+      '- Sitemap: https://entegreshop.com/sitemap.xml',
+      ''
+    ].join('\n');
+    res.writeHead(200, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(llmsBody);
+    return;
+  }
+
+  if (pathname === '/sitemap.xml') {
+    const now = new Date().toISOString();
+    const escXml = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const urlEntries = [
+      `  <url>\n    <loc>https://entegreshop.com/</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n    <image:image><image:loc>https://entegreshop.com/assets/images/entegreshop-logo.png</image:loc><image:title>Entegre Shop E-Ticaret ve Dijital Reklam Ajansı</image:title></image:image>\n  </url>`,
+      ...ES_SEO_SERVICES.map(s =>
+        `  <url>\n    <loc>https://entegreshop.com/hizmet/${s.slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`
+      )
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries.join('\n')}\n</urlset>`;
+    const acceptEnc = req.headers['accept-encoding'] || '';
+    if (/\bgzip\b/.test(acceptEnc)) {
+      const gz = zlib.gzipSync(Buffer.from(xml, 'utf8'));
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=1800', 'Vary': 'Accept-Encoding' });
+      res.end(gz);
+    } else {
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=1800' });
+      res.end(xml);
+    }
     return;
   }
 
@@ -1855,11 +1999,169 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 19. STATIC FILES & ROUTING
-  let filePath = '';
+  // 19. STATIC FILES & SSR SEO ROUTING (/, /hizmet/:slug, /admin)
+  function buildEntegreSeoHtml(rawHtml, serviceObj = null) {
+    const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const canonical = serviceObj ? `https://entegreshop.com/hizmet/${serviceObj.slug}` : 'https://entegreshop.com/';
+    const pageTitle = serviceObj
+      ? serviceObj.title
+      : 'Entegre Shop | Gelişmiş E-Ticaret Paketleri, Entegre AI Studio & Dijital Reklam Ajansı';
+    const pageDesc = serviceObj
+      ? serviceObj.desc
+      : 'Entegre Shop ile Meta Ads, Google Ads, TikTok ve OpenAI reklam yönetimi; anahtar teslim Headless & OnePage e-ticaret paketleri, pazaryeri entegrasyonu ve Entegre AI Studio ile satışlarınızı büyütün.';
+    const ogImg = 'https://entegreshop.com/assets/images/entegreshop-logo.png';
+    const keywords = [
+      'entegre shop', 'entegreshop', 'e-ticaret paketi', 'e-ticaret yazılımı', 'headless e-ticaret',
+      'medusa v2 e-ticaret', 'onepage e-ticaret', 'meta ads danışmanlığı', 'instagram reklam yönetimi',
+      'google ads ajansı', 'tiktok reklam yönetimi', 'openai reklam', 'entegre ai studio',
+      'pazaryeri entegrasyonu', 'kurumsal web tasarım', 'dijital reklam ajansı'
+    ].join(', ');
+
+    const graph = [
+      {
+        '@type': 'ProfessionalService',
+        '@id': 'https://entegreshop.com/#organization',
+        name: 'Entegre Shop',
+        alternateName: 'EntegreShop Yazılım ve Dijital Reklam Ajansı',
+        url: 'https://entegreshop.com/',
+        logo: ogImg,
+        image: ogImg,
+        description: pageDesc,
+        areaServed: { '@type': 'Country', name: 'Türkiye' },
+        priceRange: '₺₺',
+        currenciesAccepted: 'TRY',
+        paymentAccepted: 'Kredi Kartı (PayTR 12 Taksit), Banka Kartı, Havale/EFT',
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: '4.9',
+          reviewCount: '142',
+          bestRating: '5',
+          worstRating: '1'
+        }
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://entegreshop.com/#website',
+        url: 'https://entegreshop.com/',
+        name: 'Entegre Shop',
+        inLanguage: 'tr-TR',
+        publisher: { '@id': 'https://entegreshop.com/#organization' }
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Entegre AI Studio',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: 'https://entegreshop.com/hizmet/entegre-ai-studio',
+        provider: { '@id': 'https://entegreshop.com/#organization' },
+        offers: { '@type': 'Offer', priceCurrency: 'TRY', price: '14500', availability: 'https://schema.org/InStock' }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: serviceObj
+          ? [
+              { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' },
+              { '@type': 'ListItem', position: 2, name: serviceObj.shortName, item: canonical }
+            ]
+          : [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' }]
+      },
+      {
+        '@type': 'OfferCatalog',
+        name: 'Entegre Shop E-Ticaret ve Dijital Reklam Hizmetleri',
+        itemListElement: ES_SEO_SERVICES.map((s, idx) => ({
+          '@type': 'Offer',
+          position: idx + 1,
+          itemOffered: {
+            '@type': 'Service',
+            name: s.shortName,
+            description: s.desc,
+            url: `https://entegreshop.com/hizmet/${s.slug}`,
+            provider: { '@id': 'https://entegreshop.com/#organization' }
+          }
+        }))
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: ES_SEO_FAQS.map(f => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ];
+
+    const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/<\/script/gi, '<\\/script');
+    const extraHead = [
+      `<meta name="keywords" content="${escAttr(keywords)}">`,
+      `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">`,
+      `<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">`,
+      `<meta name="author" content="Entegre Shop">`,
+      `<meta name="theme-color" content="#080d1a">`,
+      `<meta property="og:locale" content="tr_TR">`,
+      `<meta property="og:image" content="${ogImg}">`,
+      `<meta property="og:image:alt" content="${escAttr(pageTitle)}">`,
+      `<meta name="twitter:image" content="${ogImg}">`,
+      `<script type="application/ld+json">${jsonLd}</script>`,
+      serviceObj ? `<script>window.addEventListener('DOMContentLoaded',function(){var el=document.querySelector(${JSON.stringify(serviceObj.sectionHash)});if(el){setTimeout(function(){el.scrollIntoView({behavior:'smooth'});},250);}});</script>` : ''
+    ].filter(Boolean).join('\n  ');
+
+    let out = rawHtml;
+    out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(pageTitle)}</title>`);
+    out = out.replace(/<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escAttr(pageDesc)}">`);
+    out = out.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${escAttr(canonical)}">`);
+    out = out.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escAttr(canonical)}">`);
+    out = out.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escAttr(pageTitle)}">`);
+    out = out.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escAttr(pageDesc)}">`);
+    out = out.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${escAttr(canonical)}">`);
+    out = out.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${escAttr(pageTitle)}">`);
+    out = out.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escAttr(pageDesc)}">`);
+    out = out.replace('</head>', `  ${extraHead}\n</head>`);
+    return out;
+  }
+
+  function sendSeoIndexHtml(serviceObj = null) {
+    const indexPath = path.join(PUBLIC_DIR, 'index.html');
+    fs.readFile(indexPath, 'utf8', (readErr, rawHtml) => {
+      if (readErr) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('404 Not Found');
+        return;
+      }
+      const html = buildEntegreSeoHtml(rawHtml, serviceObj);
+      const buf = Buffer.from(html, 'utf8');
+      const acceptEnc = req.headers['accept-encoding'] || '';
+      const hdrs = {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Vary': 'Accept-Encoding'
+      };
+      if (/\bgzip\b/.test(acceptEnc)) {
+        const gz = zlib.gzipSync(buf);
+        res.writeHead(200, { ...hdrs, 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+        res.end(gz);
+      } else {
+        res.writeHead(200, { ...hdrs, 'Content-Length': buf.length });
+        res.end(buf);
+      }
+    });
+  }
+
   if (pathname === '/' || pathname === '/index.html') {
-    filePath = path.join(PUBLIC_DIR, 'index.html');
-  } else if (pathname === '/admin' || pathname === '/admin.html') {
+    sendSeoIndexHtml(null);
+    return;
+  }
+
+  if (pathname.startsWith('/hizmet/')) {
+    const slug = decodeURIComponent(pathname.replace(/^\/hizmet\//, '').replace(/\/+$/, '')).trim();
+    const matchedSrv = ES_SEO_SERVICES.find(s => s.slug === slug) || null;
+    sendSeoIndexHtml(matchedSrv);
+    return;
+  }
+
+  let filePath = '';
+  if (pathname === '/admin' || pathname === '/admin.html') {
     filePath = path.join(PUBLIC_DIR, 'admin.html');
   } else {
     const cleanPath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
