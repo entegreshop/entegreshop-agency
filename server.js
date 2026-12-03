@@ -2115,7 +2115,14 @@ const server = http.createServer(async (req, res) => {
     out = out.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${escAttr(canonical)}">`);
     out = out.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${escAttr(pageTitle)}">`);
     out = out.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escAttr(pageDesc)}">`);
-    out = out.replace('</head>', `  ${extraHead}\n</head>`);
+    const trackingCfg = readTrackingSettings();
+    const customHeaderHtml = String(trackingCfg?.customScripts?.headerScripts || '').trim();
+    const customFooterHtml = String(trackingCfg?.customScripts?.footerScripts || '').trim();
+    const combinedHead = [extraHead, customHeaderHtml].filter(Boolean).join('\n  ');
+    out = out.replace('</head>', `  ${combinedHead}\n</head>`);
+    if (customFooterHtml) {
+      out = out.replace('</body>', `  ${customFooterHtml}\n</body>`);
+    }
     return out;
   }
 

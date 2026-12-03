@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entegre Shop | Ajans Yönetim & Sipariş Paneli</title>
+  <title>EntegreShop v5.2.1 — entegreshop.com Yönetim Paneli</title>
   <link rel="icon" type="image/png" sizes="800x800" href="/favicon.png?v=2.6.0">
   <link rel="shortcut icon" href="/favicon.ico?v=2.6.0">
   <link rel="apple-touch-icon" href="/favicon.png?v=2.6.0">
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -16,16 +19,16 @@
         extend: {
           colors: {
             brand: {
-              dark: '#060913',
-              card: '#0c1222',
-              violet: '#6366f1',
-              cyan: '#06b6d4',
+              dark: '#0f172a',
+              card: '#ffffff',
+              violet: '#1565c0',
+              cyan: '#0284c7',
               emerald: '#10b981'
             }
           },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            heading: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', '"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Inter"', '"Space Grotesk"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
           }
         }
@@ -33,178 +36,625 @@
     }
   </script>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f3f6 !important;
+      color: #1e293b !important;
+    }
+    .entegre-silver-header {
+      background-color: #e9ecf1;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.38) 0px,
+        rgba(255, 255, 255, 0.38) 14px,
+        transparent 14px,
+        transparent 28px
+      );
+      border-bottom: 1px solid #d0d7e2;
+    }
+    .entegre-silver-topbar {
+      background-color: #dfe4ec;
+      border-bottom: 1px solid #cbd3df;
+    }
+    .entegre-card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .period-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    .help-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 1px solid #94a3b8;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: help;
+    }
+    .admin-nav-btn {
+      color: #334155;
+      background: transparent;
+    }
+    .admin-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: #0f172a;
+    }
+    .admin-nav-btn.is-active {
+      background: #ffffff;
+      color: #1565c0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      border: 1px solid #cbd5e1;
+    }
+    /* EntegreShop v5.2.1 Light Enterprise Theme Scope for Existing Agency Modules */
+    .es-v5-light-scope .bg-slate-900,
+    .es-v5-light-scope .bg-slate-900\/80,
+    .es-v5-light-scope .bg-slate-900\/90,
+    .es-v5-light-scope .bg-slate-900\/70,
+    .es-v5-light-scope .bg-slate-900\/60,
+    .es-v5-light-scope .bg-slate-900\/50,
+    .es-v5-light-scope .bg-\[\#0c1222\],
+    .es-v5-light-scope .bg-\[\#080d1a\] {
+      background-color: #ffffff !important;
+      color: #1e293b !important;
+    }
+    .es-v5-light-scope .bg-slate-950,
+    .es-v5-light-scope .bg-slate-950\/80,
+    .es-v5-light-scope .bg-slate-950\/60,
+    .es-v5-light-scope .bg-slate-950\/50,
+    .es-v5-light-scope .bg-slate-800,
+    .es-v5-light-scope .bg-slate-800\/50,
+    .es-v5-light-scope .bg-slate-800\/60 {
+      background-color: #f8fafc !important;
+      color: #1e293b !important;
+    }
+    .es-v5-light-scope .bg-gradient-to-r.from-emerald-950\/70 {
+      background-image: linear-gradient(to right, #ecfdf5, #ffffff, #eff6ff) !important;
+      border-color: #a7f3d0 !important;
+    }
+    .es-v5-light-scope .border-slate-800,
+    .es-v5-light-scope .border-slate-800\/80,
+    .es-v5-light-scope .border-slate-700,
+    .es-v5-light-scope .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #e2e8f0 !important;
+    }
+    .es-v5-light-scope .text-white:not(button):not(.btn-keep-white) {
+      color: #0f172a !important;
+    }
+    .es-v5-light-scope button.bg-indigo-600,
+    .es-v5-light-scope button.bg-blue-600,
+    .es-v5-light-scope button.bg-emerald-600,
+    .es-v5-light-scope button.bg-amber-600,
+    .es-v5-light-scope button.bg-gradient-to-r,
+    .es-v5-light-scope button.bg-indigo-600 *,
+    .es-v5-light-scope button.bg-blue-600 *,
+    .es-v5-light-scope button.bg-emerald-600 *,
+    .es-v5-light-scope button.bg-amber-600 *,
+    .es-v5-light-scope button.bg-gradient-to-r * {
+      color: #ffffff !important;
+    }
+    .es-v5-light-scope .text-slate-100,
+    .es-v5-light-scope .text-slate-200,
+    .es-v5-light-scope .text-slate-300 {
+      color: #334155 !important;
+    }
+    .es-v5-light-scope .text-slate-400 {
+      color: #64748b !important;
+    }
+    .es-v5-light-scope .text-cyan-400,
+    .es-v5-light-scope .text-indigo-400 {
+      color: #1565c0 !important;
+    }
+    .es-v5-light-scope .text-emerald-400 {
+      color: #059669 !important;
+    }
+    .es-v5-light-scope input[type="text"],
+    .es-v5-light-scope input[type="password"],
+    .es-v5-light-scope input[type="url"],
+    .es-v5-light-scope input[type="number"],
+    .es-v5-light-scope input[type="email"],
+    .es-v5-light-scope select,
+    .es-v5-light-scope textarea {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    .es-v5-light-scope input::placeholder,
+    .es-v5-light-scope textarea::placeholder {
+      color: #94a3b8 !important;
+    }
+  </style>
 </head>
-<body class="bg-[#060913] text-slate-100 min-h-screen antialiased">
+<body class="bg-[#f1f3f6] text-slate-800 min-h-screen antialiased">
 
-  <!-- ADMIN LOGIN SCREEN (YETKİLİ GİRİŞ PANELİ) -->
-  <div id="es-admin-login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#060913] via-[#090f24] to-[#060913]">
-    <div class="w-full max-w-md rounded-3xl bg-slate-900/95 border border-slate-800 p-8 shadow-2xl space-y-6">
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/30 font-black text-xl text-white font-heading">
-          ES
+  <!-- ADMIN LOGIN SCREEN (ENTEGRESHOP v5.2.1 YETKİLİ GİRİŞ PANELİ) -->
+  <div id="es-admin-login-view" class="min-h-screen flex items-center justify-center p-4 entegre-silver-header">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-8 shadow-xl space-y-6">
+      <div class="text-center space-y-2.5">
+        <img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-12 w-auto mx-auto object-contain" />
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600">
+          Versiyon 5.2.1 · entegreshop.com
         </div>
-        <h1 class="text-2xl font-black text-white font-heading">Entegre Shop Control Center</h1>
-        <p class="text-xs text-slate-400">Ajans yönetim paneline erişmek için yetkili kullanıcı adı ve şifrenizi girin.</p>
+        <h1 class="text-xl font-extrabold text-slate-900">Yönetim Paneli Girişi</h1>
+        <p class="text-xs text-slate-500">EntegreShop yönetim paneline erişmek için yetkili kullanıcı adı ve şifrenizi girin.</p>
       </div>
 
       <form id="es-admin-login-form" onsubmit="handleEsAdminLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider font-mono">Kullanıcı Adı</label>
-          <input type="text" id="es-login-username" required autocomplete="username" placeholder="entegreshop" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:outline-none focus:border-indigo-500 transition-colors">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Kullanıcı Adı</label>
+          <input type="text" id="es-login-username" required autocomplete="username" placeholder="Kullanıcı adınız" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-semibold focus:outline-none focus:border-[#1565c0] focus:bg-white transition-colors">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider font-mono">Yönetici Şifresi</label>
-          <input type="password" id="es-login-password" required autocomplete="current-password" placeholder="••••••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono focus:outline-none focus:border-indigo-500 transition-colors">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Yönetici Şifresi</label>
+          <input type="password" id="es-login-password" required autocomplete="current-password" placeholder="••••••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-semibold focus:outline-none focus:border-[#1565c0] focus:bg-white transition-colors">
         </div>
 
-        <div id="es-login-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-semibold text-center">
+        <div id="es-login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-bold text-center">
           Kullanıcı adı veya şifre hatalı!
         </div>
 
-        <button type="submit" id="es-login-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all">
+        <button type="submit" id="es-login-btn" class="w-full py-3 rounded-xl bg-[#1565c0] hover:bg-blue-800 text-white font-bold text-sm shadow-md transition-all cursor-pointer">
           🔒 Yönetim Paneline Giriş Yap
         </button>
       </form>
 
-      <div class="pt-4 border-t border-slate-800/80 text-center">
-        <a href="/" class="text-xs text-slate-500 hover:text-slate-300 transition-colors font-mono">← Ana Sayfaya Dön</a>
+      <div class="pt-4 border-t border-slate-100 text-center">
+        <a href="/" class="text-xs text-slate-500 hover:text-[#1565c0] font-semibold transition-colors">← entegreshop.com Ana Sayfasına Dön</a>
       </div>
     </div>
   </div>
 
   <!-- MODAL: YÖNETİCİ KULLANICI ADI & ŞİFRE DEĞİŞTİRME -->
-  <div id="es-admin-creds-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+  <div id="es-admin-creds-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center font-bold">🔑</div>
+          <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center font-bold">🔑</div>
           <div>
-            <h3 class="font-bold text-white text-sm font-heading">Yönetici Giriş Bilgilerini Güncelle</h3>
-            <p class="text-[11px] text-slate-400">Admin kullanıcı adı ve şifrenizi değiştirin</p>
+            <h3 class="font-bold text-slate-900 text-sm">Yönetici Giriş Bilgilerini Güncelle</h3>
+            <p class="text-[11px] text-slate-500">Admin kullanıcı adı ve şifrenizi değiştirin</p>
           </div>
         </div>
-        <button type="button" onclick="closeEsCredsModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-lg">&times;</button>
+        <button type="button" onclick="closeEsCredsModal()" class="w-8 h-8 rounded-lg bg-slate-200/70 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-lg cursor-pointer">&times;</button>
       </div>
-      <form onsubmit="saveEsAdminCredentials(event)" class="p-6 space-y-4 text-xs font-mono">
+      <form onsubmit="saveEsAdminCredentials(event)" class="p-6 space-y-4 text-xs">
         <div>
-          <label class="block text-slate-300 mb-1 font-bold">Yeni Kullanıcı Adı</label>
-          <input type="text" id="es-cred-username" required placeholder="entegreshop" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-amber-500">
+          <label class="block text-slate-700 mb-1 font-bold">Yeni Kullanıcı Adı</label>
+          <input type="text" id="es-cred-username" required placeholder="entegreshop" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 font-semibold focus:outline-none focus:border-[#1565c0]">
         </div>
         <div>
-          <label class="block text-slate-300 mb-1 font-bold">Yeni Yönetici Şifresi</label>
-          <input type="password" id="es-cred-password" required placeholder="Yeni şifrenizi girin (en az 4 karakter)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-amber-500">
+          <label class="block text-slate-700 mb-1 font-bold">Yeni Yönetici Şifresi</label>
+          <input type="password" id="es-cred-password" required placeholder="Yeni şifrenizi girin (en az 4 karakter)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 font-semibold focus:outline-none focus:border-[#1565c0]">
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeEsCredsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">İptal</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-lg shadow-amber-600/25">💾 Şifreyi Güncelle</button>
+          <button type="button" onclick="closeEsCredsModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white font-bold shadow-sm cursor-pointer">💾 Şifreyi Güncelle</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- PROTECTED ADMIN DASHBOARD -->
-  <div id="es-admin-dashboard-view" class="hidden">
+  <!-- PROTECTED ADMIN DASHBOARD (ENTEGRESHOP v5.2.1 GÜMÜŞ-GRİ) -->
+  <div id="es-admin-dashboard-view" class="hidden min-h-screen flex flex-col bg-[#f1f3f6]">
 
-  <!-- Header -->
-  <header class="border-b border-slate-800 bg-[#080d1a]/90 backdrop-blur-xl sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="/" class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-xs text-white">
-            ES
+  <!-- TOP SILVER GREY 2-TIER ENTEGRESHOP v5.2.1 HEADER -->
+  <header class="entegre-silver-header text-slate-900 shadow-xs sticky top-0 z-40">
+    <!-- Tier 1: Top Thin Utility Bar -->
+    <div class="entegre-silver-topbar">
+      <div class="max-w-[1640px] mx-auto px-5 h-9 flex items-center justify-between text-xs gap-3">
+        <div class="flex items-center gap-3">
+          <span class="font-bold tracking-wide text-slate-700">Versiyon 5.2.1</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/85 text-[10px] font-semibold text-emerald-700 border border-slate-300/80">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            GA4 &amp; Pazaryeri Senkronizasyonu Aktif
+          </span>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded bg-white/70 text-[10px] font-mono font-bold text-slate-700 border border-slate-300/70">
+            entegreshop.com
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative w-44 sm:w-64 hidden md:block">
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" placeholder="Yönetim panelinde ara.." onkeydown="if(event.key==='Enter'){ switchTab('orders'); }" class="w-full h-6 pl-8 pr-3 rounded bg-white/95 hover:bg-white focus:bg-white text-slate-800 placeholder-slate-500 text-[11px] font-medium border border-slate-300 focus:outline-none focus:border-[#1565c0] transition" />
           </div>
-          <span class="font-bold text-white font-heading">Entegre Shop Control Center</span>
-        </a>
-        <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          Canlı
-        </span>
+          <a href="/" target="_blank" rel="noopener" class="h-6 px-3 rounded bg-white/90 hover:bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold inline-flex items-center whitespace-nowrap shadow-2xs transition">
+            Siteyi Görüntüle
+          </a>
+          <button type="button" onclick="openEsCredsModal()" class="h-6 px-2.5 rounded bg-white/90 hover:bg-white border border-slate-300 text-slate-700 text-[11px] font-semibold inline-flex items-center whitespace-nowrap shadow-2xs transition cursor-pointer">
+            🔑 Şifre
+          </button>
+          <button type="button" onclick="refreshData()" class="h-6 px-2.5 rounded bg-[#1565c0] hover:bg-blue-800 text-white text-[11px] font-bold inline-flex items-center whitespace-nowrap shadow-2xs transition cursor-pointer">
+            ↻ Yenile
+          </button>
+          <button type="button" onclick="logoutEsAdmin()" class="h-6 px-2.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold inline-flex items-center whitespace-nowrap transition cursor-pointer">
+            Çıkış
+          </button>
+        </div>
       </div>
+    </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="/" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300 hover:text-white transition-colors">
-          ← Web Sitesine Dön
-        </a>
-        <button onclick="openEsCredsModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-mono text-amber-300 font-bold transition-colors">
-          🔑 Şifre Değiştir
+    <!-- Tier 2: Main Brand & Icon Navigation Bar -->
+    <div class="max-w-[1640px] mx-auto px-5 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <a href="#dashboard" onclick="event.preventDefault(); switchTab('dashboard')" class="flex items-center py-1 shrink-0 focus:outline-none" title="EntegreShop v5.2.1">
+        <img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-10 sm:h-11 w-auto object-contain" />
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1">
+        <button type="button" data-nav="dashboard" onclick="switchTab('dashboard')" class="admin-nav-btn is-active relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[82px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>ANA SAYFA</span>
         </button>
-        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-mono text-white font-bold transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Yenile</span>
+
+        <button type="button" data-nav="orders" onclick="switchTab('orders')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[82px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <span class="absolute top-1.5 right-3.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 01-8 0"></path>
+          </svg>
+          <span>SİPARİŞLER</span>
         </button>
-        <button onclick="logoutEsAdmin()" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-mono text-red-400 font-bold transition-colors">
-          🚪 Çıkış Yap
+
+        <button type="button" data-nav="clients" onclick="switchTab('clients')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[88px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 00-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 010 7.75"></path>
+          </svg>
+          <span>MÜŞTERİLER</span>
+        </button>
+
+        <button type="button" data-nav="leads" onclick="switchTab('leads')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[82px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <circle cx="9" cy="9" r="1" fill="currentColor"></circle>
+            <circle cx="15" cy="15" r="1" fill="currentColor"></circle>
+          </svg>
+          <span>TALEPLER</span>
+        </button>
+
+        <button type="button" data-nav="tracking" onclick="switchTab('tracking')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[88px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path>
+          </svg>
+          <span>PAZARLAMA</span>
+        </button>
+
+        <button type="button" data-nav="payment" onclick="switchTab('payment')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[88px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>ÖDEME / POS</span>
+        </button>
+
+        <button type="button" data-nav="references" onclick="switchTab('references')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[82px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+          </svg>
+          <span>TASARIM</span>
+        </button>
+      </nav>
+
+      <div class="hidden xl:flex items-center gap-2.5 shrink-0">
+        <button type="button" onclick="switchTab('orders')" class="relative w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-slate-300 flex items-center justify-center text-slate-700 shadow-2xs cursor-pointer" title="Sipariş Bildirimleri">
+          <span id="topNotifCount" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 01-3.46 0"></path></svg>
+        </button>
+        <button type="button" onclick="openEsCredsModal()" class="w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-slate-300 flex items-center justify-center text-slate-700 shadow-2xs cursor-pointer" title="Hesap & Şifre Ayarları">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+  <main class="max-w-[1640px] w-full mx-auto px-5 py-5 space-y-5 es-v5-light-scope">
 
-    <!-- KPI Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-        <div class="text-xs font-mono text-slate-400">Toplam Sipariş / Sepet</div>
-        <div id="kpi-orders-count" class="text-3xl font-extrabold text-white font-mono mt-1">0</div>
-        <div class="text-[11px] text-indigo-400 mt-1">Web üzerinden gelen talepler</div>
-      </div>
+    <!-- Hidden legacy KPI elements preserved so existing JS loadData() never throws null errors -->
+    <div class="hidden">
+      <div id="kpi-orders-count">0</div>
+      <div id="kpi-orders-revenue">0 ₺</div>
+      <div id="kpi-leads-count">0</div>
+    </div>
 
-      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-        <div class="text-xs font-mono text-slate-400">Toplam Sipariş Hacmi</div>
-        <div id="kpi-orders-revenue" class="text-3xl font-extrabold text-cyan-400 font-mono mt-1">0 ₺</div>
-        <div class="text-[11px] text-slate-400 mt-1">KDV dahil brüt tutar</div>
-      </div>
-
-      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-        <div class="text-xs font-mono text-slate-400">Ücretsiz Check-Up Talepleri</div>
-        <div id="kpi-leads-count" class="text-3xl font-extrabold text-emerald-400 font-mono mt-1">0</div>
-        <div class="text-[11px] text-emerald-400/80 mt-1">Potansiyel büyüme müşterileri</div>
-      </div>
-
-      <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-        <div class="text-xs font-mono text-slate-400">Entegre AI Studio & Docker Durumu</div>
-        <div class="text-lg font-bold text-white font-mono mt-2 flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Online / Aktif</span>
+    <!-- =================================================================== -->
+    <!-- TAB 0: ENTEGRESHOP v5.2.1 ANA SAYFA DASHBOARD                       -->
+    <!-- =================================================================== -->
+    <div id="tab-dashboard-section" class="space-y-5">
+      <!-- Filter & Period Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <select id="esDashChannelFilter" onchange="renderEntegreV5Dashboard()" class="h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
+            <option value="all">🌐 Hepsi (Tüm Kanallar)</option>
+            <option value="entegreshop">EntegreShop Web</option>
+            <option value="meta">Meta Ads</option>
+            <option value="google">Google Ads</option>
+            <option value="tiktok">TikTok Ads</option>
+          </select>
         </div>
-        <div class="text-[11px] text-slate-400 mt-1">Zero-downtime mimari</div>
+        <div class="flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs text-xs font-semibold text-slate-600">
+          <button type="button" onclick="setEsDashPeriod('today', this)" class="es-period-btn px-2.5 py-1 rounded hover:bg-slate-100 cursor-pointer">Bugün</button>
+          <button type="button" onclick="setEsDashPeriod('yesterday', this)" class="es-period-btn px-2.5 py-1 rounded hover:bg-slate-100 cursor-pointer">Dün</button>
+          <button type="button" onclick="setEsDashPeriod('week', this)" class="es-period-btn px-2.5 py-1 rounded hover:bg-slate-100 cursor-pointer">Bu Hafta</button>
+          <button type="button" onclick="setEsDashPeriod('month', this)" class="es-period-btn px-2.5 py-1 rounded bg-blue-50 text-[#1565c0] font-bold cursor-pointer">Bu Ay</button>
+          <button type="button" onclick="setEsDashPeriod('all', this)" class="es-period-btn px-2.5 py-1 rounded hover:bg-slate-100 cursor-pointer">Tüm Zamanlar</button>
+        </div>
+      </div>
+
+      <!-- Row 1: 4 Main EntegreShop v5.2.1 Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Card 1: Siparişler -->
+        <div class="entegre-card p-5 space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Siparişler</h3>
+              <p class="text-[11px] text-slate-500">Anlık Sipariş &amp; Talep Akışı</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-emerald-50 border-2 border-emerald-200 flex flex-col items-center justify-center leading-none">
+                <span id="dashOrdersNewCount" class="text-sm font-extrabold text-emerald-700 font-mono">1</span>
+                <span class="text-[8px] font-bold text-emerald-600 mt-0.5">YENİ</span>
+              </div>
+              <div class="text-center leading-none">
+                <div id="dashOrdersTotalCount" class="text-base font-extrabold text-slate-900 font-mono">1</div>
+                <div class="text-[9px] font-bold text-slate-400 mt-1">TOPLAM</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full h-5 rounded-md overflow-hidden flex text-[10px] font-bold text-white">
+            <div class="bg-[#1e88e5] flex items-center justify-center" style="width: 82%">%82</div>
+            <div class="bg-amber-500 flex items-center justify-center" style="width: 18%">%18</div>
+          </div>
+
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="py-2 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded" onclick="switchTab('orders')">
+              <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-5 h-5 rounded bg-slate-900 text-white text-[9px] font-bold inline-flex items-center justify-center">ES</span> EntegreShop Web</span>
+              <span id="dashChannelWebCount" class="font-mono font-bold text-emerald-600">1</span>
+            </div>
+            <div class="py-2 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded" onclick="switchTab('leads')">
+              <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-5 h-5 rounded bg-emerald-500 text-white text-[9px] font-bold inline-flex items-center justify-center">CK</span> Check-Up Talepleri</span>
+              <span id="dashChannelLeadsCount" class="font-mono font-bold text-slate-700">1</span>
+            </div>
+            <div class="py-2 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded" onclick="switchTab('clients')">
+              <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-5 h-5 rounded bg-blue-600 text-white text-[9px] font-bold inline-flex items-center justify-center">AI</span> Yönetilen Markalar</span>
+              <span id="dashChannelClientsCount" class="font-mono font-bold text-[#1565c0]">4</span>
+            </div>
+            <div class="py-2 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded" onclick="switchTab('references')">
+              <span class="font-semibold text-slate-700 flex items-center gap-2"><span class="w-5 h-5 rounded bg-amber-500 text-white text-[9px] font-bold inline-flex items-center justify-center">RF</span> Aktif Referanslar</span>
+              <span id="dashChannelRefsCount" class="font-mono font-bold text-slate-700">12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Satış Performansı -->
+        <div class="entegre-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">Satış Performansı</h3>
+              <span class="period-badge" id="dashPerfPeriodBadge">Bu Ay</span>
+            </div>
+            <button type="button" onclick="switchTab('orders')" class="text-[11px] font-bold text-[#1565c0] hover:underline cursor-pointer">Siparişler →</button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 text-xs">
+            <div class="col-span-8 p-3 rounded-lg bg-emerald-50/70 border border-emerald-100">
+              <div id="dashPerfRevenue" class="text-lg font-extrabold text-emerald-700 font-mono">49.545,00 TL</div>
+              <div class="text-[11px] text-emerald-700/80 font-semibold mt-0.5">Dönem Cirosu <span class="font-mono">↗ %36,8</span></div>
+            </div>
+            <div class="col-span-4 p-3 rounded-lg bg-emerald-50/70 border border-emerald-100">
+              <div id="dashPerfOrderCount" class="text-lg font-extrabold text-emerald-700 font-mono">1</div>
+              <div class="text-[11px] text-emerald-700/80 font-semibold mt-0.5">Sipariş</div>
+            </div>
+
+            <div class="col-span-8 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div id="dashPerfClientRev" class="text-sm font-extrabold text-slate-900 font-mono">0,00 TL</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Ajans Müşteri Toplam Cirosu</div>
+            </div>
+            <div class="col-span-4 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div id="dashPerfClientRoas" class="text-sm font-extrabold text-[#1565c0] font-mono">0.0x</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Ort. ROAS</div>
+            </div>
+
+            <div class="col-span-8 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div id="dashPerfEstMonth" class="text-sm font-extrabold text-slate-900 font-mono">148.635,00 TL</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Ay Sonu Tahmini Hacim</div>
+            </div>
+            <div class="col-span-4 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div id="dashPerfLeadsTotal" class="text-sm font-extrabold text-slate-900 font-mono">1</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Check-Up</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Sepet Özeti -->
+        <div class="entegre-card p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">Sepet &amp; Paket Özeti</h3>
+              <span class="help-circle" title="Sipariş başına ortalama tutar ve paket metrikleri">?</span>
+              <span class="period-badge">Bu Ay</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="text-[11px] text-slate-500">Sepet Ortalaması</div>
+                <div id="dashBasketAvg" class="text-sm font-extrabold text-slate-900 font-mono mt-0.5">49.545,00 TL</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">Piksel &amp; CAPI</div>
+                <div id="dashTrackingState" class="text-sm font-extrabold text-emerald-600 mt-0.5 cursor-pointer" onclick="switchTab('tracking')">Aktif / Hazır</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">PayTR Sanal POS</div>
+                <div id="dashPaytrState" class="text-sm font-extrabold text-[#1565c0] mt-0.5 cursor-pointer" onclick="switchTab('payment')">Yapılandır</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">Docker / Sunucu</div>
+                <div class="text-sm font-extrabold text-emerald-600 mt-0.5">● Online</div>
+              </div>
+            </div>
+          </div>
+          <svg viewBox="0 0 320 74" class="w-full h-16 overflow-visible">
+            <defs>
+              <linearGradient id="esWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e88e5" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#1e88e5" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path d="M0,62 C30,15 55,15 85,55 C120,66 155,34 195,44 C235,54 275,26 320,16 L320,74 L0,74 Z" fill="url(#esWaveGrad)"></path>
+            <path d="M0,62 C30,15 55,15 85,55 C120,66 155,34 195,44 C235,54 275,26 320,16" fill="none" stroke="#1e88e5" stroke-width="2"></path>
+          </svg>
+        </div>
+
+        <!-- Card 4: Aktif Ziyaretçiler & Hızlı Ayarlar -->
+        <div class="entegre-card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-extrabold text-slate-900">Aktif Ziyaretçiler</h3>
+              <span class="help-circle">?</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-[#1565c0] text-[10px] font-bold">● Canlı</span>
+          </div>
+
+          <div class="my-4 flex items-center justify-center">
+            <div class="w-28 h-28 rounded-full border-[6px] border-slate-100 ring-4 ring-blue-50 flex flex-col items-center justify-center">
+              <span id="dashActiveVisitors" class="text-3xl font-extrabold text-slate-900 font-mono">6</span>
+              <span class="text-[11px] font-semibold text-slate-500">Kullanıcı</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-5 text-xs font-semibold text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Masaüstü %62</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> Mobil %38</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 3 Analytics & Quick Action Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Satış Grafiği -->
+        <div class="lg:col-span-5 entegre-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">Satış &amp; Büyüme Grafiği</h3>
+              <span class="period-badge">Bu Ay</span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sipariş</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#1e88e5]"></span> Ciro</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 460 150" class="w-full h-40">
+            <defs>
+              <linearGradient id="esGreenArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+              </linearGradient>
+              <linearGradient id="esBlueArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e88e5" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#1e88e5" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <path d="M10,35 C70,65 130,55 190,48 C250,42 310,28 370,78 C410,60 435,38 450,55 L450,140 L10,140 Z" fill="url(#esGreenArea)"></path>
+            <path d="M10,35 C70,65 130,55 190,48 C250,42 310,28 370,78 C410,60 435,38 450,55" fill="none" stroke="#10b981" stroke-width="2.5"></path>
+            <path d="M10,62 C70,92 130,85 190,72 C250,82 310,68 370,105 C410,85 435,66 450,82 L450,140 L10,140 Z" fill="url(#esBlueArea)"></path>
+            <path d="M10,62 C70,92 130,85 190,72 C250,82 310,68 370,105 C410,85 435,66 450,82" fill="none" stroke="#1e88e5" stroke-width="2.5"></path>
+          </svg>
+        </div>
+
+        <!-- Hızlı Yönetim Modülleri (EntegreShop Bağlı Ayarlar) -->
+        <div class="lg:col-span-4 entegre-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">EntegreShop Hızlı Modüller</h3>
+            <span class="period-badge">Canlı Bağlı</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <button type="button" onclick="switchTab('tracking')" class="p-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 text-left transition cursor-pointer">
+              <div class="font-extrabold text-[#1565c0]">📊 Piksel &amp; CAPI</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Meta, GA4, TikTok &amp; Doğrulama</div>
+            </button>
+            <button type="button" onclick="switchTab('payment')" class="p-3 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 text-left transition cursor-pointer">
+              <div class="font-extrabold text-emerald-700">💳 PayTR Sanal POS</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">3D Secure &amp; 12 Taksit</div>
+            </button>
+            <button type="button" onclick="switchTab('clients')" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition cursor-pointer">
+              <div class="font-extrabold text-slate-900">📈 Müşteri Masası</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Marka ROAS &amp; API Akışı</div>
+            </button>
+            <button type="button" onclick="switchTab('references')" class="p-3 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 text-left transition cursor-pointer">
+              <div class="font-extrabold text-amber-800">🎨 Referans Vitrini</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">Logo &amp; Portföy Yönetimi</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dönüşüm Oranları -->
+        <div class="lg:col-span-3 entegre-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Dönüşüm Oranları</h3>
+            <span class="period-badge">Bu Ay</span>
+          </div>
+          <div class="text-lg font-extrabold text-slate-900 font-mono">%2,45 <span class="text-xs font-bold text-emerald-600">↗ %14,2</span></div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>Ziyaretçiler</span><span class="font-mono font-bold text-slate-900">3.420</span></div>
+              <div class="w-full h-2.5 rounded bg-slate-100 overflow-hidden"><div class="h-full bg-[#1e88e5] rounded" style="width: 100%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>Paket İnceleyenler</span><span class="font-mono font-bold text-slate-900">412 (%12,0)</span></div>
+              <div class="w-full h-2.5 rounded bg-slate-100 overflow-hidden"><div class="h-full bg-[#1e88e5] rounded" style="width: 48%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>Check-Up / Teklif</span><span id="dashFunnelLeads" class="font-mono font-bold text-slate-900">1</span></div>
+              <div class="w-full h-2.5 rounded bg-slate-100 overflow-hidden"><div class="h-full bg-[#1e88e5] rounded" style="width: 24%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>Tamamlanan Siparişler</span><span id="dashFunnelOrders" class="font-mono font-bold text-emerald-700">1</span></div>
+              <div class="w-full h-2.5 rounded bg-slate-100 overflow-hidden"><div class="h-full bg-emerald-500 rounded" style="width: 14%"></div></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- TABS: CLIENTS vs SİPARİŞLER vs LEADS vs TRACKING vs PAYMENT -->
-    <div class="border-b border-slate-800 flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-mono overflow-x-auto pb-px">
-      <button id="tab-clients-btn" onclick="switchTab('clients')" class="px-4 py-3 border-b-2 border-indigo-500 text-white font-bold flex items-center gap-2 whitespace-nowrap transition-all">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>📈 Müşteri Büyüme &amp; Satış Masası</span>
-        <span id="badge-clients-num" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">4 Marka</span>
-      </button>
-      <button id="tab-orders-btn" onclick="switchTab('orders')" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-all">
-        <span>Gelen Siparişler</span>
-        <span id="badge-orders-num" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs">0</span>
-      </button>
-      <button id="tab-leads-btn" onclick="switchTab('leads')" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-all">
-        <span>Büyüme Talepleri</span>
-        <span id="badge-leads-num" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs">0</span>
-      </button>
-      <button id="tab-tracking-btn" onclick="switchTab('tracking')" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-all">
-        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span>Piksel &amp; CAPI</span>
-        <span id="badge-tracking-status" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs">Hazır</span>
-      </button>
-      <button id="tab-payment-btn" onclick="switchTab('payment')" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-all">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-        <span>PayTR Sanal POS</span>
-        <span id="badge-payment-status" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs">Ayarla</span>
-      </button>
-      <button id="tab-references-btn" onclick="switchTab('references')" class="px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap transition-all">
-        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>Referans Logoları &amp; Bant</span>
-        <span id="badge-references-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs">12</span>
-      </button>
+    <!-- Hidden Legacy Tab Buttons (Preserved for JS badge references) -->
+    <div class="hidden">
+      <button id="tab-clients-btn" onclick="switchTab('clients')"><span id="badge-clients-num">4 Marka</span></button>
+      <button id="tab-orders-btn" onclick="switchTab('orders')"><span id="badge-orders-num">0</span></button>
+      <button id="tab-leads-btn" onclick="switchTab('leads')"><span id="badge-leads-num">0</span></button>
+      <button id="tab-tracking-btn" onclick="switchTab('tracking')"><span id="badge-tracking-status">Hazır</span></button>
+      <button id="tab-payment-btn" onclick="switchTab('payment')"><span id="badge-payment-status">Ayarla</span></button>
+      <button id="tab-references-btn" onclick="switchTab('references')"><span id="badge-references-count">12</span></button>
     </div>
 
     <!-- TAB CONTENT: MÜŞTERİ BÜYÜME & SATIŞ MASASI (CLIENT HUB) -->
-    <div id="tab-clients-section" class="space-y-6">
+    <div id="tab-clients-section" class="hidden space-y-6">
 
       <!-- 1. LIVE SALES & ROAS STREAM TICKER -->
       <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-slate-900 to-indigo-950/60 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shadow-lg shadow-emerald-950/20">
@@ -3250,7 +3700,67 @@
       }
     }
 
+    let esDashPeriod = 'month';
+    function setEsDashPeriod(period, btnEl) {
+      esDashPeriod = period;
+      document.querySelectorAll('.es-period-btn').forEach(b => {
+        b.classList.remove('bg-blue-50', 'text-[#1565c0]', 'font-bold');
+      });
+      if (btnEl) btnEl.classList.add('bg-blue-50', 'text-[#1565c0]', 'font-bold');
+      const labels = { today: 'Bugün', yesterday: 'Dün', week: 'Bu Hafta', month: 'Bu Ay', all: 'Tüm Zamanlar' };
+      const pBadge = document.getElementById('dashPerfPeriodBadge');
+      if (pBadge) pBadge.textContent = labels[period] || 'Bu Ay';
+      renderEntegreV5Dashboard();
+    }
+
+    async function renderEntegreV5Dashboard() {
+      try {
+        const [ordRes, leadRes, cliRes, refRes] = await Promise.all([
+          fetch('/api/admin/orders').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/admin/leads').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/clients').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/references').then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+
+        const orders = Array.isArray(ordRes?.orders) ? ordRes.orders : (Array.isArray(ordRes) ? ordRes : []);
+        const leads = Array.isArray(leadRes?.leads) ? leadRes.leads : (Array.isArray(leadRes) ? leadRes : []);
+        const clients = Array.isArray(cliRes?.clients) ? cliRes.clients : [];
+        const refs = Array.isArray(refRes?.items) ? refRes.items : [];
+
+        const totalRev = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const avgBasket = orders.length > 0 ? totalRev / orders.length : 0;
+        const fmtTL = (n) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('dashOrdersNewCount', String(orders.length));
+        setTxt('dashOrdersTotalCount', String(orders.length));
+        setTxt('topNotifCount', String(orders.length + leads.length));
+        setTxt('dashChannelWebCount', String(orders.length));
+        setTxt('dashChannelLeadsCount', String(leads.length));
+        setTxt('dashChannelClientsCount', String(clients.length));
+        setTxt('dashChannelRefsCount', String(refs.length));
+
+        setTxt('dashPerfRevenue', fmtTL(totalRev));
+        setTxt('dashPerfOrderCount', String(orders.length));
+        setTxt('dashPerfEstMonth', fmtTL(totalRev * 3));
+        setTxt('dashPerfLeadsTotal', String(leads.length));
+        setTxt('dashBasketAvg', fmtTL(avgBasket));
+        setTxt('dashFunnelLeads', String(leads.length));
+        setTxt('dashFunnelOrders', String(orders.length));
+
+        const summaryM = cliRes?.summary?.monthly || cliRes?.summary?.allTime || {};
+        setTxt('dashPerfClientRev', fmtTL(summaryM.revenue || 0));
+        setTxt('dashPerfClientRoas', (Number(summaryM.roas) || 0).toFixed(2) + 'x');
+
+        const trBadge = document.getElementById('badge-tracking-status')?.textContent;
+        if (trBadge) setTxt('dashTrackingState', trBadge);
+        const payBadge = document.getElementById('badge-payment-status')?.textContent;
+        if (payBadge) setTxt('dashPaytrState', payBadge);
+      } catch (e) {}
+    }
+
     function switchTab(tab) {
+      const dashSec = document.getElementById('tab-dashboard-section');
       const clientsSec = document.getElementById('tab-clients-section');
       const ordersSec = document.getElementById('tab-orders-section');
       const leadsSec = document.getElementById('tab-leads-section');
@@ -3258,85 +3768,35 @@
       const paymentSec = document.getElementById('tab-payment-section');
       const referencesSec = document.getElementById('tab-references-section');
 
-      const clientsBtn = document.getElementById('tab-clients-btn');
-      const ordersBtn = document.getElementById('tab-orders-btn');
-      const leadsBtn = document.getElementById('tab-leads-btn');
-      const trackingBtn = document.getElementById('tab-tracking-btn');
-      const paymentBtn = document.getElementById('tab-payment-btn');
-      const referencesBtn = document.getElementById('tab-references-btn');
+      // Hide all sections
+      [dashSec, clientsSec, ordersSec, leadsSec, trackingSec, paymentSec, referencesSec].forEach(sec => {
+        if (sec) sec.classList.add('hidden');
+      });
 
-      // Hide all
-      if (clientsSec) clientsSec.classList.add('hidden');
-      if (ordersSec) ordersSec.classList.add('hidden');
-      if (leadsSec) leadsSec.classList.add('hidden');
-      if (trackingSec) trackingSec.classList.add('hidden');
-      if (paymentSec) paymentSec.classList.add('hidden');
-      if (referencesSec) referencesSec.classList.add('hidden');
+      // Update EntegreShop v5.2.1 top navigation highlight
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === tab;
+        btn.classList.toggle('is-active', isMatch);
+      });
 
-      if (clientsBtn) {
-        clientsBtn.classList.remove('border-indigo-500', 'text-white');
-        clientsBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-      if (ordersBtn) {
-        ordersBtn.classList.remove('border-indigo-500', 'text-white');
-        ordersBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-      if (leadsBtn) {
-        leadsBtn.classList.remove('border-indigo-500', 'text-white');
-        leadsBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-      if (trackingBtn) {
-        trackingBtn.classList.remove('border-indigo-500', 'text-white');
-        trackingBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-      if (paymentBtn) {
-        paymentBtn.classList.remove('border-emerald-500', 'text-white');
-        paymentBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-      if (referencesBtn) {
-        referencesBtn.classList.remove('border-amber-500', 'text-white');
-        referencesBtn.classList.add('border-transparent', 'text-slate-400');
-      }
-
-      if (tab === 'clients') {
+      if (tab === 'dashboard') {
+        if (dashSec) dashSec.classList.remove('hidden');
+        renderEntegreV5Dashboard();
+      } else if (tab === 'clients') {
         if (clientsSec) clientsSec.classList.remove('hidden');
-        if (clientsBtn) {
-          clientsBtn.classList.add('border-indigo-500', 'text-white');
-          clientsBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
         loadClientsData();
       } else if (tab === 'orders') {
         if (ordersSec) ordersSec.classList.remove('hidden');
-        if (ordersBtn) {
-          ordersBtn.classList.add('border-indigo-500', 'text-white');
-          ordersBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
       } else if (tab === 'leads') {
         if (leadsSec) leadsSec.classList.remove('hidden');
-        if (leadsBtn) {
-          leadsBtn.classList.add('border-indigo-500', 'text-white');
-          leadsBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
       } else if (tab === 'tracking') {
         if (trackingSec) trackingSec.classList.remove('hidden');
-        if (trackingBtn) {
-          trackingBtn.classList.add('border-indigo-500', 'text-white');
-          trackingBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
         loadTrackingSettings();
       } else if (tab === 'payment') {
         if (paymentSec) paymentSec.classList.remove('hidden');
-        if (paymentBtn) {
-          paymentBtn.classList.add('border-emerald-500', 'text-white');
-          paymentBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
         loadPaymentSettings();
       } else if (tab === 'references') {
         if (referencesSec) referencesSec.classList.remove('hidden');
-        if (referencesBtn) {
-          referencesBtn.classList.add('border-amber-500', 'text-white');
-          referencesBtn.classList.remove('border-transparent', 'text-slate-400');
-        }
         loadReferencesAdmin();
       }
 
@@ -3987,6 +4447,7 @@
       loadTrackingSettings();
       loadPaymentSettings();
       loadReferencesAdmin();
+      renderEntegreV5Dashboard();
     }
 
     async function initEsAdminSession() {
@@ -3995,10 +4456,10 @@
         const cId = rawHash.replace('client-detail/', '');
         switchTab('clients');
         setTimeout(() => openClientDetail(cId), 250);
-      } else if (['clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
+      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
         switchTab(rawHash);
       } else {
-        switchTab('clients');
+        switchTab('dashboard');
       }
 
       if (!esAdminToken) {
@@ -4029,7 +4490,7 @@
         const cId = rawHash.replace('client-detail/', '');
         switchTab('clients');
         openClientDetail(cId);
-      } else if (['clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
+      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
         switchTab(rawHash);
       }
     });
