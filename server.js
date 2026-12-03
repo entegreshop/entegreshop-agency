@@ -18,6 +18,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
 const TRACKING_FILE = path.join(DATA_DIR, 'tracking.json');
+const MARKETING_FILE = path.join(DATA_DIR, 'marketing.json');
 const PAYMENT_FILE = path.join(DATA_DIR, 'payment.json');
 const CLIENTS_FILE = path.join(DATA_DIR, 'clients.json');
 const REFERENCES_FILE = path.join(DATA_DIR, 'references.json');
@@ -165,6 +166,123 @@ function readTrackingSettings() {
     return DEFAULT_TRACKING;
   }
   return { ...DEFAULT_TRACKING, ...data };
+}
+
+const DEFAULT_MARKETING = {
+  searchEngines: { enabled: true, google: '', facebook: '', yandex: '', bing: '', pinterest: '', alexa: '' },
+  facebookPixel: { enabled: true, pixelId: '', capiAccessToken: '', testEventCode: '', advancedMatching: true, catalogContentIds: true },
+  googleAnalytics: { enabled: false, measurementId: '', apiSecret: '', enhancedEcommerce: true },
+  googleAds: { enabled: false, conversionId: '', purchaseLabel: '', remarketing: true },
+  gtm: { enabled: false, containerId: '', autoDataLayer: true },
+  openaiAds: { enabled: false, pixelId: '', conversionApiKey: '', shoppingFeedEnabled: true },
+  tiktokPixel: { enabled: false, pixelId: '', eventsApiToken: '', testEventCode: '' },
+  yandexMetrika: { enabled: false, counterId: '', webvisor: true, ecommerceDataLayer: true },
+  robotsTxt: { enabled: true, content: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n' },
+  llmsTxt: { enabled: true, content: '# Entegre Shop — E-Ticaret Yazılımı, Entegre AI Studio & Dijital Reklam Ajansı\n> https://entegreshop.com/\n\nEntegre Shop, markalar için anahtar teslim Headless E-Ticaret altyapıları, OnePage viral satış sayfaları, Entegre AI Studio ve Meta/Google/TikTok/OpenAI performans reklam yönetimi sunar.\n\n- Sitemap: https://entegreshop.com/sitemap.xml\n' },
+  scripts: { enabled: true, head: '', bodyStart: '', bodyEnd: '', checkoutConversion: '' },
+  verificationFiles: []
+};
+
+function readMarketingSettings() {
+  const saved = readJsonFile(MARKETING_FILE);
+  const tr = readTrackingSettings();
+  const merged = JSON.parse(JSON.stringify(DEFAULT_MARKETING));
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for (const k of Object.keys(merged)) {
+      if (saved[k] !== undefined) {
+        merged[k] = Array.isArray(merged[k]) ? saved[k] : { ...merged[k], ...saved[k] };
+      }
+    }
+  } else if (tr) {
+    // Seed from legacy tracking.json if marketing.json not created yet
+    if (tr.meta?.pixelId) merged.facebookPixel.pixelId = tr.meta.pixelId;
+    if (tr.meta?.capiToken) merged.facebookPixel.capiAccessToken = tr.meta.capiToken;
+    if (tr.meta?.testEventCode) merged.facebookPixel.testEventCode = tr.meta.testEventCode;
+    if (tr.google?.ga4Id) { merged.googleAnalytics.measurementId = tr.google.ga4Id; merged.googleAnalytics.enabled = Boolean(tr.google.enabled); }
+    if (tr.google?.gtmId) { merged.gtm.containerId = tr.google.gtmId; merged.gtm.enabled = Boolean(tr.google.enabled); }
+    if (tr.google?.adsConversionId) { merged.googleAds.conversionId = tr.google.adsConversionId; merged.googleAds.purchaseLabel = tr.google.adsConversionLabel || ''; merged.googleAds.enabled = Boolean(tr.google.enabled); }
+    if (tr.tiktok?.pixelId) { merged.tiktokPixel.pixelId = tr.tiktok.pixelId; merged.tiktokPixel.eventsApiToken = tr.tiktok.eventsApiToken || ''; merged.tiktokPixel.enabled = Boolean(tr.tiktok.enabled); }
+    if (tr.customScripts?.headerScripts) merged.scripts.head = tr.customScripts.headerScripts;
+    if (tr.customScripts?.footerScripts) merged.scripts.bodyEnd = tr.customScripts.footerScripts;
+  }
+  return merged;
+}
+
+function extractVerifyToken(raw) {
+  const str = String(raw || '').trim();
+  if (!str) return '';
+  const m = str.match(/content\s*=\s*["']([^"']+)["']/i);
+  return m ? m[1].trim() : str;
+}
+
+function buildMarketingInjections(mkt) {
+  const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const headParts = [];
+  const bodyStartParts = [];
+  const bodyEndParts = [];
+
+  if (mkt.searchEngines?.enabled !== false) {
+    const se = mkt.searchEngines || {};
+    const g = extractVerifyToken(se.google);
+    const fb = extractVerifyToken(se.facebook);
+    const yn = extractVerifyToken(se.yandex);
+    const bg = extractVerifyToken(se.bing);
+    const pn = extractVerifyToken(se.pinterest);
+    const ax = extractVerifyToken(se.alexa);
+    if (g) headParts.push(`<meta name="google-site-verification" content="${esc(g)}" />`);
+    if (fb) headParts.push(`<meta name="facebook-domain-verification" content="${esc(fb)}" />`);
+    if (yn) headParts.push(`<meta name="yandex-verification" content="${esc(yn)}" />`);
+    if (bg) headParts.push(`<meta name="msvalidate.01" content="${esc(bg)}" />`);
+    if (pn) headParts.push(`<meta name="p:domain_verify" content="${esc(pn)}" />`);
+    if (ax) headParts.push(`<meta name="alexaVerifyID" content="${esc(ax)}" />`);
+  }
+
+  if (mkt.gtm?.enabled && mkt.gtm?.containerId) {
+    const safeGtm = esc(mkt.gtm.containerId.trim());
+    headParts.push(`<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${safeGtm}');</script>`);
+    bodyStartParts.push(`<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${safeGtm}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`);
+  }
+
+  const ga4Id = (mkt.googleAnalytics?.enabled && mkt.googleAnalytics?.measurementId) ? mkt.googleAnalytics.measurementId.trim() : '';
+  const gAdsId = (mkt.googleAds?.enabled && mkt.googleAds?.conversionId) ? mkt.googleAds.conversionId.trim() : '';
+  const primaryGtag = ga4Id || gAdsId;
+  if (primaryGtag) {
+    headParts.push(`<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(primaryGtag)}"></script>`);
+    headParts.push(`<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());${ga4Id ? `gtag('config','${esc(ga4Id)}');` : ''}${gAdsId ? `gtag('config','${esc(gAdsId)}');` : ''}</script>`);
+  }
+
+  if (mkt.facebookPixel?.enabled !== false && mkt.facebookPixel?.pixelId) {
+    const safeFb = esc(mkt.facebookPixel.pixelId.trim());
+    headParts.push(`<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${safeFb}');fbq('track','PageView');</script>`);
+  }
+
+  if (mkt.tiktokPixel?.enabled && mkt.tiktokPixel?.pixelId) {
+    const safeTt = esc(mkt.tiktokPixel.pixelId.trim());
+    headParts.push(`<script>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('${safeTt}');ttq.page()}(window,document,'ttq');</script>`);
+  }
+
+  if (mkt.yandexMetrika?.enabled && mkt.yandexMetrika?.counterId) {
+    const ymId = String(mkt.yandexMetrika.counterId).replace(/[^0-9]/g, '');
+    if (ymId) {
+      headParts.push(`<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${ymId},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:${mkt.yandexMetrika.webvisor !== false}});</script>`);
+    }
+  }
+
+  if (mkt.openaiAds?.enabled && mkt.openaiAds?.pixelId) {
+    headParts.push(`<meta name="openai-ads-pixel" content="${esc(mkt.openaiAds.pixelId.trim())}" />`);
+  }
+
+  if (mkt.scripts?.enabled !== false) {
+    if (mkt.scripts?.head && String(mkt.scripts.head).trim()) headParts.push(String(mkt.scripts.head).trim());
+    if (mkt.scripts?.bodyStart && String(mkt.scripts.bodyStart).trim()) bodyStartParts.push(String(mkt.scripts.bodyStart).trim());
+    if (mkt.scripts?.bodyEnd && String(mkt.scripts.bodyEnd).trim()) bodyEndParts.push(String(mkt.scripts.bodyEnd).trim());
+  }
+
+  return {
+    headHtml: headParts.join('\n  '),
+    bodyStartHtml: bodyStartParts.join('\n  '),
+    bodyEndHtml: bodyEndParts.join('\n  ')
+  };
 }
 
 const DEFAULT_PAYMENT = {
@@ -449,19 +567,13 @@ const server = http.createServer(async (req, res) => {
   ];
 
   if (pathname === '/robots.txt') {
-    const robotsBody = [
-      'User-agent: *',
-      'Allow: /',
-      'Disallow: /admin',
-      'Disallow: /admin.html',
-      'Disallow: /api/',
-      '',
-      'Sitemap: https://entegreshop.com/sitemap.xml',
-      ''
-    ].join('\n');
+    const mkt = readMarketingSettings();
+    const robotsBody = (mkt.robotsTxt && mkt.robotsTxt.enabled !== false && mkt.robotsTxt.content)
+      ? mkt.robotsTxt.content
+      : 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n';
     res.writeHead(200, {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     });
     res.end(robotsBody);
@@ -469,27 +581,71 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/llms.txt') {
-    const llmsBody = [
-      '# Entegre Shop — E-Ticaret Yazılımı, Entegre AI Studio & Dijital Reklam Ajansı',
-      '> https://entegreshop.com/',
-      '',
-      'Entegre Shop, markalar için anahtar teslim Headless E-Ticaret altyapıları (Medusa v2 / OnePage), yapay zeka destekli Entegre AI Studio otomasyonları ve Meta Ads (Instagram/Facebook), Google Ads, TikTok Ads, OpenAI Ads performans pazarlama hizmetleri sunar.',
-      '',
-      '## Ana Hizmetler',
-      ...ES_SEO_SERVICES.map(s => `- [${s.shortName}](https://entegreshop.com/hizmet/${s.slug}): ${s.desc}`),
-      '',
-      '## İletişim & Site Haritası',
-      '- Web: https://entegreshop.com/',
-      '- Sitemap: https://entegreshop.com/sitemap.xml',
-      ''
-    ].join('\n');
+    const mkt = readMarketingSettings();
+    if (mkt.llmsTxt && mkt.llmsTxt.enabled === false) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('LLMs.txt disabled');
+      return;
+    }
+    const llmsBody = (mkt.llmsTxt && mkt.llmsTxt.content)
+      ? mkt.llmsTxt.content
+      : '# Entegre Shop\nhttps://entegreshop.com/\n';
     res.writeHead(200, {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
     });
     res.end(llmsBody);
     return;
+  }
+
+  // MARKETING & VERIFICATION SETTINGS API (EntegreShop v5.2.1 12-Module)
+  if (pathname === '/api/settings/marketing' && req.method === 'GET') {
+    if (!verifyAdmin(req)) {
+      return sendJson(res, 401, { success: false, error: 'Yetkisiz erişim.' });
+    }
+    return sendJson(res, 200, { success: true, marketing: readMarketingSettings() });
+  }
+
+  if (pathname === '/api/settings/marketing' && (req.method === 'PUT' || req.method === 'POST')) {
+    if (!verifyAdmin(req)) {
+      return sendJson(res, 401, { success: false, error: 'Yetkisiz erişim.' });
+    }
+    try {
+      const body = await parseJsonBody(req);
+      const next = body.marketing || body;
+      next.updatedAt = new Date().toISOString();
+      writeJsonFile(MARKETING_FILE, next);
+      // Keep legacy tracking.json synchronized
+      const tr = readTrackingSettings();
+      tr.meta = {
+        enabled: next.facebookPixel?.enabled !== false && Boolean(next.facebookPixel?.pixelId),
+        pixelId: next.facebookPixel?.pixelId || '',
+        capiToken: next.facebookPixel?.capiAccessToken || '',
+        testEventCode: next.facebookPixel?.testEventCode || ''
+      };
+      tr.google = {
+        enabled: Boolean(next.googleAnalytics?.enabled || next.gtm?.enabled || next.googleAds?.enabled),
+        gtmId: next.gtm?.containerId || '',
+        ga4Id: next.googleAnalytics?.measurementId || '',
+        adsConversionId: next.googleAds?.conversionId || '',
+        adsConversionLabel: next.googleAds?.purchaseLabel || ''
+      };
+      tr.tiktok = {
+        enabled: Boolean(next.tiktokPixel?.enabled),
+        pixelId: next.tiktokPixel?.pixelId || '',
+        eventsApiToken: next.tiktokPixel?.eventsApiToken || ''
+      };
+      tr.customScripts = {
+        headerScripts: next.scripts?.head || '',
+        footerScripts: next.scripts?.bodyEnd || ''
+      };
+      tr.updatedAt = next.updatedAt;
+      writeJsonFile(TRACKING_FILE, tr);
+      return sendJson(res, 200, { success: true, message: 'Pazarlama ve doğrulama ayarları kaydedildi.', marketing: next });
+    } catch (e) {
+      return sendJson(res, 400, { success: false, error: e.message });
+    }
   }
 
   if (pathname === '/sitemap.xml') {
@@ -2115,13 +2271,15 @@ const server = http.createServer(async (req, res) => {
     out = out.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${escAttr(canonical)}">`);
     out = out.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${escAttr(pageTitle)}">`);
     out = out.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escAttr(pageDesc)}">`);
-    const trackingCfg = readTrackingSettings();
-    const customHeaderHtml = String(trackingCfg?.customScripts?.headerScripts || '').trim();
-    const customFooterHtml = String(trackingCfg?.customScripts?.footerScripts || '').trim();
-    const combinedHead = [extraHead, customHeaderHtml].filter(Boolean).join('\n  ');
+    const mktCfg = readMarketingSettings();
+    const mktInj = buildMarketingInjections(mktCfg);
+    const combinedHead = [extraHead, mktInj.headHtml].filter(Boolean).join('\n  ');
     out = out.replace('</head>', `  ${combinedHead}\n</head>`);
-    if (customFooterHtml) {
-      out = out.replace('</body>', `  ${customFooterHtml}\n</body>`);
+    if (mktInj.bodyStartHtml) {
+      out = out.replace(/<body([^>]*)>/i, `<body$1>\n  ${mktInj.bodyStartHtml}`);
+    }
+    if (mktInj.bodyEndHtml) {
+      out = out.replace('</body>', `  ${mktInj.bodyEndHtml}\n</body>`);
     }
     return out;
   }
@@ -2165,6 +2323,21 @@ const server = http.createServer(async (req, res) => {
     const matchedSrv = ES_SEO_SERVICES.find(s => s.slug === slug) || null;
     sendSeoIndexHtml(matchedSrv);
     return;
+  }
+
+  // ROOT VERIFICATION FILES (e.g. /google12345.html, /ads.txt)
+  {
+    const mkt = readMarketingSettings();
+    const vfs = Array.isArray(mkt.verificationFiles) ? mkt.verificationFiles : [];
+    const reqClean = pathname.replace(/^\/+/, '');
+    const matchedVf = vfs.find(f => String(f.fileName || '').replace(/^\/+/, '') === reqClean);
+    if (matchedVf) {
+      const vfExt = path.extname(matchedVf.fileName || '').toLowerCase();
+      const vfMime = MIME_TYPES[vfExt] || 'text/plain; charset=utf-8';
+      res.writeHead(200, { 'Content-Type': vfMime, 'Cache-Control': 'no-store' });
+      res.end(String(matchedVf.content || ''));
+      return;
+    }
   }
 
   let filePath = '';

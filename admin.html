@@ -1215,195 +1215,20 @@
       </div>
     </div>
 
-    <!-- TAB CONTENT: TRACKING SETTINGS -->
-    <div id="tab-tracking-section" class="space-y-6 hidden">
-      
-      <!-- Top Alert Banner -->
-      <div class="p-5 rounded-2xl bg-gradient-to-r from-blue-900/40 via-indigo-900/40 to-slate-900/60 border border-blue-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2 text-white font-bold font-mono text-sm">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span>Çift Katmanlı Takip Motoru (Browser Pixel + Server-Side CAPI)</span>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
-            Buraya eklediğiniz kimlikler ve tokenlar, <strong>entegreshop.com</strong> genelinde otomatik olarak çalışır.
-            Sepete Ekle, Form Gönderimi ve Sipariş olayları hem tarayıcıdan hem sunucudan çift katmanlı (Deduplication / event_id destekli) iletilerek iOS 14+ engelini aşar.
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="saveTrackingSettings()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs font-mono shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-            <span>Ayarları Kaydet</span>
-          </button>
-        </div>
+    <!-- TAB CONTENT: PAZARLAMA VE DOĞRULAMA (EntegreShop v5.2.1 12-Modül) -->
+    <div id="tab-tracking-section" class="hidden">
+      <div id="esMarketingRoot" class="pb-16">
+        <div class="entegre-card p-8 text-center text-xs text-slate-500 font-semibold">Pazarlama ve Doğrulama modülü yükleniyor...</div>
       </div>
-
-      <!-- Toast Feedback -->
-      <div id="tracking-toast" class="hidden p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center justify-between">
-        <span id="tracking-toast-msg">Ayarlar başarıyla kaydedildi!</span>
-        <button onclick="document.getElementById('tracking-toast').classList.add('hidden')" class="text-emerald-400 hover:text-white">&times;</button>
-      </div>
-
-      <div class="grid lg:grid-cols-2 gap-6">
-
-        <!-- 1. META ADS & CONVERSIONS API (CAPI) -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-sm">
-                f
-              </div>
-              <div>
-                <h3 class="font-bold text-white text-sm">Meta Ads &amp; Conversions API</h3>
-                <p class="text-[11px] text-slate-400">Instagram &amp; Facebook Piksel + Sunucu CAPI</p>
-              </div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="track-meta-enabled" class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Meta Pixel ID (Piksel Kimliği)</label>
-              <input type="text" id="track-meta-pixel-id" placeholder="Örn: 109283746501928" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-blue-500">
-              <span class="text-[10px] text-slate-500 mt-1 block">Events Manager sayfanızdaki Piksel / Veri Kümesi ID numarası.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Conversions API (CAPI) Access Token</label>
-              <div class="relative">
-                <input type="password" id="track-meta-capi-token" placeholder="EAA..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-blue-500 pr-10">
-                <button type="button" onclick="togglePasswordVisibility('track-meta-capi-token')" class="absolute right-3 top-2.5 text-slate-500 hover:text-white text-xs">👁</button>
-              </div>
-              <span class="text-[10px] text-slate-500 mt-1 block">Meta Olay Yöneticisi > Ayarlar > Doğrudan Entegrasyon > Erişim Belirteci Oluştur.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Test Olay Kodu (Opsiyonel / Test Event Code)</label>
-              <input type="text" id="track-meta-test-code" placeholder="Örn: TEST12345" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-blue-500">
-              <span class="text-[10px] text-slate-500 mt-1 block">Meta 'Olayları Test Et' sekmesindeki geçici test kodu. Canlıda boş bırakabilirsiniz.</span>
-            </div>
-          </div>
+      <div class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm">
+        <div class="text-xs text-slate-500">
+          <span>Ayarlar</span> <span class="mx-1">›</span> <strong class="text-slate-900">Pazarlama ve Doğrulama</strong>
+          <span id="esMktSaveToast" class="hidden ml-3 px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">✓ Kaydedildi ve Canlıya Alındı</span>
         </div>
-
-        <!-- 2. GOOGLE ADS, GTM & GA4 -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-400 font-bold text-sm">
-                G
-              </div>
-              <div>
-                <h3 class="font-bold text-white text-sm">Google Tag Manager, GA4 &amp; Ads</h3>
-                <p class="text-[11px] text-slate-400">GTM, Google Analytics 4 ve Dönüşüm Etiketi</p>
-              </div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="track-google-enabled" class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-            </label>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Google Tag Manager (GTM) Container ID</label>
-              <input type="text" id="track-google-gtm-id" placeholder="Örn: GTM-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-red-500">
-              <span class="text-[10px] text-slate-500 mt-1 block">Girildiğinde GTM script ve noscript etiketleri otomatik olarak enjekte edilir.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Google Analytics 4 (GA4) Ölçüm Kimliği</label>
-              <input type="text" id="track-google-ga4-id" placeholder="Örn: G-XXXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-red-500">
-              <span class="text-[10px] text-slate-500 mt-1 block">Doğrudan GA4 takibi için gtag.js ile sayfa görüntüleme ve e-ticaret olayları iletilir.</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-mono text-slate-300 mb-1">Ads Dönüşüm ID</label>
-                <input type="text" id="track-google-ads-id" placeholder="AW-XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-red-500">
-              </div>
-              <div>
-                <label class="block text-xs font-mono text-slate-300 mb-1">Dönüşüm Etiketi</label>
-                <input type="text" id="track-google-ads-label" placeholder="AbCdEfGhIjKlMn" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-red-500">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. TIKTOK ADS & EVENTS API -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-pink-600/20 border border-pink-500/30 flex items-center justify-center text-pink-400 font-bold text-sm">
-                TT
-              </div>
-              <div>
-                <h3 class="font-bold text-white text-sm">TikTok Ads &amp; Events API</h3>
-                <p class="text-[11px] text-slate-400">TikTok Pikseli ve Dönüşüm Takibi</p>
-              </div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="track-tiktok-enabled" class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-600"></div>
-            </label>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">TikTok Pixel ID</label>
-              <input type="text" id="track-tiktok-pixel-id" placeholder="Örn: CXXXXXXXXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-pink-500">
-              <span class="text-[10px] text-slate-500 mt-1 block">TikTok Ads Manager > Assets > Events > Web Events altında oluşturulan ID.</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">TikTok Events API Access Token (Opsiyonel)</label>
-              <div class="relative">
-                <input type="password" id="track-tiktok-events-token" placeholder="TikTok Access Token" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-pink-500 pr-10">
-                <button type="button" onclick="togglePasswordVisibility('track-tiktok-events-token')" class="absolute right-3 top-2.5 text-slate-500 hover:text-white text-xs">👁</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. ÖZEL KOD ENJEKSİYONU (HEADER & FOOTER) -->
-        <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
-          <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold text-sm">
-              &lt;/&gt;
-            </div>
-            <div>
-              <h3 class="font-bold text-white text-sm">Özel Kod Enjeksiyonu</h3>
-              <p class="text-[11px] text-slate-400">OpenAI / Hotjar / Clarity / Meta Domain Doğrulama</p>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Header Script (&lt;head&gt; içine eklenir)</label>
-              <textarea id="track-header-scripts" rows="3" placeholder="<!-- Meta Domain Doğrulama veya Özel Script -->" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-mono text-slate-300 mb-1">Footer Script (&lt;body&gt; sonuna eklenir)</label>
-              <textarea id="track-footer-scripts" rows="3" placeholder="<!-- Canlı Destek Widgetı veya Analitik Kodu -->" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-mono focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center justify-end gap-3 pt-4">
-        <button type="button" onclick="testTrackingSettings()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-mono text-xs transition-all flex items-center gap-2">
-          <span>🔍 Yapılandırmayı Doğrula</span>
-        </button>
-        <button type="button" onclick="saveTrackingSettings()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold font-mono text-xs shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2">
-          <span>💾 Ayarları Kaydet ve Canlıya Al</span>
+        <button type="button" onclick="saveEsMarketingModule()" class="px-5 py-2 rounded-lg bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs cursor-pointer transition">
+          ✓ Kaydet
         </button>
       </div>
-
     </div>
 
     <!-- TAB CONTENT: PAYMENT (PAYTR) -->
@@ -4439,6 +4264,275 @@
       } catch (err) {
         alert('Silinemedi: ' + err.message);
       }
+    }
+
+    // =========================================================================
+    // ENTEGRESHOP v5.2.1 — 12-MODÜL PAZARLAMA VE DOĞRULAMA MOTORU
+    // =========================================================================
+    let ES_MKT = null;
+    let activeEsMktNav = 'searchEngines';
+
+    function esMktEsc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function esMktSwitch(on, onclickCode) {
+      return `<button type="button" onclick="${onclickCode}" style="width:42px;height:22px;border-radius:9999px;background:${on ? '#10b981' : '#cbd5e1'};border:none;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;"><span style="position:absolute;top:2px;left:${on ? '22px' : '2px'};width:18px;height:18px;border-radius:9999px;background:#ffffff;box-shadow:0 1px 2px rgba(0,0,0,0.2);transition:left 0.2s;"></span></button>`;
+    }
+
+    async function loadEsMarketingModule() {
+      try {
+        const res = await fetch('/api/settings/marketing');
+        const data = await res.json();
+        if (data.success && data.marketing) {
+          ES_MKT = data.marketing;
+          renderEsMarketingModule();
+        }
+      } catch (e) {}
+    }
+
+    // Override legacy loadTrackingSettings so switching to PAZARLAMA loads the 12-module UI
+    loadTrackingSettings = loadEsMarketingModule;
+
+    async function saveEsMarketingModule() {
+      if (!ES_MKT) return;
+      try {
+        const res = await fetch('/api/settings/marketing', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ marketing: ES_MKT })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const toast = document.getElementById('esMktSaveToast');
+          if (toast) {
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+          }
+          renderEsMarketingModule();
+        } else {
+          alert(data.error || 'Kaydedilemedi');
+        }
+      } catch (e) {
+        alert('Kaydetme hatası: ' + e.message);
+      }
+    }
+
+    function uploadEsVfFile(ev) {
+      const file = ev.target.files?.[0];
+      if (!file || !ES_MKT) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!Array.isArray(ES_MKT.verificationFiles)) ES_MKT.verificationFiles = [];
+        ES_MKT.verificationFiles.push({ fileName: file.name, content: String(reader.result || '') });
+        renderEsMarketingModule();
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function addEsVfManual() {
+      const fn = (document.getElementById('esNewVfName')?.value || '').trim();
+      const ct = (document.getElementById('esNewVfContent')?.value || '').trim();
+      if (!fn || !ct) { alert('Dosya adı ve içeriğini girin'); return; }
+      if (!Array.isArray(ES_MKT.verificationFiles)) ES_MKT.verificationFiles = [];
+      ES_MKT.verificationFiles.push({ fileName: fn.replace(/^\/+/, ''), content: ct });
+      renderEsMarketingModule();
+    }
+
+    function renderEsMarketingModule() {
+      const root = document.getElementById('esMarketingRoot');
+      if (!root || !ES_MKT) return;
+      const m = ES_MKT;
+      const dom = 'entegreshop.com';
+      const infoBox = (txt) => `<div style="background:#f1f4f9;border-radius:6px;padding:12px 16px;font-size:12px;color:#475569;line-height:1.55;margin-bottom:20px;">${txt}</div>`;
+      const fieldLbl = (txt, tip) => `<label class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-800 mb-1.5"><span>${txt}</span>${tip ? `<span class="help-circle" title="${esMktEsc(tip)}">?</span>` : ''}</label>`;
+
+      const navItems = [
+        { key: 'searchEngines', icon: '🔍', label: 'Arama Motorları', dot: m.searchEngines?.enabled !== false },
+        { key: 'facebookPixel', icon: '🔵', label: 'Facebook Pixel', dot: m.facebookPixel?.enabled !== false && Boolean(m.facebookPixel?.pixelId) },
+        { key: 'googleAnalytics', icon: '📊', label: 'Google Analytics', dot: Boolean(m.googleAnalytics?.enabled) },
+        { key: 'googleAds', icon: '🔺', label: 'Google Ads', dot: Boolean(m.googleAds?.enabled) },
+        { key: 'gtm', icon: '🏷️', label: 'Google Tag Manager', dot: Boolean(m.gtm?.enabled) },
+        { key: 'openaiAds', icon: '✳️', label: 'OpenAI Ads', dot: Boolean(m.openaiAds?.enabled) },
+        { key: 'tiktokPixel', icon: '🎵', label: 'TikTok Pixel', dot: Boolean(m.tiktokPixel?.enabled) },
+        { key: 'yandexMetrika', icon: '📈', label: 'Yandex Metrika', dot: Boolean(m.yandexMetrika?.enabled) },
+        { key: 'robotsTxt', icon: '🤖', label: 'Robots.txt', dot: m.robotsTxt?.enabled !== false },
+        { key: 'llmsTxt', icon: '🧠', label: 'LLMs.txt', dot: m.llmsTxt?.enabled !== false },
+        { key: 'scripts', icon: '💻', label: 'Scriptler', dot: m.scripts?.enabled !== false },
+        { key: 'files', icon: '📄', label: 'Dosyalar', dot: (m.verificationFiles || []).length > 0 }
+      ];
+
+      let panelHtml = '';
+      if (activeEsMktNav === 'searchEngines') {
+        const se = m.searchEngines || (m.searchEngines = { enabled: true });
+        const rows = [
+          { key: 'google', label: 'Google Doğrulama Kodu', tip: 'Google Search Console HTML etiketi doğrulama kodu', ph: 'Google Search Console doğrulama kodunu veya meta etiketini yapıştırın', meta: 'google-site-verification' },
+          { key: 'facebook', label: 'Facebook Doğrulama Kodu', tip: 'Meta Business Suite domain doğrulama kodu', ph: 'Facebook Business domain doğrulama kodunu yapıştırın', meta: 'facebook-domain-verification' },
+          { key: 'yandex', label: 'Yandex Doğrulama Kodu', tip: 'Yandex Webmaster doğrulama kodu', ph: 'Yandex Webmaster doğrulama kodunu yapıştırın', meta: 'yandex-verification' },
+          { key: 'bing', label: 'Bing Doğrulama Kodu', tip: 'Bing Webmaster Tools msvalidate.01 kodu', ph: 'Bing Webmaster Tools doğrulama kodunu yapıştırın', meta: 'msvalidate.01' },
+          { key: 'pinterest', label: 'Pinterest Doğrulama Kodu', tip: 'Pinterest domain doğrulama kodu', ph: 'Pinterest domain doğrulama kodunu yapıştırın', meta: 'p:domain_verify' },
+          { key: 'alexa', label: 'Alexa Doğrulama Kodu', tip: 'Alexa doğrulama anahtarı', ph: 'Alexa doğrulama kodunu yapıştırın', meta: 'alexaVerifyID' }
+        ];
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Arama Motorları</h2>
+          ${infoBox('Web sitenizin Google, Facebook, Yandex, Bing, Alexa ve Pinterest platformlarında doğrulanmasını ve daha hızlı indekslenebilmesini sağlar. İster sadece doğrulama kodunu, ister tam &lt;meta ...&gt; etiketini yapıştırabilirsiniz.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(se.enabled !== false, "ES_MKT.searchEngines.enabled=!(ES_MKT.searchEngines.enabled!==false); renderEsMarketingModule();")}</div>
+          <div class="space-y-5">
+            ${rows.map(r => `
+              <div>
+                ${fieldLbl(r.label, r.tip)}
+                <input type="text" value="${esMktEsc(se[r.key] || '')}" placeholder="${r.ph}" oninput="ES_MKT.searchEngines['${r.key}']=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] focus:border-[#1565c0] focus:outline-none text-[12.5px] text-slate-800 bg-white" />
+                <div class="mt-1.5 font-mono text-[11px] text-slate-500">&lt;meta name="${r.meta}" content="<strong class="text-slate-900 font-bold">DOĞRULAMA KODU</strong>" /&gt;</div>
+              </div>
+            `).join('')}
+          </div>`;
+      } else if (activeEsMktNav === 'facebookPixel') {
+        const fb = m.facebookPixel || (m.facebookPixel = { enabled: true });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Facebook Pixel &amp; Conversions API (CAPI)</h2>
+          ${infoBox('Facebook ve Instagram reklam kampanyalarınızın PageView, Lead ve Purchase dönüşümlerini tarayıcı pikseli ve sunucu taraflı Conversions API ile kayıpsız takip edin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(fb.enabled !== false, "ES_MKT.facebookPixel.enabled=!(ES_MKT.facebookPixel.enabled!==false); renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('Facebook (Meta) Pixel ID')}<input type="text" value="${esMktEsc(fb.pixelId || '')}" placeholder="Örn: 145829038471920" oninput="ES_MKT.facebookPixel.pixelId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+            <div>${fieldLbl('Conversions API (CAPI) Access Token')}<textarea rows="3" placeholder="EAAB..." oninput="ES_MKT.facebookPixel.capiAccessToken=this.value;" class="w-full p-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white">${esMktEsc(fb.capiAccessToken || '')}</textarea></div>
+            <div>${fieldLbl('Test Event Code (İsteğe Bağlı)')}<input type="text" value="${esMktEsc(fb.testEventCode || '')}" placeholder="Örn: TEST49182" oninput="ES_MKT.facebookPixel.testEventCode=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+          </div>`;
+      } else if (activeEsMktNav === 'googleAnalytics') {
+        const ga = m.googleAnalytics || (m.googleAnalytics = { enabled: false });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Google Analytics 4 (GA4)</h2>
+          ${infoBox('Google Analytics 4 ile gerçek zamanlı ziyaretçileri, dönüşüm hunisini ve gelir verilerini ölçümleyin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(ga.enabled), "ES_MKT.googleAnalytics.enabled=!ES_MKT.googleAnalytics.enabled; renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('GA4 Ölçüm Kimliği (Measurement ID)')}<input type="text" value="${esMktEsc(ga.measurementId || '')}" placeholder="Örn: G-XXXXXXXXXX" oninput="ES_MKT.googleAnalytics.measurementId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+            <div>${fieldLbl('Measurement Protocol API Secret (Opsiyonel)')}<input type="password" value="${esMktEsc(ga.apiSecret || '')}" placeholder="API Secret" oninput="ES_MKT.googleAnalytics.apiSecret=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+          </div>`;
+      } else if (activeEsMktNav === 'googleAds') {
+        const gads = m.googleAds || (m.googleAds = { enabled: false });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Google Ads Dönüşüm &amp; Remarketing</h2>
+          ${infoBox('Google Arama ve Performance Max kampanyalarınızdan gelen sipariş ve teklif dönüşümlerini takip edin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(gads.enabled), "ES_MKT.googleAds.enabled=!ES_MKT.googleAds.enabled; renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('Google Ads Dönüşüm Kimliği (Conversion ID)')}<input type="text" value="${esMktEsc(gads.conversionId || '')}" placeholder="Örn: AW-1102938475" oninput="ES_MKT.googleAds.conversionId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+            <div>${fieldLbl('Dönüşüm Etiketi (Conversion Label)')}<input type="text" value="${esMktEsc(gads.purchaseLabel || '')}" placeholder="Örn: abcdEFGH-1234" oninput="ES_MKT.googleAds.purchaseLabel=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+          </div>`;
+      } else if (activeEsMktNav === 'gtm') {
+        const gtm = m.gtm || (m.gtm = { enabled: false });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Google Tag Manager (GTM)</h2>
+          ${infoBox('Tüm 3. parti izleme kodlarınızı tek bir GTM kapsayıcı kimliği üzerinden yönetin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(gtm.enabled), "ES_MKT.gtm.enabled=!ES_MKT.gtm.enabled; renderEsMarketingModule();")}</div>
+          <div>${fieldLbl('GTM Container ID')}<input type="text" value="${esMktEsc(gtm.containerId || '')}" placeholder="Örn: GTM-W78P3KL" oninput="ES_MKT.gtm.containerId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>`;
+      } else if (activeEsMktNav === 'openaiAds') {
+        const oai = m.openaiAds || (m.openaiAds = { enabled: false });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">OpenAI Ads &amp; ChatGPT Attribution</h2>
+          ${infoBox('ChatGPT Search ve OpenAI reklam kampanyalarınızdan gelen ziyaretçi ve dönüşümleri ölçümleyin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(oai.enabled), "ES_MKT.openaiAds.enabled=!ES_MKT.openaiAds.enabled; renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('OpenAI Ads Pixel / Tracking ID')}<input type="text" value="${esMktEsc(oai.pixelId || '')}" placeholder="Örn: oai_px_89210471" oninput="ES_MKT.openaiAds.pixelId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+            <div>${fieldLbl('OpenAI Conversion API Key (Opsiyonel)')}<input type="password" value="${esMktEsc(oai.conversionApiKey || '')}" placeholder="sk-oai-..." oninput="ES_MKT.openaiAds.conversionApiKey=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+          </div>`;
+      } else if (activeEsMktNav === 'tiktokPixel') {
+        const tt = m.tiktokPixel || (m.tiktokPixel = { enabled: false });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">TikTok Pixel &amp; Events API</h2>
+          ${infoBox('TikTok reklam kampanyalarınızdan gelen dönüşümleri ölçümleyin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(tt.enabled), "ES_MKT.tiktokPixel.enabled=!ES_MKT.tiktokPixel.enabled; renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('TikTok Pixel ID')}<input type="text" value="${esMktEsc(tt.pixelId || '')}" placeholder="Örn: C9L82K3M190283" oninput="ES_MKT.tiktokPixel.pixelId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>
+            <div>${fieldLbl('TikTok Events API Token (Opsiyonel)')}<textarea rows="3" oninput="ES_MKT.tiktokPixel.eventsApiToken=this.value;" class="w-full p-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white">${esMktEsc(tt.eventsApiToken || '')}</textarea></div>
+          </div>`;
+      } else if (activeEsMktNav === 'yandexMetrika') {
+        const ym = m.yandexMetrika || (m.yandexMetrika = { enabled: false, webvisor: true });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Yandex Metrika &amp; Webvisor</h2>
+          ${infoBox('Yandex Metrika sayaç numarası ile ziyaretçi oturum kayıtlarını ve ısı haritalarını izleyin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(Boolean(ym.enabled), "ES_MKT.yandexMetrika.enabled=!ES_MKT.yandexMetrika.enabled; renderEsMarketingModule();")}</div>
+          <div>${fieldLbl('Yandex Metrika Sayaç Kodu (Counter ID)')}<input type="text" value="${esMktEsc(ym.counterId || '')}" placeholder="Örn: 94827165" oninput="ES_MKT.yandexMetrika.counterId=this.value;" class="w-full h-[38px] px-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white" /></div>`;
+      } else if (activeEsMktNav === 'robotsTxt') {
+        const rb = m.robotsTxt || (m.robotsTxt = { enabled: true, content: '' });
+        panelHtml = `
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[16px] font-bold text-slate-900">Robots.txt Yönetimi</h2>
+            <a href="/robots.txt" target="_blank" class="px-3 py-1.5 rounded bg-blue-50 text-[#1565c0] border border-blue-200 text-xs font-bold">/robots.txt Görüntüle ↗</a>
+          </div>
+          ${infoBox('Googlebot, YandexBot, Bingbot ve GPTBot tarama kurallarını ve Sitemap adresinizi yönetin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(rb.enabled !== false, "ES_MKT.robotsTxt.enabled=!(ES_MKT.robotsTxt.enabled!==false); renderEsMarketingModule();")}</div>
+          <textarea rows="10" oninput="ES_MKT.robotsTxt.content=this.value;" class="w-full p-3.5 rounded border border-[#d5dbe3] font-mono text-xs bg-slate-50/40">${esMktEsc(rb.content || '')}</textarea>`;
+      } else if (activeEsMktNav === 'llmsTxt') {
+        const ll = m.llmsTxt || (m.llmsTxt = { enabled: true, content: '' });
+        panelHtml = `
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[16px] font-bold text-slate-900">LLMs.txt (Yapay Zeka Asistan Rehberi)</h2>
+            <a href="/llms.txt" target="_blank" class="px-3 py-1.5 rounded bg-blue-50 text-[#1565c0] border border-blue-200 text-xs font-bold">/llms.txt Görüntüle ↗</a>
+          </div>
+          ${infoBox('ChatGPT, Claude, Gemini ve Perplexity gibi yapay zeka arama motorlarının sitenizi ve hizmetlerinizi doğru indekslemesini sağlar.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(ll.enabled !== false, "ES_MKT.llmsTxt.enabled=!(ES_MKT.llmsTxt.enabled!==false); renderEsMarketingModule();")}</div>
+          <textarea rows="11" oninput="ES_MKT.llmsTxt.content=this.value;" class="w-full p-3.5 rounded border border-[#d5dbe3] font-mono text-xs bg-slate-50/40">${esMktEsc(ll.content || '')}</textarea>`;
+      } else if (activeEsMktNav === 'scripts') {
+        const sc = m.scripts || (m.scripts = { enabled: true });
+        panelHtml = `
+          <h2 class="text-[16px] font-bold text-slate-900 mb-4">Özel Scriptler (Head / Body / Footer)</h2>
+          ${infoBox('Canlı destek (Tawk.to, Crisp), ısı haritası (Clarity, Hotjar) veya özel doğrulama/dönüşüm kodlarını doğrudan sunucu tarafında sitenize enjekte edin.')}
+          <div class="mb-5"><label class="block text-[12px] font-semibold text-slate-700 mb-2">Durum</label>${esMktSwitch(sc.enabled !== false, "ES_MKT.scripts.enabled=!(ES_MKT.scripts.enabled!==false); renderEsMarketingModule();")}</div>
+          <div class="space-y-4">
+            <div>${fieldLbl('Head Kodu (&lt;head&gt; ... &lt;/head&gt;)')}<textarea rows="4" oninput="ES_MKT.scripts.head=this.value;" class="w-full p-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white">${esMktEsc(sc.head || '')}</textarea></div>
+            <div>${fieldLbl('Body Başlangıç Kodu (&lt;body&gt; Sonrası)')}<textarea rows="3" oninput="ES_MKT.scripts.bodyStart=this.value;" class="w-full p-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white">${esMktEsc(sc.bodyStart || '')}</textarea></div>
+            <div>${fieldLbl('Body Bitiş / Footer Kodu (&lt;/body&gt; Öncesi)')}<textarea rows="4" oninput="ES_MKT.scripts.bodyEnd=this.value;" class="w-full p-3 rounded border border-[#d5dbe3] font-mono text-xs bg-white">${esMktEsc(sc.bodyEnd || '')}</textarea></div>
+          </div>`;
+      } else {
+        const vfs = m.verificationFiles || [];
+        panelHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-[16px] font-bold text-slate-900">Doğrulama Dosyaları (Kök Dizin)</h2>
+            <label class="px-3.5 py-2 rounded bg-[#1565c0] hover:bg-blue-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+              <input type="file" accept=".html,.txt,.xml,.json" onchange="uploadEsVfFile(event)" class="hidden" />
+              <span>📤 Dosya Yükle (.html / .txt / .xml)</span>
+            </label>
+          </div>
+          ${infoBox('Google Search Console (google12345.html), Facebook, TikTok veya ads.txt doğrulama dosyalarını doğrudan https://' + dom + '/dosyaadi.html kök adresinde yayınlayın.')}
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/70 space-y-3 mb-5">
+            <div class="text-xs font-bold text-slate-800">Manuel Doğrulama Dosyası Oluştur</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Dosya Adı</label><input type="text" id="esNewVfName" placeholder="google8f92a1.html" class="w-full h-9 px-3 rounded border border-[#d5dbe3] bg-white text-xs font-mono" /></div>
+              <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-600 mb-1">Dosya İçeriği</label><div class="flex gap-2"><input type="text" id="esNewVfContent" placeholder="google-site-verification: google8f92a1.html" class="flex-1 h-9 px-3 rounded border border-[#d5dbe3] bg-white text-xs font-mono" /><button type="button" onclick="addEsVfManual()" class="px-4 h-9 rounded bg-slate-900 text-white text-xs font-bold cursor-pointer shrink-0">+ Ekle</button></div></div>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr><th class="py-2.5 px-4">Dosya Adı</th><th class="py-2.5 px-4">Canlı Adres</th><th class="py-2.5 px-4 text-right">İşlem</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${vfs.length === 0 ? '<tr><td colspan="3" class="py-6 text-center text-slate-400">Henüz yüklenmiş doğrulama dosyası yok.</td></tr>' : vfs.map((f, idx) => `
+                  <tr>
+                    <td class="py-3 px-4 font-mono font-bold text-slate-900">/${esMktEsc(f.fileName)}</td>
+                    <td class="py-3 px-4 font-mono text-[#1565c0]"><a href="/${esMktEsc(f.fileName)}" target="_blank" class="hover:underline">https://${dom}/${esMktEsc(f.fileName)} ↗</a></td>
+                    <td class="py-3 px-4 text-right"><button type="button" onclick="ES_MKT.verificationFiles.splice(${idx},1); renderEsMarketingModule();" class="px-2.5 py-1 rounded bg-red-50 text-red-600 font-bold cursor-pointer">Sil</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      root.innerHTML = `
+        <div style="max-width:1120px;margin:0 auto;display:flex;align-items:flex-start;gap:22px;" class="flex-col md:flex-row">
+          <div style="width:248px;flex-shrink:0;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(15,23,42,0.03);overflow:hidden;" class="w-full md:w-[248px] md:sticky md:top-24">
+            ${navItems.map((it, idx) => {
+              const sel = activeEsMktNav === it.key;
+              return `<button type="button" onclick="activeEsMktNav='${it.key}'; renderEsMarketingModule();" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:${sel ? '#ebf3fe' : '#ffffff'};border:none;border-left:${sel ? '3px solid #2563eb' : '3px solid transparent'};border-bottom:${idx === navItems.length - 1 ? 'none' : '1px solid #f1f5f9'};color:${sel ? '#1e3a8a' : '#1e293b'};font-size:12.5px;font-weight:${sel ? '700' : '600'};cursor:pointer;text-align:left;">
+                <span style="display:inline-flex;align-items:center;gap:9px;"><span>${it.icon}</span><span>${it.label}</span></span>
+                <span style="display:inline-flex;align-items:center;gap:7px;">${it.dot ? '<span style="width:7px;height:7px;border-radius:9999px;background:#10b981;display:inline-block;"></span>' : ''}<span style="color:${sel ? '#2563eb' : '#94a3b8'};">›</span></span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div style="flex:1;min-width:0;background:#ffffff;border-radius:10px;border:1px solid #e2e8f0;padding:26px 30px;box-shadow:0 1px 3px rgba(15,23,42,0.03);" class="w-full">
+            ${panelHtml}
+          </div>
+        </div>`;
     }
 
     function refreshData() {
