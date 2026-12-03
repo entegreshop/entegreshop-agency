@@ -11,6 +11,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const querystring = require('querystring');
+const { BLOG_POSTS } = require('./blog-posts');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = __dirname;
@@ -653,8 +654,12 @@ const server = http.createServer(async (req, res) => {
     const escXml = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const urlEntries = [
       `  <url>\n    <loc>https://entegreshop.com/</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n    <image:image><image:loc>https://entegreshop.com/assets/images/entegreshop-logo.png</image:loc><image:title>Entegre Shop E-Ticaret ve Dijital Reklam Ajansı</image:title></image:image>\n  </url>`,
+      `  <url>\n    <loc>https://entegreshop.com/blog</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`,
       ...ES_SEO_SERVICES.map(s =>
         `  <url>\n    <loc>https://entegreshop.com/hizmet/${s.slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`
+      ),
+      ...BLOG_POSTS.map(p =>
+        `  <url>\n    <loc>https://entegreshop.com/blog/${p.slug}</loc>\n    <lastmod>${p.publishedAt || now.slice(0, 10)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>\n    <image:image><image:loc>${escXml(p.image)}</image:loc><image:title>${escXml(p.imageAlt || p.title)}</image:title></image:image>\n  </url>`
       )
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries.join('\n')}\n</urlset>`;
@@ -2273,6 +2278,31 @@ const server = http.createServer(async (req, res) => {
     out = out.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escAttr(pageDesc)}">`);
     const mktCfg = readMarketingSettings();
     const mktInj = buildMarketingInjections(mktCfg);
+    const blogCardsHtml = BLOG_POSTS.map(p => `
+      <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-blue-300 transition flex flex-col">
+        <a href="/blog/${p.slug}" class="block relative aspect-[16/10] bg-slate-100 overflow-hidden">
+          <img src="${escAttr(p.image)}" alt="${escAttr(p.imageAlt)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/85 text-white text-[10px] font-bold backdrop-blur">${escAttr(p.category)}</span>
+          <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-white/95 text-slate-700 text-[10px] font-mono font-bold">${escAttr(p.readTime)}</span>
+        </a>
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${(p.keywords || []).slice(0, 3).map(kw => `<a href="${escAttr(p.serviceUrl)}" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold hover:bg-blue-100 transition">#${escAttr(kw)}</a>`).join('')}
+            </div>
+            <h3 class="text-sm sm:text-[15px] font-extrabold text-slate-900 leading-snug group-hover:text-blue-700 transition">
+              <a href="/blog/${p.slug}">${escAttr(p.title)}</a>
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">${escAttr(p.excerpt)}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+            <a href="/blog/${p.slug}" class="text-blue-600 hover:text-blue-800">Yazıyı Oku →</a>
+            <a href="${escAttr(p.serviceUrl)}" class="text-emerald-600 hover:text-emerald-800 text-[11px]">${escAttr(p.serviceLabel)} ↗</a>
+          </div>
+        </div>
+      </article>
+    `).join('\n');
+    out = out.replace('<!-- SSR_BLOG_CARDS -->', blogCardsHtml);
     const combinedHead = [extraHead, mktInj.headHtml].filter(Boolean).join('\n  ');
     out = out.replace('</head>', `  ${combinedHead}\n</head>`);
     if (mktInj.bodyStartHtml) {
@@ -2282,6 +2312,249 @@ const server = http.createServer(async (req, res) => {
       out = out.replace('</body>', `  ${mktInj.bodyEndHtml}\n</body>`);
     }
     return out;
+  }
+
+  function sendHtmlCompressed(htmlStr, statusCode = 200) {
+    const buf = Buffer.from(htmlStr, 'utf8');
+    const acceptEnc = req.headers['accept-encoding'] || '';
+    const hdrs = {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Vary': 'Accept-Encoding'
+    };
+    if (/\bgzip\b/.test(acceptEnc)) {
+      const gz = zlib.gzipSync(buf);
+      res.writeHead(statusCode, { ...hdrs, 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+      res.end(gz);
+    } else {
+      res.writeHead(statusCode, { ...hdrs, 'Content-Length': buf.length });
+      res.end(buf);
+    }
+  }
+
+  function renderBlogShellPage({ title, metaDesc, keywords, canonical, ogImage, jsonLdGraph, bodyContent }) {
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const mktInj = buildMarketingInjections(readMarketingSettings());
+    const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph }).replace(/<\/script/gi, '<\\/script');
+    return `<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(metaDesc)}">
+  <meta name="keywords" content="${esc(keywords)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="${esc(canonical)}">
+  <link rel="icon" type="image/png" sizes="800x800" href="/favicon.png?v=2.6.0">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Entegre Shop">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(metaDesc)}">
+  <meta property="og:image" content="${esc(ogImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(metaDesc)}">
+  <meta name="twitter:image" content="${esc(ogImage)}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="application/ld+json">${jsonLd}</script>
+  ${mktInj.headHtml || ''}
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased">
+  ${mktInj.bodyStartHtml || ''}
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5"><img src="/assets/images/entegreshop-logo.png" alt="Entegre Shop" class="h-9 w-auto object-contain"></a>
+      <nav class="flex items-center gap-4 text-xs sm:text-sm font-bold text-slate-700">
+        <a href="/" class="hover:text-blue-600">Ana Sayfa</a>
+        <a href="/hizmet/e-ticaret-paketleri" class="hover:text-blue-600 hidden sm:inline">E-Ticaret Paketleri</a>
+        <a href="/hizmet/meta-ads-danismanligi" class="hover:text-blue-600 hidden md:inline">Dijital Reklam</a>
+        <a href="/blog" class="text-blue-600">SEO Blog</a>
+        <a href="/#iletisim" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Ücretsiz Analiz Al</a>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    ${bodyContent}
+  </main>
+  <footer class="bg-white border-t border-slate-200 py-8 mt-12 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>© 2026 <strong class="text-slate-900">Entegre Shop</strong> — E-Ticaret Yazılımı, Entegre AI Studio &amp; Dijital Reklam Ajansı</span>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/" class="hover:text-blue-600">Ana Sayfa</a>
+        <a href="/blog" class="hover:text-blue-600">SEO Blog</a>
+        <a href="/sitemap.xml" class="hover:text-blue-600">Site Haritası</a>
+      </div>
+    </div>
+  </footer>
+  ${mktInj.bodyEndHtml || ''}
+</body>
+</html>`;
+  }
+
+  // SSR BLOG INDEX (/blog)
+  if (pathname === '/blog' || pathname === '/blog/') {
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const cards = BLOG_POSTS.map(p => `
+      <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg hover:border-blue-300 transition flex flex-col">
+        <a href="/blog/${p.slug}" class="block relative aspect-[16/10] bg-slate-100 overflow-hidden">
+          <img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/85 text-white text-[10px] font-bold">${esc(p.category)}</span>
+        </a>
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">${p.keywords.slice(0, 3).map(kw => `<a href="${esc(p.serviceUrl)}" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold">#${esc(kw)}</a>`).join('')}</div>
+            <h2 class="text-base font-extrabold text-slate-900 leading-snug"><a href="/blog/${p.slug}" class="hover:text-blue-700">${esc(p.title)}</a></h2>
+            <p class="text-xs text-slate-600 leading-relaxed">${esc(p.excerpt)}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+            <a href="/blog/${p.slug}" class="text-blue-600 hover:underline">Devamını Oku →</a>
+            <a href="${esc(p.serviceUrl)}" class="text-emerald-600 hover:underline">${esc(p.serviceLabel)} ↗</a>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    const html = renderBlogShellPage({
+      title: 'Entegre Shop SEO Blog | E-Ticaret, Meta Ads, Google Ads, TikTok & Yapay Zeka Rehberleri',
+      metaDesc: 'E-ticaret paketi seçimi, Headless Medusa v2, OnePage çok al az öde, Meta CAPI, Google Ads Shopping, TikTok & OpenAI reklam yönetimi ve teknik SEO rehberleri.',
+      keywords: BLOG_POSTS.flatMap(p => p.keywords).join(', '),
+      canonical: 'https://entegreshop.com/blog',
+      ogImage: BLOG_POSTS[0].image,
+      jsonLdGraph: [
+        { '@type': 'CollectionPage', name: 'Entegre Shop SEO Blog', url: 'https://entegreshop.com/blog' },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://entegreshop.com/blog' }] },
+        { '@type': 'ItemList', itemListElement: BLOG_POSTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: `https://entegreshop.com/blog/${p.slug}` })) }
+      ],
+      bodyContent: `
+        <div class="max-w-3xl mb-10 space-y-3">
+          <span class="inline-flex px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold uppercase tracking-wider">Entegre Shop Akademi &amp; SEO Blog</span>
+          <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">E-Ticaret, Yapay Zeka &amp; Performans Reklam Rehberleri</h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Markanızı Google aramalarında üst sıralara taşıyacak, reklam ROAS değerinizi büyütecek ve e-ticaret dönüşüm oranınızı artıracak güncel uzman rehberleri.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards}</div>`
+    });
+    sendHtmlCompressed(html, 200);
+    return;
+  }
+
+  // SSR SINGLE BLOG POST (/blog/:slug)
+  if (pathname.startsWith('/blog/')) {
+    const slug = decodeURIComponent(pathname.replace(/^\/blog\//, '').replace(/\/+$/, '')).trim();
+    const post = BLOG_POSTS.find(p => p.slug === slug);
+    if (post) {
+      const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const related = BLOG_POSTS.filter(p => p.slug !== post.slug).slice(0, 3);
+      const sectionsHtml = (post.sections || []).map(sec => `
+        <section class="space-y-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${sec.h2}</h2>
+          ${sec.p ? `<p class="text-sm sm:text-base text-slate-700 leading-relaxed">${sec.p}</p>` : ''}
+          ${sec.bullets ? `<ul class="space-y-2.5 pl-1">${sec.bullets.map(b => `<li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed"><span class="text-emerald-600 font-extrabold mt-0.5">✓</span><span>${b}</span></li>`).join('')}</ul>` : ''}
+        </section>
+      `).join('');
+
+      const faqHtml = (post.faqs || []).length > 0 ? `
+        <section class="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-3">
+          <h2 class="text-lg font-extrabold text-slate-900">Sıkça Sorulan Sorular</h2>
+          <div class="divide-y divide-slate-200">${post.faqs.map(f => `<details class="py-2.5" open><summary class="font-bold text-sm text-slate-900 cursor-pointer">${esc(f.q)}</summary><p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${esc(f.a)}</p></details>`).join('')}</div>
+        </section>` : '';
+
+      const jsonLdGraph = [
+        {
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.metaDesc,
+          image: [post.image],
+          datePublished: post.publishedAt,
+          dateModified: post.publishedAt,
+          inLanguage: 'tr-TR',
+          keywords: post.keywords.join(', '),
+          author: { '@type': 'Organization', name: 'Entegre Shop', url: 'https://entegreshop.com/' },
+          publisher: { '@type': 'Organization', name: 'Entegre Shop', logo: { '@type': 'ImageObject', url: 'https://entegreshop.com/assets/images/entegreshop-logo.png' } },
+          mainEntityOfPage: { '@type': 'WebPage', '@id': `https://entegreshop.com/blog/${post.slug}` }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://entegreshop.com/blog' },
+            { '@type': 'ListItem', position: 3, name: post.title, item: `https://entegreshop.com/blog/${post.slug}` }
+          ]
+        }
+      ];
+      if (post.faqs?.length) {
+        jsonLdGraph.push({
+          '@type': 'FAQPage',
+          mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+        });
+      }
+
+      const html = renderBlogShellPage({
+        title: post.metaTitle,
+        metaDesc: post.metaDesc,
+        keywords: post.keywords.join(', '),
+        canonical: `https://entegreshop.com/blog/${post.slug}`,
+        ogImage: post.image,
+        jsonLdGraph,
+        bodyContent: `
+          <nav class="text-xs font-semibold text-slate-500 mb-6 flex flex-wrap items-center gap-2">
+            <a href="/" class="hover:text-blue-600">Ana Sayfa</a> <span>›</span>
+            <a href="/blog" class="hover:text-blue-600">SEO Blog</a> <span>›</span>
+            <span class="text-slate-900">${esc(post.category)}</span>
+          </nav>
+          <article class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+            <img src="${esc(post.image)}" alt="${esc(post.imageAlt)}" class="w-full max-h-[420px] object-cover" />
+            <div class="p-6 sm:p-10 space-y-7">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700">${esc(post.category)}</span>
+                  <span class="text-slate-400">•</span>
+                  <span class="text-slate-500">${esc(post.readTime)}</span>
+                  <span class="text-slate-400">•</span>
+                  <span class="text-slate-500">${esc(post.publishedAt)}</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">${esc(post.title)}</h1>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${esc(post.excerpt)}</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${post.keywords.map(kw => `<a href="${esc(post.serviceUrl)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-bold transition">#${esc(kw)}</a>`).join('')}
+                </div>
+              </div>
+              <div class="space-y-6">${sectionsHtml}</div>
+              ${faqHtml}
+              <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="text-base font-extrabold">${esc(post.serviceLabel)}</div>
+                  <p class="text-xs text-slate-300">Entegre Shop uzman ekibiyle markanız için ücretsiz dijital büyüme analizi alın.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <a href="${esc(post.serviceUrl)}" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition">Hizmeti İncele →</a>
+                  <a href="/#iletisim" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">Teklif Al</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <section class="max-w-6xl mx-auto mt-12 space-y-5">
+            <h2 class="text-xl font-extrabold text-slate-900">İlgili SEO &amp; E-Ticaret Yazıları</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${related.map(r => `
+                <a href="/blog/${r.slug}" class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-blue-300 hover:shadow-md transition block">
+                  <img src="${esc(r.image)}" alt="${esc(r.imageAlt)}" loading="lazy" class="w-full h-40 object-cover" />
+                  <div class="p-4 space-y-1.5">
+                    <div class="text-[10px] font-bold text-blue-600 uppercase">${esc(r.category)}</div>
+                    <div class="text-sm font-extrabold text-slate-900 leading-snug">${esc(r.title)}</div>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </section>`
+      });
+      sendHtmlCompressed(html, 200);
+      return;
+    }
   }
 
   function sendSeoIndexHtml(serviceObj = null) {
