@@ -164,15 +164,15 @@ initDataFile(TRACKING_FILE, DEFAULT_TRACKING);
 
 const SITE_SETTINGS_FILE = path.join(DATA_DIR, 'site-settings.json');
 const DEFAULT_SITE_SETTINGS = {
-  phone: '0850 532 00 00',
-  whatsapp: '908505320000',
+  phone: '0532 337 00 81',
+  whatsapp: '905323370081',
   email: 'info@entegreshop.com',
-  companyTitle: '',
-  taxOffice: '',
+  companyTitle: 'ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ',
+  taxOffice: 'Güngören',
   taxNumber: '',
-  address: '',
-  showLogoMarquee: true,
-  showShowcaseSection: true,
+  address: 'MERKEZ MAH. MUALLİM NACİ SK. MERVE NO: 9 GÜNGÖREN/ İSTANBUL',
+  showLogoMarquee: false,
+  showShowcaseSection: false,
   policies: {}
 };
 
@@ -181,7 +181,13 @@ function readSiteSettings() {
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
     return { ...DEFAULT_SITE_SETTINGS };
   }
-  return { ...DEFAULT_SITE_SETTINGS, ...saved };
+  const merged = { ...DEFAULT_SITE_SETTINGS, ...saved };
+  if (!merged.phone || merged.phone === '0850 532 00 00') merged.phone = DEFAULT_SITE_SETTINGS.phone;
+  if (!merged.whatsapp || merged.whatsapp === '908505320000') merged.whatsapp = DEFAULT_SITE_SETTINGS.whatsapp;
+  if (!merged.companyTitle) merged.companyTitle = DEFAULT_SITE_SETTINGS.companyTitle;
+  if (!merged.taxOffice) merged.taxOffice = DEFAULT_SITE_SETTINGS.taxOffice;
+  if (!merged.address) merged.address = DEFAULT_SITE_SETTINGS.address;
+  return merged;
 }
 
 function readTrackingSettings() {
