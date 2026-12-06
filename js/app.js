@@ -613,14 +613,56 @@ function applyPromoCode() {
 }
 
 /* -------------------------------------------------------------
- * 7. Buttons & Direct Buy
+ * 7. Buttons: Ücretsiz Demo Talebi & WhatsApp Bilgi Al
  * ------------------------------------------------------------- */
+function openDemoRequestForPackage(pkgId) {
+  const pkg = PACKAGES_DB[pkgId];
+  const formEl = document.getElementById('ucretsiz-analiz');
+  if (formEl) {
+    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  const serviceSel = document.getElementById('lead-service');
+  if (serviceSel && pkg) {
+    const optVal = pkg.title;
+    let matched = Array.from(serviceSel.options).find(o => o.value === optVal || o.text.includes(pkg.title));
+    if (!matched) {
+      const opt = document.createElement('option');
+      opt.value = optVal;
+      opt.textContent = `${pkg.title} (${formatPrice(pkg.price)})`;
+      serviceSel.insertBefore(opt, serviceSel.firstChild);
+    }
+    serviceSel.value = optVal;
+  }
+  const notesEl = document.getElementById('lead-notes');
+  if (notesEl && pkg && !notesEl.value.trim()) {
+    notesEl.value = `Ücretsiz demo ve detaylı bilgi talebi: ${pkg.title}`;
+  }
+  setTimeout(() => {
+    (document.getElementById('lead-name') || document.getElementById('lead-phone'))?.focus();
+  }, 450);
+  if (pkg) showToast(`"${pkg.title}" için Ücretsiz Demo Talebi formu hazırlandı!`);
+}
+
+function openWhatsAppForPackage(pkgId) {
+  const pkg = PACKAGES_DB[pkgId];
+  const rawWa = String(window.__esSiteWhatsapp || '905323370081').replace(/\D/g, '');
+  const waNum = rawWa.startsWith('0') ? ('9' + rawWa) : (rawWa.startsWith('90') ? rawWa : ('90' + rawWa));
+  const msg = pkg
+    ? `Merhaba, EntegreShop "${pkg.title}" paketi hakkında bilgi ve ücretsiz demo talep ediyorum.`
+    : 'Merhaba, EntegreShop e-ticaret ve dijital reklam paketleri hakkında bilgi almak istiyorum.';
+  if (typeof window.trackConversionEvent === 'function') {
+    window.trackConversionEvent('Contact', { content_name: pkg ? pkg.title : 'WhatsApp Bilgi Al' });
+  }
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+}
+
 function initAddToCartButtons() {
   const addButtons = document.querySelectorAll('.btn-add-to-cart');
   addButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       const pkgId = btn.getAttribute('data-pkg');
-      addToCart(pkgId);
+      openDemoRequestForPackage(pkgId);
     });
   });
 }
@@ -628,10 +670,10 @@ function initAddToCartButtons() {
 function initDirectBuyButtons() {
   const buyButtons = document.querySelectorAll('.btn-direct-buy');
   buyButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       const pkgId = btn.getAttribute('data-pkg');
-      addToCart(pkgId);
-      openCheckoutModal();
+      openWhatsAppForPackage(pkgId);
     });
   });
 }
@@ -1003,6 +1045,7 @@ async function initSiteDisplaySettings() {
 
     const s = data.settings || {};
     const pay = data.paymentAvailability || {};
+    if (s.whatsapp) window.__esSiteWhatsapp = String(s.whatsapp).replace(/\D/g, '');
 
     // 1. Dynamic Phone & Email across header, mobile drawer, and footer
     if (s.phone) {
