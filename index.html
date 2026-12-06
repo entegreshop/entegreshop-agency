@@ -514,7 +514,7 @@
   <section id="referanslar" class="py-14 border-b border-slate-200 bg-white overflow-hidden">
 
     <!-- 4.A Shopify-Style Infinite Marquee Band -->
-    <div class="mb-12">
+    <div id="references-marquee-section" class="mb-12">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4 text-center">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-mono font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -546,7 +546,7 @@
     </div>
 
     <!-- 4.B ikas-Style Categorized Website Screenshot Showcase -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div id="references-showcase-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-6">
         <h2 id="references-title" class="text-2xl sm:text-4xl font-extrabold font-heading text-slate-900 tracking-tight">
           Her sektörden işletme için Yeni Nesil E-Ticaret &amp; Web Altyapısı
@@ -1888,6 +1888,12 @@
         <span class="text-slate-300">·</span>
         <button type="button" onclick="window.openCookiePreferences && window.openCookiePreferences()" class="hover:text-blue-600 transition-colors cursor-pointer">Çerez Tercihleri</button>
         <span class="text-slate-300">·</span>
+        <a href="/kullanim-sozlesmesi" class="hover:text-blue-600 transition-colors">Kullanım Sözleşmesi</a>
+        <span class="text-slate-300">·</span>
+        <a href="/insan-kaynaklari-politikasi" class="hover:text-blue-600 transition-colors">İnsan Kaynakları Politikası</a>
+        <span class="text-slate-300">·</span>
+        <a href="/cevresel-ve-sosyal-politika" class="hover:text-blue-600 transition-colors">Çevresel ve Sosyal Politika</a>
+        <span class="text-slate-300">·</span>
         <a href="/kullanim-kosullari" class="hover:text-blue-600 transition-colors">Kullanım Koşulları &amp; Hizmet Sözleşmesi</a>
         <span class="text-slate-300">·</span>
         <a href="/iptal-iade" class="hover:text-blue-600 transition-colors">Abonelik, İptal &amp; İade Koşulları</a>
@@ -2111,7 +2117,7 @@
           <div class="space-y-2 pt-2">
             <label class="block text-xs font-mono text-slate-300">Ödeme Tercihi *</label>
             <div class="grid sm:grid-cols-2 gap-3" id="checkout-payment-methods">
-              <label class="payment-method-label flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border-2 border-emerald-500/80 cursor-pointer hover:border-emerald-400 transition-all">
+              <label id="checkout-method-paytr" class="payment-method-label flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border-2 border-emerald-500/80 cursor-pointer hover:border-emerald-400 transition-all">
                 <input type="radio" name="orderPaymentMethod" value="paytr" checked class="mt-0.5 text-emerald-500 focus:ring-0">
                 <div class="space-y-0.5">
                   <div class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -2122,7 +2128,7 @@
                 </div>
               </label>
 
-              <label class="payment-method-label flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border-2 border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
+              <label id="checkout-method-bank" class="payment-method-label flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border-2 border-slate-800 cursor-pointer hover:border-slate-700 transition-all">
                 <input type="radio" name="orderPaymentMethod" value="wa_eft" class="mt-0.5 text-blue-500 focus:ring-0">
                 <div class="space-y-0.5">
                   <div class="text-xs font-bold text-white flex items-center gap-1.5">

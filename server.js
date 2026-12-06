@@ -161,6 +161,23 @@ const DEFAULT_TRACKING = {
 
 initDataFile(TRACKING_FILE, DEFAULT_TRACKING);
 
+const SITE_SETTINGS_FILE = path.join(DATA_DIR, 'site-settings.json');
+const DEFAULT_SITE_SETTINGS = {
+  phone: '0850 532 00 00',
+  whatsapp: '908505320000',
+  email: 'info@entegreshop.com',
+  showLogoMarquee: true,
+  showShowcaseSection: true
+};
+
+function readSiteSettings() {
+  const saved = readJsonFile(SITE_SETTINGS_FILE);
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+    return { ...DEFAULT_SITE_SETTINGS };
+  }
+  return { ...DEFAULT_SITE_SETTINGS, ...saved };
+}
+
 function readTrackingSettings() {
   const data = readJsonFile(TRACKING_FILE);
   if (!data || Array.isArray(data) || !data.meta) {
@@ -692,7 +709,7 @@ const server = http.createServer(async (req, res) => {
       ...ES_SEO_SERVICES.map(s =>
         `  <url>\n    <loc>https://entegreshop.com/hizmet/${s.slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`
       ),
-      ...['hakkimizda', 'iletisim', 'gizlilik-politikasi', 'kvkk', 'cerez-politikasi', 'kullanim-kosullari', 'iptal-iade'].map(slug =>
+      ...['hakkimizda', 'iletisim', 'gizlilik-politikasi', 'kvkk', 'cerez-politikasi', 'kullanim-kosullari', 'kullanim-sozlesmesi', 'insan-kaynaklari-politikasi', 'cevresel-ve-sosyal-politika', 'iptal-iade'].map(slug =>
         `  <url>\n    <loc>https://entegreshop.com/${slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`
       ),
       ...BLOG_POSTS.map(p =>
@@ -1040,13 +1057,53 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 10B. PUBLIC & ADMIN SITE SETTINGS API (/api/settings/site)
+  if (pathname === '/api/settings/site' && req.method === 'GET') {
+    const site = readSiteSettings();
+    const pay = readPaymentSettings();
+    sendJson(res, 200, {
+      success: true,
+      settings: site,
+      paymentAvailability: {
+        paytrEnabled: Boolean(pay.paytr?.enabled),
+        bankTransferEnabled: pay.bankTransfer?.enabled !== false
+      }
+    }, req);
+    return;
+  }
+
+  if (pathname === '/api/settings/site' && (req.method === 'POST' || req.method === 'PUT')) {
+    if (!verifyAdmin(req)) {
+      return sendJson(res, 401, { success: false, error: 'Yetkisiz erişim.' }, req);
+    }
+    try {
+      const body = await parseJsonBody(req);
+      const current = readSiteSettings();
+      const updated = {
+        ...current,
+        phone: body.phone !== undefined ? String(body.phone || '').trim() || DEFAULT_SITE_SETTINGS.phone : current.phone,
+        whatsapp: body.whatsapp !== undefined ? String(body.whatsapp || '').replace(/\D/g, '') || current.whatsapp : current.whatsapp,
+        email: body.email !== undefined ? String(body.email || '').trim() || DEFAULT_SITE_SETTINGS.email : current.email,
+        showLogoMarquee: body.showLogoMarquee !== undefined ? Boolean(body.showLogoMarquee) : current.showLogoMarquee,
+        showShowcaseSection: body.showShowcaseSection !== undefined ? Boolean(body.showShowcaseSection) : current.showShowcaseSection,
+        updatedAt: new Date().toISOString()
+      };
+      writeJsonFile(SITE_SETTINGS_FILE, updated);
+      sendJson(res, 200, { success: true, message: 'Site ve görünüm ayarları kaydedildi.', settings: updated }, req);
+    } catch (e) {
+      sendJson(res, 400, { success: false, error: e.message }, req);
+    }
+    return;
+  }
+
   // 11. PAYMENT SETTINGS API: POST (ADMIN SAVE)
   if (pathname === '/api/settings/payment' && req.method === 'POST') {
     if (!verifyAdmin(req)) {
-      return sendJson(res, 401, { success: false, error: 'Yetkisiz erişim.' });
+      return sendJson(res, 401, { success: false, error: 'Yetkisiz erişim.' }, req);
     }
     try {
       const data = await parseJsonBody(req);
+      const currentPay = readPaymentSettings();
       const updated = {
         paytr: {
           enabled: Boolean(data.paytr?.enabled),
@@ -1058,17 +1115,23 @@ const server = http.createServer(async (req, res) => {
           successUrl: (data.paytr?.successUrl || 'https://entegreshop.com/#siparis-basarili').trim(),
           failUrl: (data.paytr?.failUrl || 'https://entegreshop.com/#siparis-hatali').trim()
         },
+        bankTransfer: {
+          enabled: data.bankTransfer?.enabled !== undefined ? Boolean(data.bankTransfer.enabled) : (currentPay.bankTransfer?.enabled !== false),
+          iban: data.bankTransfer?.iban !== undefined ? String(data.bankTransfer.iban || '').trim() : (currentPay.bankTransfer?.iban || ''),
+          bankName: data.bankTransfer?.bankName !== undefined ? String(data.bankTransfer.bankName || '').trim() : (currentPay.bankTransfer?.bankName || ''),
+          accountHolder: data.bankTransfer?.accountHolder !== undefined ? String(data.bankTransfer.accountHolder || '').trim() : (currentPay.bankTransfer?.accountHolder || '')
+        },
         updatedAt: new Date().toISOString()
       };
 
       writeJsonFile(PAYMENT_FILE, updated);
       sendJson(res, 200, {
         success: true,
-        message: 'PayTR sanal POS ayarları başarıyla kaydedildi.',
+        message: 'Ödeme yöntemleri (PayTR & Havale/EFT) ayarları başarıyla kaydedildi.',
         settings: updated
-      });
+      }, req);
     } catch (e) {
-      sendJson(res, 400, { success: false, error: e.message });
+      sendJson(res, 400, { success: false, error: e.message }, req);
     }
     return;
   }
@@ -2340,6 +2403,15 @@ const server = http.createServer(async (req, res) => {
       </article>
     `).join('\n');
     out = out.replace('<!-- SSR_BLOG_CARDS -->', blogCardsHtml);
+    const siteCfg = readSiteSettings();
+    if (siteCfg.phone && siteCfg.phone !== '0850 532 00 00') {
+      const cleanTel = siteCfg.phone.replace(/[^0-9+]/g, '');
+      out = out.replace(/0850 532 00 00/g, escAttr(siteCfg.phone));
+      out = out.replace(/tel:08505320000/g, 'tel:' + escAttr(cleanTel));
+    }
+    if (siteCfg.email && siteCfg.email !== 'info@entegreshop.com') {
+      out = out.replace(/info@entegreshop\.com/g, escAttr(siteCfg.email));
+    }
     const combinedHead = [extraHead, mktInj.headHtml].filter(Boolean).join('\n  ');
     out = out.replace('</head>', `  ${combinedHead}\n</head>`);
     if (mktInj.bodyStartHtml) {
@@ -2739,6 +2811,53 @@ const server = http.createServer(async (req, res) => {
         <p>Ödemeler kredi kartı (PayTR / iyzico güvenli sanal POS) veya banka havalesi/EFT ile yapılabilir. Tüm hizmetler için resmi e-fatura düzenlenir.</p>
         <h2 class="text-lg font-extrabold text-slate-900 pt-2">3. Fikri Mülkiyet ve Güvenlik</h2>
         <p>Site içeriği ve yazılım bileşenleri EntegreShop’a aittir; izinsiz kopyalanamaz veya yetkisiz erişim girişiminde bulunulamaz.</p>`
+    },
+    '/kullanim-sozlesmesi': {
+      title: 'Kullanım Sözleşmesi | EntegreShop',
+      desc: 'EntegreShop platformu ve yazılım hizmetleri kullanıcı sözleşmesi, tarafların hak ve yükümlülükleri, hizmet seviyesi ve veri güvenliği esasları.',
+      h1: 'Kullanım Sözleşmesi',
+      body: `
+        <p>İşbu <strong>Kullanım Sözleşmesi</strong>, <strong>https://entegreshop.com</strong> üzerinden sunulan e-ticaret yazılımı, entegrasyon ve dijital reklam yönetimi hizmetlerinden yararlanan tüm gerçek ve tüzel kişi kullanıcılar için geçerlidir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Taraflar ve Konu</h2>
+        <p>Sözleşmenin konusu; EntegreShop tarafından sağlanan bulut tabanlı e-ticaret, pazaryeri/ERP entegrasyonu ve dijital pazarlama hizmetlerinin kullanım koşullarının ve tarafların karşılıklı hak ve yükümlülüklerinin belirlenmesidir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. Kullanıcı Yükümlülükleri</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Kullanıcı, platformu yürürlükteki T.C. mevzuatına, ticaret ve tüketici hukukuna uygun şekilde kullanmayı kabul eder.</li>
+          <li>Hesap ve API erişim bilgilerinin güvenliğinden kullanıcı sorumludur.</li>
+          <li>Üçüncü kişilerin fikri mülkiyet haklarını ihlal eden veya hukuka aykırı içeriklerin yayınlanması yasaktır.</li>
+        </ul>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">3. Hizmet Sürekliliği ve Gizlilik</h2>
+        <p>EntegreShop, altyapı güvenliği, SSL şifreleme ve düzenli yedekleme standartlarını uygular. Kişisel verileriniz <a href="/gizlilik-politikasi" class="text-blue-600 underline">Gizlilik Politikası</a> ve <a href="/kvkk" class="text-blue-600 underline">KVKK Aydınlatma Metni</a> çerçevesinde korunur.</p>`
+    },
+    '/insan-kaynaklari-politikasi': {
+      title: 'İnsan Kaynakları Politikası | EntegreShop',
+      desc: 'EntegreShop insan kaynakları politikası: fırsat eşitliği, etik çalışma ilkeleri, mesleki gelişim ve çalışan hakları.',
+      h1: 'İnsan Kaynakları Politikası',
+      body: `
+        <p><strong>EntegreShop</strong> olarak başarımızın temelinde nitelikli, yenilikçi ve etik değerlere bağlı insan kaynağımız yer almaktadır. İnsan Kaynakları Politikamız, adil, kapsayıcı ve sürdürülebilir bir çalışma kültürü oluşturmayı hedefler.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Fırsat Eşitliği ve Ayrımcılık Karşıtlığı</h2>
+        <p>İşe alım, terfi, eğitim ve ücretlendirme süreçlerinin tamamında dil, din, ırk, cinsiyet, yaş veya engellilik durumuna bakılmaksızın yalnızca yetkinlik, liyakat ve performans esas alınır.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. İş Sağlığı, Güvenliği ve Sürekli Gelişim</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Çalışanlarımız için güvenli, sağlıklı ve verimli çalışma ortamları sağlanır.</li>
+          <li>Yazılım mühendisliği, e-ticaret ve dijital pazarlama alanlarında sürekli teknik eğitim ve sertifikasyon desteklenir.</li>
+          <li>Çalışanların kişisel verileri 6698 sayılı KVKK kapsamında gizlilikle korunur.</li>
+        </ul>`
+    },
+    '/cevresel-ve-sosyal-politika': {
+      title: 'Çevresel ve Sosyal Politika | EntegreShop',
+      desc: 'EntegreShop çevresel sürdürülebilirlik, yeşil bulut altyapısı, kağıtsız e-fatura dönüşümü ve toplumsal sorumluluk politikası.',
+      h1: 'Çevresel ve Sosyal Politika',
+      body: `
+        <p><strong>EntegreShop</strong>, dijital dönüşüm çözümleri geliştirirken çevresel etkileri en aza indirmeyi ve toplumsal faydayı artırmayı kurumsal sorumluluğunun ayrılmaz bir parçası olarak görür.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Çevresel Sürdürülebilirlik İlkelerimiz</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Kağıtsız Dijital Ticaret:</strong> E-Fatura, E-Arşiv ve dijital sözleşme entegrasyonlarıyla işletmelerin kağıt tüketimini azaltmasını destekliyoruz.</li>
+          <li><strong>Enerji Verimli Altyapı:</strong> Optimize edilmiş sunucu mimarisi ve CDN önbellekleme ile karbon ayak izini düşüren bulut teknolojileri kullanıyoruz.</li>
+          <li><strong>Atık Yönetimi:</strong> Ofis içi elektronik atıkların ve geri dönüştürülebilir materyallerin lisanslı tesislere yönlendirilmesine özen gösteriyoruz.</li>
+        </ul>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. Sosyal Sorumluluk ve KOBİ Desteği</h2>
+        <p>Yerel üreticilerin ve KOBİ’lerin e-ticaret ve e-ihracat ekosistemine erişimini kolaylaştırarak sürdürülebilir ekonomik büyümeye katkı sağlamayı amaçlıyoruz.</p>`
     },
     '/iptal-iade': {
       title: 'Abonelik, Yenileme, İptal ve İade Koşulları | EntegreShop',

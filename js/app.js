@@ -991,7 +991,72 @@ document.addEventListener('DOMContentLoaded', () => {
       if (banner) banner.classList.remove('hidden');
     }
   } catch (e) {}
+  initSiteDisplaySettings();
 });
+
+async function initSiteDisplaySettings() {
+  try {
+    const res = await fetch('/api/settings/site');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.success) return;
+
+    const s = data.settings || {};
+    const pay = data.paymentAvailability || {};
+
+    // 1. Dynamic Phone & Email across header, mobile drawer, and footer
+    if (s.phone) {
+      const cleanTel = String(s.phone).replace(/[^0-9+]/g, '');
+      document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+        a.setAttribute('href', 'tel:' + cleanTel);
+        if (a.title && a.title.includes('Müşteri Hizmetleri')) a.title = 'Müşteri Hizmetleri: ' + s.phone;
+        const innerSpan = a.querySelector('span');
+        if (innerSpan) innerSpan.textContent = s.phone;
+        else a.textContent = a.textContent.includes('📞') ? ('📞 ' + s.phone) : s.phone;
+      });
+    }
+    if (s.email) {
+      document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+        a.setAttribute('href', 'mailto:' + s.email);
+        a.textContent = s.email;
+      });
+    }
+
+    // 2. Active / Passive Toggles for Reference Logo Marquee (Image 2) & Showcase Section (Image 3)
+    const marqueeSec = document.getElementById('references-marquee-section');
+    const showcaseSec = document.getElementById('references-showcase-section');
+    const mainRefSec = document.getElementById('referanslar');
+    const showMarquee = s.showLogoMarquee !== false;
+    const showShowcase = s.showShowcaseSection !== false;
+    if (marqueeSec) marqueeSec.classList.toggle('hidden', !showMarquee);
+    if (showcaseSec) showcaseSec.classList.toggle('hidden', !showShowcase);
+    if (mainRefSec && !showMarquee && !showShowcase) {
+      mainRefSec.classList.add('hidden');
+    }
+
+    // 3. Active / Passive Toggles for PayTR & Havale/EFT Payment Methods
+    const paytrLbl = document.getElementById('checkout-method-paytr');
+    const bankLbl = document.getElementById('checkout-method-bank');
+    const paytrOn = pay.paytrEnabled !== false;
+    const bankOn = pay.bankTransferEnabled !== false;
+    if (paytrLbl) paytrLbl.classList.toggle('hidden', !paytrOn);
+    if (bankLbl) bankLbl.classList.toggle('hidden', !bankOn);
+
+    if (!paytrOn && bankOn) {
+      const bankRadio = bankLbl?.querySelector('input[type="radio"]');
+      if (bankRadio) {
+        bankRadio.checked = true;
+        bankRadio.dispatchEvent(new Event('change'));
+      }
+    } else if (paytrOn && !bankOn) {
+      const paytrRadio = paytrLbl?.querySelector('input[type="radio"]');
+      if (paytrRadio) {
+        paytrRadio.checked = true;
+        paytrRadio.dispatchEvent(new Event('change'));
+      }
+    }
+  } catch (e) {}
+}
 
 /* -------------------------------------------------------------
  * 11. Multi-Channel Tracking Engine (Meta CAPI, GA4, GTM, TikTok)

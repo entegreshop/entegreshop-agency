@@ -233,12 +233,54 @@ Yeni oluşturulan 7 kurumsal/yasal sayfada hiçbir sahte bilgi üretilmemiştir.
 - [ ] **Doğrulanmış Sabit / Mobil İşletme Telefonu** (`0850 532 00 00` numarasının aktif ve gerçek işletme hattı olduğu teyit edilmelidir)
 - [ ] **Resmi E-Posta (`info@entegreshop.com`) için MX / SPF / DMARC DNS Kayıtları**
 
-### F. İkinci Tur Değiştirilen Dosyalar (Deploy Onayı Bekliyor)
+### F. İkinci Tur Değiştirilen Dosyalar
 - `server.js` (Varsayılan `GTM-5LVHTP8Q`, Consent Mode v2 katı `'denied'` + `wait_for_update: 500`, tam URL-decode + `path.resolve` allowlist sertleştirmesi)
 - `index.html` (Çerez Tercihi Paneli `#es-cookie-banner` + Footer `Çerez Tercihleri` butonu)
 - `js/app.js` (`esUpdateCookieConsent` / `openCookiePreferences` + `gtag('consent','update',...)`)
-- `GOOGLE_ADS_COMPLIANCE_REPORT.md` (Güncel yerel/canlı matris, yedekleme/rotation planı ve kurumsal bilgi listesi)
-- **Önceki Canlı Commit:** `fc5bc02` | **Yeni Değişiklikler:** Henüz commit/push edilmedi (onay bekleniyor).
+- `GOOGLE_ADS_COMPLIANCE_REPORT.md`
+- **Canlıya Alınan Commit:** `8a90ed2`
+
+---
+
+## 19. Cloudflare + `8a90ed2` Sonrası Canlı Final Doğrulama Sonuçları (6 Aralık 2026)
+
+### A. 4 Adres + Yönlendirme Zinciri + SSL & Query String Koruma Testi (`curl -sIL`)
+
+| Test Adresi | Yönlendirme Zinciri | Nihai URL | Nihai Kod | SSL (`ssl_verify_result`) | Cloudflare (`CF-RAY`) | Durum |
+|-------------|---------------------|-----------|-----------|---------------------------|-----------------------|-------|
+| `http://entegreshop.com/` | `301` → `https://entegreshop.com/` | `https://entegreshop.com/` | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+| `https://entegreshop.com/` | Doğrudan `200` (0 yönlendirme) | `https://entegreshop.com/` | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+| `http://www.entegreshop.com/` | `301` → `https://www.entegreshop.com/` → `301` → `https://entegreshop.com/` | `https://entegreshop.com/` | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+| `https://www.entegreshop.com/` | `301` → `https://entegreshop.com/` | `https://entegreshop.com/` | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+| `https://www.entegreshop.com/blog?utm_source=google&utm_medium=cpc&gclid=Test123` | `301` → `https://entegreshop.com/blog?utm_source=google&utm_medium=cpc&gclid=Test123` | Aynı path + tekil UTM/GCLID | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+| `http://www.entegreshop.com/hakkimizda?utm_source=google&gclid=Test456` | `301` → `301` → `https://entegreshop.com/hakkimizda?utm_source=google&gclid=Test456` | Aynı path + tekil UTM/GCLID | `200` | `0` (Geçerli) | Var (`-IST`) | **PASS** |
+
+- `525`, `526`, `502`, `503` veya yönlendirme döngüsü: **Yok — PASS**.
+
+### B. 5 Kullanıcı Aracısı (User-Agent) Simülasyon Testi & Cloudflare Challenge Kontrolü
+
+| User-Agent | HTTP Kod | Boyut | `CF-RAY` | Challenge / CAPTCHA | `GTM-5LVHTP8Q` | Consent Mode v2 | Çerez Paneli | Durum |
+|------------|----------|-------|----------|---------------------|----------------|-----------------|--------------|-------|
+| `AdsBot-Google` (Simülasyon) | `200` | `181,965 B` | Var | Yok | `2` (Tekil) | Aktif (`denied` varsayılan) | Aktif | **PASS** |
+| `AdsBot-Google-Mobile` (Simülasyon) | `200` | `181,965 B` | Var | Yok | `2` (Tekil) | Aktif (`denied` varsayılan) | Aktif | **PASS** |
+| `Googlebot` (Simülasyon) | `200` | `181,965 B` | Var | Yok | `2` (Tekil) | Aktif (`denied` varsayılan) | Aktif | **PASS** |
+| `Chrome Desktop` | `200` | `181,965 B` | Var | Yok | `2` (Tekil) | Aktif (`denied` varsayılan) | Aktif | **PASS** |
+| `Chrome Mobile` | `200` | `181,965 B` | Var | Yok | `2` (Tekil) | Aktif (`denied` varsayılan) | Aktif | **PASS** |
+| **Gerçek Google AdsBot IP Erişimi** | — | — | — | — | — | — | — | **NOT VERIFIED** *(Yalnızca UA simülasyonu yapıldı; gerçek Google IP erişimi sunucu erişim logları veya Google Ads incelemesiyle doğrulanabilir.)* |
+
+### C. Güvenlik, Yasal Sayfalar, SEO ve Fonksiyonel Canlı Kontroller
+
+| Kontrol | Sonuç | Durum |
+|---------|-------|-------|
+| Hassas / encoded yollar (`/data/admin-auth.json`, `/%64%61%74%61/...`, `/assets/%2e%2e/...`, `/.env`, `/.git/config`, `/server.js`, `/package.json`, `/Dockerfile`, `/GOOGLE_ADS_COMPLIANCE_REPORT.md`) | Tümü `HTTP 404` | **PASS** |
+| HTTP Güvenlik Başlıkları | `HSTS=True`, `CSP=True`, `X-Frame-Options=SAMEORIGIN`, `X-Content-Type-Options=nosniff`, `Permissions-Policy=True` | **PASS** |
+| 7 Kurumsal & Yasal Sayfa (`/hakkimizda`, `/iletisim`, `/gizlilik-politikasi`, `/kvkk`, `/cerez-politikasi`, `/kullanim-kosullari`, `/iptal-iade`) | Tümü `HTTP 200` | **PASS** |
+| `/robots.txt`, `/sitemap.xml`, `/admin`, `/api/health` | Tümü `HTTP 200` | **PASS** |
+| Ana sayfa WhatsApp bağlantıları, teklif formu ve PayTR ödeme arayüzü yüklenmesi (gerçek ödeme başlatılmadan) | HTML/JS tarafında erişilebilir ve aktif | **PASS** |
+| Coolify `/app/data` Persistent Storage kalıcılığı | Coolify panel erişimi yok | **NOT VERIFIED** |
+| Admin şifresi, PayTR anahtarları ve Meta CAPI token yenileme durumu | Panel erişimi yok — kullanıcı onayı/işlemi gerekli | **NOT VERIFIED** |
+| GTM `GTM-5LVHTP8Q` iç etiket denetimi | GTM panel erişimi yok | **NOT VERIFIED** |
+| Resmi kurumsal bilgiler (VKN, MERSİS, açık adres, telefon teyidi) | Kullanıcı teyidi gerekli | **NOT VERIFIED** |
 
 ---
 
