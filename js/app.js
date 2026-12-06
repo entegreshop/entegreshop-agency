@@ -974,8 +974,8 @@ async function initTracking() {
     activeTrackingSettings = data.settings;
     const { meta, google, tiktok, customScripts } = activeTrackingSettings;
 
-    // 1. Google Tag Manager (GTM)
-    if (google?.enabled && google?.gtmId) {
+    // 1. Google Tag Manager (GTM) — skip if already injected via SSR
+    if (google?.enabled && google?.gtmId && !document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) {
       const gtmScript = document.createElement('script');
       gtmScript.innerHTML = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -989,8 +989,8 @@ async function initTracking() {
       document.body.insertBefore(noscript, document.body.firstChild);
     }
 
-    // 2. Google Analytics 4 (GA4) & Ads
-    if (google?.enabled && google?.ga4Id) {
+    // 2. Google Analytics 4 (GA4) & Ads — skip if already injected via SSR
+    if (google?.enabled && google?.ga4Id && !document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
       const gaScript = document.createElement('script');
       gaScript.async = true;
       gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${google.ga4Id}`;
@@ -1006,8 +1006,8 @@ async function initTracking() {
       }
     }
 
-    // 3. Meta (Facebook & Instagram) Pixel
-    if (meta?.enabled && meta?.pixelId) {
+    // 3. Meta (Facebook & Instagram) Pixel — skip if already initialized via SSR
+    if (meta?.enabled && meta?.pixelId && typeof window.fbq !== 'function') {
       !(function(f,b,e,v,n,t,s) {
         if(f.fbq) return;
         n=f.fbq=function() { n.callMethod ? n.callMethod.apply(n,arguments) : n.queue.push(arguments); };
@@ -1024,8 +1024,8 @@ async function initTracking() {
       fbq('track', 'PageView');
     }
 
-    // 4. TikTok Pixel
-    if (tiktok?.enabled && tiktok?.pixelId) {
+    // 4. TikTok Pixel — skip if already initialized via SSR
+    if (tiktok?.enabled && tiktok?.pixelId && !window.ttq) {
       !(function (w, d, t) {
         w.TiktokAnalyticsObject = t;
         var ttq = (w[t] = w[t] || []);

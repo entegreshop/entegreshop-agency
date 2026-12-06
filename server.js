@@ -238,6 +238,11 @@ function buildMarketingInjections(mkt) {
     if (ax) headParts.push(`<meta name="alexaVerifyID" content="${esc(ax)}" />`);
   }
 
+  // Google Consent Mode v2 default (non-blocking, preserves existing GA4/Ads measurement & enables consent update)
+  if ((mkt.gtm?.enabled && mkt.gtm?.containerId) || (mkt.googleAnalytics?.enabled && mkt.googleAnalytics?.measurementId) || (mkt.googleAds?.enabled && mkt.googleAds?.conversionId)) {
+    headParts.push(`<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;(function(){var s='';try{s=localStorage.getItem('es_cookie_consent')||'';}catch(e){}var st=(s==='denied')?'denied':'granted';gtag('consent','default',{ad_storage:st,analytics_storage:st,ad_user_data:st,ad_personalization:st,functionality_storage:'granted',security_storage:'granted'});})();</script>`);
+  }
+
   if (mkt.gtm?.enabled && mkt.gtm?.containerId) {
     const safeGtm = esc(mkt.gtm.containerId.trim());
     headParts.push(`<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${safeGtm}');</script>`);
@@ -422,12 +427,40 @@ function writeJsonFile(filePath, data) {
   }
 }
 
-function sendJson(res, statusCode, data) {
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://entegreshop.com',
+  'https://www.entegreshop.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+]);
+
+function getCorsOrigin(req) {
+  const origin = String(req?.headers?.origin || '').trim();
+  if (!origin) return 'https://entegreshop.com';
+  if (ALLOWED_CORS_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+    return origin;
+  }
+  return 'https://entegreshop.com';
+}
+
+const SECURITY_HEADERS_HTML = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.googletagmanager.com https://www.paytr.com https://td.doubleclick.net; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://graph.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+};
+
+function sendJson(res, statusCode, data, req = null) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': getCorsOrigin(req),
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Vary': 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
     'Cache-Control': 'no-cache, no-store, must-revalidate'
   });
   res.end(JSON.stringify(data));
@@ -472,9 +505,10 @@ const server = http.createServer(async (req, res) => {
   // CORS Preflight
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': getCorsOrigin(req),
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Vary': 'Origin'
     });
     res.end();
     return;
@@ -657,6 +691,9 @@ const server = http.createServer(async (req, res) => {
       `  <url>\n    <loc>https://entegreshop.com/blog</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`,
       ...ES_SEO_SERVICES.map(s =>
         `  <url>\n    <loc>https://entegreshop.com/hizmet/${s.slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>`
+      ),
+      ...['hakkimizda', 'iletisim', 'gizlilik-politikasi', 'kvkk', 'cerez-politikasi', 'kullanim-kosullari', 'iptal-iade'].map(slug =>
+        `  <url>\n    <loc>https://entegreshop.com/${slug}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`
       ),
       ...BLOG_POSTS.map(p =>
         `  <url>\n    <loc>https://entegreshop.com/blog/${p.slug}</loc>\n    <lastmod>${p.publishedAt || now.slice(0, 10)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>\n    <image:image><image:loc>${escXml(p.image)}</image:loc><image:title>${escXml(p.imageAlt || p.title)}</image:title></image:image>\n  </url>`
@@ -2320,8 +2357,7 @@ const server = http.createServer(async (req, res) => {
     const hdrs = {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, max-age=120, stale-while-revalidate=600',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      ...SECURITY_HEADERS_HTML,
       'Vary': 'Accept-Encoding'
     };
     if (/\bgzip\b/.test(acceptEnc)) {
@@ -2571,8 +2607,7 @@ const server = http.createServer(async (req, res) => {
       const hdrs = {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-        'X-Content-Type-Options': 'nosniff',
-        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        ...SECURITY_HEADERS_HTML,
         'Vary': 'Accept-Encoding'
       };
       if (/\bgzip\b/.test(acceptEnc)) {
@@ -2613,6 +2648,183 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // DEDICATED LEGAL, TRANSPARENCY & POLICY PAGES (Google Ads Policy Compliance)
+  const ES_LEGAL_PAGES = {
+    '/hakkimizda': {
+      title: 'Hakkımızda | EntegreShop E-Ticaret ve Dijital Reklam Altyapısı',
+      desc: 'EntegreShop Yazılım ve Dijital Reklam Ajansı hakkında bilgiler, hizmet kapsamı, teknoloji altyapısı ve kurumsal iletişim kanalları.',
+      h1: 'Hakkımızda — EntegreShop',
+      body: `
+        <p><strong>EntegreShop</strong>, işletmelere yönelik yüksek performanslı e-ticaret altyapısı, pazaryeri entegrasyonları (Trendyol, Hepsiburada, N11, Amazon), ERP/E-Fatura çözümleri, kurumsal web yazılımı ve performans odaklı dijital reklam yönetimi (Google Ads, Meta Ads, TikTok Ads) sunan teknoloji ve dijital reklam platformudur.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">Hizmet Kapsamımız</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Anahtar teslim e-ticaret mağaza kurulumu, sanal POS (PayTR, iyzico, banka POS) ve kargo entegrasyonları</li>
+          <li>Google Ads, Meta (Facebook &amp; Instagram) ve TikTok performans reklam yönetimi ve dönüşüm ölçümlemesi</li>
+          <li>Kurumsal web sitesi, SEO altyapısı ve teknik destek hizmetleri</li>
+        </ul>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">Kurumsal İletişim</h2>
+        <p>Resmi web sitesi: <strong>https://entegreshop.com</strong> · E-posta: <a href="mailto:info@entegreshop.com" class="text-blue-600 underline">info@entegreshop.com</a> · Müşteri Hizmetleri: <a href="tel:08505320000" class="text-blue-600 underline">0850 532 00 00</a></p>`
+    },
+    '/iletisim': {
+      title: 'İletişim | EntegreShop Destek ve Teklif Kanalları',
+      desc: 'EntegreShop müşteri hizmetleri, e-posta iletişim kanalı, teklif ve teknik destek bilgileri.',
+      h1: 'İletişim ve Destek Kanalları',
+      body: `
+        <p>E-ticaret altyapı paketleri, dijital reklam yönetimi, faturalandırma, abonelik veya teknik destek talepleriniz için aşağıdaki resmi kanallardan bize ulaşabilirsiniz:</p>
+        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Müşteri Hizmetleri</div>
+            <div class="text-base font-extrabold text-slate-900 mt-1"><a href="tel:08505320000" class="hover:text-blue-600">0850 532 00 00</a></div>
+            <div class="text-xs text-slate-500 mt-1">Hafta içi 09:00 – 18:00</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Resmi E-Posta</div>
+            <div class="text-base font-extrabold text-slate-900 mt-1"><a href="mailto:info@entegreshop.com" class="text-blue-600 hover:underline">info@entegreshop.com</a></div>
+            <div class="text-xs text-slate-500 mt-1">Tüm talepler aynı iş günü yanıtlanır</div>
+          </div>
+        </div>
+        <p class="pt-2">Online teklif ve geri arama talebi için <a href="/#fiyatlandirma" class="text-blue-600 font-bold underline">ana sayfadaki paket ve teklif formunu</a> kullanabilirsiniz.</p>`
+    },
+    '/gizlilik-politikasi': {
+      title: 'Gizlilik Politikası | EntegreShop',
+      desc: 'EntegreShop gizlilik politikası: toplanan veriler, kullanım amaçları, veri güvenliği, 256-bit SSL ve üçüncü taraf servisler hakkında bilgilendirme.',
+      h1: 'Gizlilik Politikası',
+      body: `
+        <p><strong>EntegreShop</strong> olarak ziyaretçilerimizin ve müşterilerimizin gizliliğine önem veriyoruz. Bu Gizlilik Politikası, <strong>https://entegreshop.com</strong> üzerinden paylaştığınız bilgilerin nasıl işlendiğini ve korunduğunu açıklar.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Toplanan Bilgiler</h2>
+        <p>İletişim/teklif formları ve hizmet siparişleri sırasında yalnızca talep ettiğiniz hizmetin sunulması için gerekli ad-soyad, firma adı, telefon numarası, e-posta adresi ve fatura bilgileri toplanır. Kredi kartı bilgileriniz sunucularımızda saklanmaz; ödemeler PCI-DSS uyumlu ödeme kuruluşları (PayTR / iyzico) üzerinden şifreli olarak gerçekleştirilir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. Bilgilerin Kullanım Amacı</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Talep ettiğiniz e-ticaret, yazılım veya dijital reklam hizmetinin tekliflendirilmesi ve sunulması</li>
+          <li>Teknik destek, faturalandırma ve yasal yükümlülüklerin yerine getirilmesi</li>
+          <li>Site güvenliğinin ve hizmet kalitesinin iyileştirilmesi</li>
+        </ul>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">3. Veri Güvenliği ve İletişim</h2>
+        <p>Tüm veri iletimi HTTPS (256-bit SSL/TLS) protokolü ile şifrelenir. Gizlilik talepleriniz için <a href="mailto:info@entegreshop.com" class="text-blue-600 underline">info@entegreshop.com</a> adresine başvurabilirsiniz.</p>`
+    },
+    '/kvkk': {
+      title: 'KVKK Aydınlatma Metni | EntegreShop',
+      desc: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında EntegreShop aydınlatma metni ve veri sahibi hakları.',
+      h1: '6698 Sayılı KVKK Aydınlatma Metni',
+      body: `
+        <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla <strong>EntegreShop</strong> tarafından aşağıda açıklanan kapsamda hukuka ve dürüstlük kurallarına uygun olarak işlenmektedir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. İşleme Amaçları ve Hukuki Sebepler</h2>
+        <p>Kişisel verileriniz; hizmet sözleşmesinin kurulması ve ifası (KVKK m.5/2-c), hukuki yükümlülüklerin yerine getirilmesi (m.5/2-ç) ve meşru menfaat (m.5/2-f) hukuki sebeplerine dayanılarak teklif hazırlama, proje kurulumu, destek ve faturalama süreçlerinde işlenir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. KVKK Madde 11 Kapsamındaki Haklarınız</h2>
+        <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, düzeltilmesini veya silinmesini isteme haklarınız kapsamındaki başvurularınızı <a href="mailto:info@entegreshop.com" class="text-blue-600 underline">info@entegreshop.com</a> adresine iletebilirsiniz.</p>`
+    },
+    '/cerez-politikasi': {
+      title: 'Çerez Politikası | EntegreShop',
+      desc: 'EntegreShop çerez (cookie) politikası: zorunlu çerezler, analitik ve reklam çerezleri ile tarayıcı tercih yönetimi.',
+      h1: 'Çerez (Cookie) Politikası',
+      body: `
+        <p><strong>https://entegreshop.com</strong> web sitesinde kullanıcı deneyimini geliştirmek, güvenlik sağlamak ve ölçümleme yapmak amacıyla çerezler kullanılmaktadır.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">Kullanılan Çerez Türleri</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Zorunlu Çerezler:</strong> Oturum güvenliği, sepet durumu ve temel sayfa işlevleri için gereklidir.</li>
+          <li><strong>Performans ve Analitik Çerezler:</strong> Ziyaretçi trafiğini ve sayfa performansını ölçmek amacıyla (ör. Google Analytics 4) kullanılır.</li>
+          <li><strong>Pazarlama Çerezleri:</strong> Reklam dönüşümlerini ölçmek amacıyla (Google Ads, Meta Pixel) onayınız doğrultusunda kullanılır.</li>
+        </ul>
+        <p class="pt-2">Çerez tercihlerinizi tarayıcı ayarlarınızdan dilediğiniz zaman değiştirebilir veya silebilirsiniz.</p>`
+    },
+    '/kullanim-kosullari': {
+      title: 'Kullanım Koşulları ve Hizmet Sözleşmesi | EntegreShop',
+      desc: 'EntegreShop web sitesi kullanım koşulları, yazılım/ajans hizmet kapsamı, ödeme ve sorumluluk esasları.',
+      h1: 'Kullanım Koşulları ve Hizmet Sözleşmesi',
+      body: `
+        <p>Bu web sitesini ziyaret ederek veya EntegreShop üzerinden hizmet siparişi vererek aşağıdaki kullanım ve hizmet koşullarını kabul etmiş sayılırsınız.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Hizmet Kapsamı ve Paket İçerikleri</h2>
+        <p>E-ticaret yazılım paketleri, kurumsal web tasarımı ve dijital reklam yönetimi paketlerinin özellikleri ve güncel ücretleri <a href="/#fiyatlandirma" class="text-blue-600 underline">Fiyatlandırma</a> bölümünde açıkça belirtilmiştir. Hizmet kapsamı, sipariş onayı ve yazılı sözleşme ile kesinleşir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. Ödeme ve Faturalandırma</h2>
+        <p>Ödemeler kredi kartı (PayTR / iyzico güvenli sanal POS) veya banka havalesi/EFT ile yapılabilir. Tüm hizmetler için resmi e-fatura düzenlenir.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">3. Fikri Mülkiyet ve Güvenlik</h2>
+        <p>Site içeriği ve yazılım bileşenleri EntegreShop’a aittir; izinsiz kopyalanamaz veya yetkisiz erişim girişiminde bulunulamaz.</p>`
+    },
+    '/iptal-iade': {
+      title: 'Abonelik, Yenileme, İptal ve İade Koşulları | EntegreShop',
+      desc: 'EntegreShop yıllık/aylık abonelik yenileme, iptal ve iade politikası.',
+      h1: 'Abonelik, Yenileme, İptal ve İade Koşulları',
+      body: `
+        <p>EntegreShop olarak tüm paket fiyatlandırma, yenileme, iptal ve iade koşullarımızı şeffaf şekilde paylaşıyoruz.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">1. Abonelik ve Yenileme</h2>
+        <p>E-ticaret yazılım lisansları seçilen pakete göre yıllık veya aylık dönemler halinde faturalandırılır. Yenileme döneminden önce müşteri bilgilendirilir; otomatik yenileme talebi olmadan izinsiz tahsilat yapılmaz.</p>
+        <h2 class="text-lg font-extrabold text-slate-900 pt-2">2. İptal ve İade Esasları</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Kurulum ve aktivasyon başlamadan önce yapılan iptal taleplerinde ödenen tutar 7 iş günü içinde ödeme yapılan kanala iade edilir.</li>
+          <li>Aylık dijital reklam yönetimi hizmetleri, bir sonraki fatura döneminden en az 5 iş günü önce <a href="mailto:info@entegreshop.com" class="text-blue-600 underline">info@entegreshop.com</a> adresine bildirim yapılarak herhangi bir cayma bedeli olmadan iptal edilebilir.</li>
+          <li>Özel yazılım geliştirme ve tamamlanmış kurulum/lisans aktivasyonlarında iade koşulları ilgili hizmet sözleşmesine tabidir.</li>
+        </ul>`
+    }
+  };
+
+  if (ES_LEGAL_PAGES[pathname]) {
+    const pg = ES_LEGAL_PAGES[pathname];
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = renderBlogShellPage({
+      title: pg.title,
+      metaDesc: pg.desc,
+      keywords: 'entegreshop, gizlilik politikası, kvkk, kullanım koşulları, iptal iade',
+      canonical: `https://entegreshop.com${pathname}`,
+      ogImage: 'https://entegreshop.com/assets/images/entegreshop-logo.png',
+      jsonLdGraph: [
+        { '@type': 'WebPage', name: pg.h1, url: `https://entegreshop.com${pathname}`, description: pg.desc },
+        { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' }, { '@type': 'ListItem', position: 2, name: pg.h1, item: `https://entegreshop.com${pathname}` }] }
+      ],
+      bodyContent: `
+        <nav class="text-xs font-semibold text-slate-500 mb-6 flex items-center gap-2">
+          <a href="/" class="hover:text-blue-600">Ana Sayfa</a> <span>›</span>
+          <span class="text-slate-900">${esc(pg.h1)}</span>
+        </nav>
+        <article class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-5 text-sm text-slate-700 leading-relaxed">
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900">${esc(pg.h1)}</h1>
+          ${pg.body}
+          <div class="pt-6 mt-6 border-t border-slate-200 flex flex-wrap gap-3 text-xs font-bold text-slate-600">
+            <a href="/hakkimizda" class="hover:text-blue-600">Hakkımızda</a>
+            <span>·</span><a href="/iletisim" class="hover:text-blue-600">İletişim</a>
+            <span>·</span><a href="/gizlilik-politikasi" class="hover:text-blue-600">Gizlilik Politikası</a>
+            <span>·</span><a href="/kvkk" class="hover:text-blue-600">KVKK</a>
+            <span>·</span><a href="/cerez-politikasi" class="hover:text-blue-600">Çerez Politikası</a>
+            <span>·</span><a href="/kullanim-kosullari" class="hover:text-blue-600">Kullanım Koşulları</a>
+            <span>·</span><a href="/iptal-iade" class="hover:text-blue-600">İptal &amp; İade</a>
+          </div>
+        </article>`
+    });
+    const buf = Buffer.from(html, 'utf8');
+    const acceptEnc = req.headers['accept-encoding'] || '';
+    const hdrs = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SECURITY_HEADERS_HTML, 'Vary': 'Accept-Encoding' };
+    if (/\bgzip\b/.test(acceptEnc)) {
+      const gz = zlib.gzipSync(buf);
+      res.writeHead(200, { ...hdrs, 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+      res.end(gz);
+    } else {
+      res.writeHead(200, { ...hdrs, 'Content-Length': buf.length });
+      res.end(buf);
+    }
+    return;
+  }
+
+  // STRICT PUBLIC STATIC ALLOWLIST (Fixes P0 exposure of /data/*, /server.js, /package.json, etc.)
+  const PUBLIC_STATIC_FILES = new Set([
+    '/admin',
+    '/admin.html',
+    '/favicon.ico',
+    '/favicon.png',
+    '/entegreshop-logo.png',
+    '/n11-tema.html'
+  ]);
+  const PUBLIC_STATIC_PREFIXES = ['/assets/', '/css/', '/js/'];
+  const isAllowedStatic = PUBLIC_STATIC_FILES.has(pathname) || PUBLIC_STATIC_PREFIXES.some(p => pathname.startsWith(p));
+
+  if (!isAllowedStatic) {
+    res.writeHead(404, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store'
+    });
+    res.end('404 Not Found');
+    return;
+  }
+
   let filePath = '';
   if (pathname === '/admin' || pathname === '/admin.html') {
     filePath = path.join(PUBLIC_DIR, 'admin.html');
@@ -2623,24 +2835,15 @@ const server = http.createServer(async (req, res) => {
 
   // Prevent directory traversal
   if (!filePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.writeHead(403, { 'Content-Type': 'text/plain', 'X-Content-Type-Options': 'nosniff' });
     res.end('Access Denied');
     return;
   }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      // 404 Fallback to index.html for SPA-like experience or error page
-      const indexFallback = path.join(PUBLIC_DIR, 'index.html');
-      fs.readFile(indexFallback, (fallbackErr, data) => {
-        if (!fallbackErr) {
-          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(data);
-        } else {
-          res.writeHead(404, { 'Content-Type': 'text/plain' });
-          res.end('404 Not Found');
-        }
-      });
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+      res.end('404 Not Found');
       return;
     }
 
@@ -2648,18 +2851,21 @@ const server = http.createServer(async (req, res) => {
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const acceptEncoding = req.headers['accept-encoding'] || '';
 
-    // Cache control: no-cache for html, css, js during development/updates; 1 day for media assets
     const isCodeFile = ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json';
-    const cacheControl = isCodeFile 
+    const cacheControl = isCodeFile
       ? 'no-cache, no-store, must-revalidate'
       : 'public, max-age=86400';
 
-    // Compression support
+    const secHdrs = ext === '.html'
+      ? SECURITY_HEADERS_HTML
+      : { 'X-Content-Type-Options': 'nosniff', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' };
+
     if (/\b(gzip)\b/.test(acceptEncoding) && (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json')) {
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Encoding': 'gzip',
         'Cache-Control': cacheControl,
+        ...secHdrs,
         'Vary': 'Accept-Encoding'
       });
       const rawStream = fs.createReadStream(filePath);
@@ -2669,7 +2875,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': contentType,
         'Content-Length': stats.size,
-        'Cache-Control': cacheControl
+        'Cache-Control': cacheControl,
+        ...secHdrs
       });
       const rawStream = fs.createReadStream(filePath);
       rawStream.pipe(res);
