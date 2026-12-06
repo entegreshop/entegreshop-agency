@@ -174,7 +174,7 @@ const DEFAULT_MARKETING = {
   facebookPixel: { enabled: true, pixelId: '', capiAccessToken: '', testEventCode: '', advancedMatching: true, catalogContentIds: true },
   googleAnalytics: { enabled: false, measurementId: '', apiSecret: '', enhancedEcommerce: true },
   googleAds: { enabled: false, conversionId: '', purchaseLabel: '', remarketing: true },
-  gtm: { enabled: false, containerId: '', autoDataLayer: true },
+  gtm: { enabled: true, containerId: process.env.GTM_CONTAINER_ID || 'GTM-5LVHTP8Q', autoDataLayer: true },
   openaiAds: { enabled: false, pixelId: '', conversionApiKey: '', shoppingFeedEnabled: true },
   tiktokPixel: { enabled: false, pixelId: '', eventsApiToken: '', testEventCode: '' },
   yandexMetrika: { enabled: false, counterId: '', webvisor: true, ecommerceDataLayer: true },
@@ -238,9 +238,9 @@ function buildMarketingInjections(mkt) {
     if (ax) headParts.push(`<meta name="alexaVerifyID" content="${esc(ax)}" />`);
   }
 
-  // Google Consent Mode v2 default (non-blocking, preserves existing GA4/Ads measurement & enables consent update)
+  // Google Consent Mode v2 default (strict pre-consent 'denied' with wait_for_update, updated via Cookie Consent Panel)
   if ((mkt.gtm?.enabled && mkt.gtm?.containerId) || (mkt.googleAnalytics?.enabled && mkt.googleAnalytics?.measurementId) || (mkt.googleAds?.enabled && mkt.googleAds?.conversionId)) {
-    headParts.push(`<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;(function(){var s='';try{s=localStorage.getItem('es_cookie_consent')||'';}catch(e){}var st=(s==='denied')?'denied':'granted';gtag('consent','default',{ad_storage:st,analytics_storage:st,ad_user_data:st,ad_personalization:st,functionality_storage:'granted',security_storage:'granted'});})();</script>`);
+    headParts.push(`<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;(function(){var s='';try{s=localStorage.getItem('es_cookie_consent')||'';}catch(e){}var st=(s==='granted')?'granted':'denied';gtag('consent','default',{ad_storage:st,analytics_storage:st,ad_user_data:st,ad_personalization:st,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>`);
   }
 
   if (mkt.gtm?.enabled && mkt.gtm?.containerId) {
@@ -2803,40 +2803,60 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // STRICT PUBLIC STATIC ALLOWLIST (Fixes P0 exposure of /data/*, /server.js, /package.json, etc.)
-  const PUBLIC_STATIC_FILES = new Set([
-    '/admin',
-    '/admin.html',
-    '/favicon.ico',
-    '/favicon.png',
-    '/entegreshop-logo.png',
-    '/n11-tema.html'
-  ]);
-  const PUBLIC_STATIC_PREFIXES = ['/assets/', '/css/', '/js/'];
-  const isAllowedStatic = PUBLIC_STATIC_FILES.has(pathname) || PUBLIC_STATIC_PREFIXES.some(p => pathname.startsWith(p));
+  // STRICT PUBLIC STATIC ALLOWLIST WITH FULL URL-DECODE & PATH-TRAVERSAL HARDENING
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.end('Bad Request');
+    return;
+  }
 
-  if (!isAllowedStatic) {
+  // Reject null bytes, backslashes, path traversal segments, hidden dotfiles (/.env, /.git/), and sensitive extensions
+  if (
+    decodedPath.includes('\0') ||
+    decodedPath.includes('\\') ||
+    decodedPath.includes('..') ||
+    /\/\./.test(decodedPath) ||
+    /\.(env|bak|tmp|log|sql|yml|yaml|md|json)$/i.test(decodedPath)
+  ) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
+    res.end('404 Not Found');
+    return;
+  }
+
+  const PUBLIC_STATIC_FILES = new Map([
+    ['/admin', path.resolve(PUBLIC_DIR, 'admin.html')],
+    ['/admin.html', path.resolve(PUBLIC_DIR, 'admin.html')],
+    ['/favicon.ico', path.resolve(PUBLIC_DIR, 'favicon.ico')],
+    ['/favicon.png', path.resolve(PUBLIC_DIR, 'favicon.png')],
+    ['/entegreshop-logo.png', path.resolve(PUBLIC_DIR, 'entegreshop-logo.png')],
+    ['/n11-tema.html', path.resolve(PUBLIC_DIR, 'n11-tema.html')]
+  ]);
+  const ALLOWED_PUBLIC_DIRS = [
+    path.resolve(PUBLIC_DIR, 'assets') + path.sep,
+    path.resolve(PUBLIC_DIR, 'css') + path.sep,
+    path.resolve(PUBLIC_DIR, 'js') + path.sep
+  ];
+
+  let filePath = '';
+  if (PUBLIC_STATIC_FILES.has(decodedPath)) {
+    filePath = PUBLIC_STATIC_FILES.get(decodedPath);
+  } else {
+    const candidate = path.resolve(PUBLIC_DIR, '.' + decodedPath);
+    if (ALLOWED_PUBLIC_DIRS.some(dir => candidate.startsWith(dir))) {
+      filePath = candidate;
+    }
+  }
+
+  if (!filePath) {
     res.writeHead(404, {
       'Content-Type': 'text/plain; charset=utf-8',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store'
     });
     res.end('404 Not Found');
-    return;
-  }
-
-  let filePath = '';
-  if (pathname === '/admin' || pathname === '/admin.html') {
-    filePath = path.join(PUBLIC_DIR, 'admin.html');
-  } else {
-    const cleanPath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
-    filePath = path.join(PUBLIC_DIR, cleanPath);
-  }
-
-  // Prevent directory traversal
-  if (!filePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain', 'X-Content-Type-Options': 'nosniff' });
-    res.end('Access Denied');
     return;
   }
 

@@ -184,6 +184,64 @@ Canlı `https://entegreshop.com/` üzerinde 5 farklı User-Agent ile yapılan te
 
 ---
 
+## 18. `fc5bc02` Sonrası İkinci Tur Denetim, Düzeltmeler ve Yerel / Canlı Test Matrisi
+
+### A. GTM-5LVHTP8Q Neden Yüklenmedi? (Kök Neden ve Kalıcı Düzeltme)
+- **Kök Neden:** `fc5bc02` deploy edildiğinde Coolify üzerinde `/app/data` kalıcı diski (Persistent Storage) bağlı olmadığı için yeni konteyner repo içindeki `data/` klasörüyle açıldı (`data/marketing.json` sıfırlandı) ve `server.js` içindeki `DEFAULT_MARKETING.gtm` varsayılanı `{ enabled: false, containerId: '' }` olduğundan `GTM-5LVHTP8Q` canlı HTML'den düştü.
+- **Kalıcı Kod Düzeltmesi (`server.js`, `index.html`, `js/app.js`):**
+  1. `DEFAULT_MARKETING.gtm` varsayılanı `{ enabled: true, containerId: process.env.GTM_CONTAINER_ID || 'GTM-5LVHTP8Q', autoDataLayer: true }` olarak güncellendi (Admin panelden değiştirilebilir/kapatılabilir; ancak boş deploy'da artık düşmez).
+  2. **Google Consent Mode v2** kullanıcı tercihi öncesinde katı varsayılan değerlerle (`ad_storage: 'denied'`, `analytics_storage: 'denied'`, `ad_user_data: 'denied'`, `ad_personalization: 'denied'`, `functionality_storage: 'granted'`, `security_storage: 'granted'`, `wait_for_update: 500`) tanımlandı.
+  3. **Çerez Tercihi Paneli (`#es-cookie-banner` + Footer `Çerez Tercihleri`)** eklendi ve `gtag('consent', 'update', ...)` ile entegre edildi.
+  4. **Path Traversal & URL Encoding Sertleştirmesi:** `server.js` statik dosya katmanı `decodeURIComponent`, `path.resolve`, `..`/null-byte/backslash/dotfile (`/.env`, `/.git/`) ve hassas uzantı (`.json`, `.env`, `.bak`, `.tmp`, `.log`, `.md`, `.yml`) engeliyle sertleştirildi.
+
+### B. Yerel Test vs. Canlı Test Sonuçları Karşılaştırması
+
+| Kontrol | Yerel Test (`127.0.0.1:3201`) | Canlı Test (`entegreshop.com` — `fc5bc02`) |
+|---------|-------------------------------|--------------------------------------------|
+| `/data/*`, `/server.js`, `/package.json`, `/Dockerfile` erişim engeli | **PASS (`404`)** | **PASS (`404`)** |
+| Alternatif & URL-encoded yollar (`/%64%61%74%61/...`, `/assets/%2e%2e/...`, `/.env`, `/.git/config`, `/medusa-config-sample.json`) | **PASS (`404`)** | **PASS (`404`, Cloudflare cache'te yok)** |
+| `GTM-5LVHTP8Q` tekil yükleme (1 `<script>` + 1 `<noscript>`, mükerrer yok) | **PASS (`GTM_COUNT=2`)** | **FAIL (`GTM=False` — yeni commit deploy edilince PASS olacak)** |
+| Google Consent Mode v2 (`ad_storage`, `analytics_storage`, `ad_user_data`, `ad_personalization` = `'denied'` varsayılan + Çerez Paneli) | **PASS** | **FAIL (yeni commit deploy edilince PASS olacak)** |
+| HTTP Güvenlik Başlıkları (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`) & Kısıtlı CORS | **PASS** | **PASS** |
+| 7 Kurumsal & Yasal Sayfa (`/hakkimizda`, `/iletisim`, `/gizlilik-politikasi`, `/kvkk`, `/cerez-politikasi`, `/kullanim-kosullari`, `/iptal-iade`) | **PASS (`200`)** | **PASS (`200`)** |
+| `https://entegreshop.com/?utm_source=google&utm_medium=cpc&gclid=...` | **PASS (`200`)** | **PASS (`200`)** |
+| `http://entegreshop.com` → `https://entegreshop.com/` (`301`) | **NOT VERIFIED (Lokal HTTP)** | **FAIL (`307 Temporary Redirect` — Cloudflare Always Use HTTPS gerekli)** |
+| `http://www.entegreshop.com` & `https://www.entegreshop.com` → `301` | **NOT VERIFIED (Lokal HTTP)** | **FAIL (`404` / `503` + SSL hatası — Cloudflare Redirect Rule + Coolify domain gerekli)** |
+| Gerçek Google AdsBot IP erişimi (User-Agent simülasyonu tek başına kesin kanıt değildir) | **NOT VERIFIED** | **NOT VERIFIED (Sunucu erişim logları + Google Ads incelemesi gerekli)** |
+| Sunucu erişim kayıtları (geçmişte `/data/*.json` erişimi olup olmadığı) | **NOT VERIFIED** | **NOT VERIFIED (Hetzner/Coolify SSH erişimi yok)** |
+| Coolify Persistent Storage (`/app/data`) | **NOT VERIFIED** | **NOT VERIFIED (Coolify panelinde yedekli doğrulama gerekli)** |
+
+### C. Coolify Persistent Storage (`/app/data`) Güvenli Yedekleme ve Bağlama Planı
+> **KRİTİK UYARI:** Mevcut verilerin yedeğini almadan `/app/data` üzerine boş bir volume bağlamayın; aksi halde mevcut JSON dosyaları gizlenir/sıfırlanır.
+
+1. Coolify → `entegreshop-agency` → **Terminal** sekmesini açın ve mevcut `/app/data` içeriğini `/tmp/data-backup.tar.gz` olarak yedekleyin (`tar -czf /tmp/data-backup.tar.gz -C /app data`) veya Admin panelinden mevcut sipariş/müşteri/pazarlama ayarlarını dışa aktarın.
+2. Coolify → **Persistent Storage** → `+ Add` → Name: `entegreshop-data`, Destination Path: `/app/data` ekleyin ve **Redeploy** yapın.
+3. Redeploy sonrası Terminal'de `/app/data` boşsa yedeği geri açın; doluysa test amaçlı bir ayar kaydedip ikinci kez **Redeploy** yaparak verinin korunduğunu doğrulayın.
+
+### D. Admin Oturum İptali ve Anahtar Yenileme (Rotation) Planı
+1. **Aktif Admin Oturumlarını İptal Etme:** `server.js` oturumları bellek içi tuttuğundan Coolify'da **Restart / Redeploy** yapıldığında önceki tüm admin token'ları anında geçersiz olur.
+2. **Admin Şifresi:** `https://entegreshop.com/admin` üzerinden veya Coolify `ADMIN_USERNAME` / `ADMIN_PASSWORD` ortam değişkenleriyle yeni güçlü bir şifre tanımlayın.
+3. **PayTR Anahtarları:** PayTR Mağaza Paneli → Bilgi/Entegrasyon bölümünden yeni `merchant_key` / `merchant_salt` talep edip Admin Panel → Ödeme Ayarları'nda güncelleyin.
+4. **Meta CAPI Access Token:** Meta Events Manager → Ayarlar → Conversions API → **Yeni Erişim Anahtarı Oluştur** ile token'ı yenileyip Admin Panel → Pazarlama → Facebook Pixel bölümünde kaydedin.
+
+### E. Eksik / Doğrulanması Gereken Kurumsal İşletme Bilgileri Listesi
+Yeni oluşturulan 7 kurumsal/yasal sayfada hiçbir sahte bilgi üretilmemiştir. İtiraz öncesi aşağıdaki gerçek işletme bilgilerinizi doğrulayıp ilettiğinizde `/hakkimizda`, `/iletisim`, `/kvkk` ve `/kullanim-kosullari` sayfalarına ekleyebiliriz:
+- [ ] **Tam Resmi Ticari Unvan** (Vergi levhasındaki unvan — şu an footer'da yer alan unvan teyit edilmelidir)
+- [ ] **Vergi Dairesi ve Vergi Kimlik Numarası (VKN)**
+- [ ] **MERSİS Numarası / Ticaret Sicil No**
+- [ ] **Açık Fiziksel İşletme Adresi** (İl / İlçe / Mahalle / Kapı No)
+- [ ] **Doğrulanmış Sabit / Mobil İşletme Telefonu** (`0850 532 00 00` numarasının aktif ve gerçek işletme hattı olduğu teyit edilmelidir)
+- [ ] **Resmi E-Posta (`info@entegreshop.com`) için MX / SPF / DMARC DNS Kayıtları**
+
+### F. İkinci Tur Değiştirilen Dosyalar (Deploy Onayı Bekliyor)
+- `server.js` (Varsayılan `GTM-5LVHTP8Q`, Consent Mode v2 katı `'denied'` + `wait_for_update: 500`, tam URL-decode + `path.resolve` allowlist sertleştirmesi)
+- `index.html` (Çerez Tercihi Paneli `#es-cookie-banner` + Footer `Çerez Tercihleri` butonu)
+- `js/app.js` (`esUpdateCookieConsent` / `openCookiePreferences` + `gtag('consent','update',...)`)
+- `GOOGLE_ADS_COMPLIANCE_REPORT.md` (Güncel yerel/canlı matris, yedekleme/rotation planı ve kurumsal bilgi listesi)
+- **Önceki Canlı Commit:** `fc5bc02` | **Yeni Değişiklikler:** Henüz commit/push edilmedi (onay bekleniyor).
+
+---
+
 ## Google Ads Politika İtiraz Taslağı (Türkçe)
 
 > **Konu:** Reklam ve Site Yeniden İnceleme Talebi — `entegreshop.com` (Hesap ID: `410-409-6566`, Reklam ID: `833928129731`)

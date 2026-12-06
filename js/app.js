@@ -961,6 +961,39 @@ function showToast(text) {
 }
 
 /* -------------------------------------------------------------
+ * 10B. Cookie Consent Panel & Google Consent Mode v2 Update
+ * ------------------------------------------------------------- */
+window.esUpdateCookieConsent = function(choice) {
+  const status = choice === 'granted' ? 'granted' : 'denied';
+  try { localStorage.setItem('es_cookie_consent', status); } catch (e) {}
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', {
+      ad_storage: status,
+      analytics_storage: status,
+      ad_user_data: status,
+      ad_personalization: status
+    });
+  }
+  const banner = document.getElementById('es-cookie-banner');
+  if (banner) banner.classList.add('hidden');
+};
+
+window.openCookiePreferences = function() {
+  const banner = document.getElementById('es-cookie-banner');
+  if (banner) banner.classList.remove('hidden');
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const saved = localStorage.getItem('es_cookie_consent');
+    if (!saved) {
+      const banner = document.getElementById('es-cookie-banner');
+      if (banner) banner.classList.remove('hidden');
+    }
+  } catch (e) {}
+});
+
+/* -------------------------------------------------------------
  * 11. Multi-Channel Tracking Engine (Meta CAPI, GA4, GTM, TikTok)
  * ------------------------------------------------------------- */
 let activeTrackingSettings = null;
