@@ -166,8 +166,13 @@ const DEFAULT_SITE_SETTINGS = {
   phone: '0850 532 00 00',
   whatsapp: '908505320000',
   email: 'info@entegreshop.com',
+  companyTitle: '',
+  taxOffice: '',
+  taxNumber: '',
+  address: '',
   showLogoMarquee: true,
-  showShowcaseSection: true
+  showShowcaseSection: true,
+  policies: {}
 };
 
 function readSiteSettings() {
@@ -1084,8 +1089,15 @@ const server = http.createServer(async (req, res) => {
         phone: body.phone !== undefined ? String(body.phone || '').trim() || DEFAULT_SITE_SETTINGS.phone : current.phone,
         whatsapp: body.whatsapp !== undefined ? String(body.whatsapp || '').replace(/\D/g, '') || current.whatsapp : current.whatsapp,
         email: body.email !== undefined ? String(body.email || '').trim() || DEFAULT_SITE_SETTINGS.email : current.email,
+        companyTitle: body.companyTitle !== undefined ? String(body.companyTitle || '').trim() : (current.companyTitle || ''),
+        taxOffice: body.taxOffice !== undefined ? String(body.taxOffice || '').trim() : (current.taxOffice || ''),
+        taxNumber: body.taxNumber !== undefined ? String(body.taxNumber || '').trim() : (current.taxNumber || ''),
+        address: body.address !== undefined ? String(body.address || '').trim() : (current.address || ''),
         showLogoMarquee: body.showLogoMarquee !== undefined ? Boolean(body.showLogoMarquee) : current.showLogoMarquee,
         showShowcaseSection: body.showShowcaseSection !== undefined ? Boolean(body.showShowcaseSection) : current.showShowcaseSection,
+        policies: (body.policies && typeof body.policies === 'object' && !Array.isArray(body.policies))
+          ? { ...(current.policies || {}), ...body.policies }
+          : (current.policies || {}),
         updatedAt: new Date().toISOString()
       };
       writeJsonFile(SITE_SETTINGS_FILE, updated);
@@ -2878,11 +2890,31 @@ const server = http.createServer(async (req, res) => {
 
   if (ES_LEGAL_PAGES[pathname]) {
     const pg = ES_LEGAL_PAGES[pathname];
+    const siteCfg = readSiteSettings();
     const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const customBody = siteCfg.policies && siteCfg.policies[pathname] && String(siteCfg.policies[pathname]).trim();
+    let finalBody = customBody
+      ? (/<[a-z][\s\S]*>/i.test(customBody) ? customBody : customBody.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join(''))
+      : pg.body;
+    if (siteCfg.phone) {
+      const cleanTel = String(siteCfg.phone).replace(/[^0-9+]/g, '');
+      finalBody = finalBody.replace(/0850 532 00 00/g, esc(siteCfg.phone)).replace(/tel:08505320000/g, 'tel:' + esc(cleanTel));
+    }
+    if (siteCfg.email) {
+      finalBody = finalBody.replace(/info@entegreshop\.com/g, esc(siteCfg.email));
+    }
+    const corpMetaRows = [
+      siteCfg.companyTitle ? `<div><strong>Ticari Unvan:</strong> ${esc(siteCfg.companyTitle)}</div>` : '',
+      (siteCfg.taxOffice || siteCfg.taxNumber) ? `<div><strong>Vergi Dairesi / No:</strong> ${esc(siteCfg.taxOffice || '-')} / ${esc(siteCfg.taxNumber || '-')}</div>` : '',
+      siteCfg.address ? `<div><strong>Adres:</strong> ${esc(siteCfg.address)}</div>` : ''
+    ].filter(Boolean);
+    const corpBoxHtml = corpMetaRows.length > 0
+      ? `<div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 text-slate-700">${corpMetaRows.join('')}</div>`
+      : '';
     const html = renderBlogShellPage({
       title: pg.title,
       metaDesc: pg.desc,
-      keywords: 'entegreshop, gizlilik politikası, kvkk, kullanım koşulları, iptal iade',
+      keywords: 'entegreshop, gizlilik politikası, kvkk, kullanım sözleşmesi, iptal iade',
       canonical: `https://entegreshop.com${pathname}`,
       ogImage: 'https://entegreshop.com/assets/images/entegreshop-logo.png',
       jsonLdGraph: [
@@ -2896,14 +2928,17 @@ const server = http.createServer(async (req, res) => {
         </nav>
         <article class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xs space-y-5 text-sm text-slate-700 leading-relaxed">
           <h1 class="text-2xl sm:text-3xl font-black text-slate-900">${esc(pg.h1)}</h1>
-          ${pg.body}
+          ${finalBody}
+          ${corpBoxHtml}
           <div class="pt-6 mt-6 border-t border-slate-200 flex flex-wrap gap-3 text-xs font-bold text-slate-600">
             <a href="/hakkimizda" class="hover:text-blue-600">Hakkımızda</a>
             <span>·</span><a href="/iletisim" class="hover:text-blue-600">İletişim</a>
             <span>·</span><a href="/gizlilik-politikasi" class="hover:text-blue-600">Gizlilik Politikası</a>
             <span>·</span><a href="/kvkk" class="hover:text-blue-600">KVKK</a>
             <span>·</span><a href="/cerez-politikasi" class="hover:text-blue-600">Çerez Politikası</a>
-            <span>·</span><a href="/kullanim-kosullari" class="hover:text-blue-600">Kullanım Koşulları</a>
+            <span>·</span><a href="/kullanim-sozlesmesi" class="hover:text-blue-600">Kullanım Sözleşmesi</a>
+            <span>·</span><a href="/insan-kaynaklari-politikasi" class="hover:text-blue-600">İnsan Kaynakları</a>
+            <span>·</span><a href="/cevresel-ve-sosyal-politika" class="hover:text-blue-600">Çevresel &amp; Sosyal</a>
             <span>·</span><a href="/iptal-iade" class="hover:text-blue-600">İptal &amp; İade</a>
           </div>
         </article>`

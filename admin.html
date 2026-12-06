@@ -359,6 +359,14 @@
           </svg>
           <span>TASARIM</span>
         </button>
+
+        <button type="button" data-nav="settings" onclick="switchTab('settings')" class="admin-nav-btn relative rounded-xl px-3.5 py-2 flex flex-col items-center justify-center gap-1.5 min-w-[82px] font-extrabold text-[11px] tracking-tight transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"></path>
+          </svg>
+          <span>AYARLAR</span>
+        </button>
       </nav>
 
       <div class="hidden xl:flex items-center gap-2.5 shrink-0">
@@ -1622,43 +1630,6 @@
 
       </div>
 
-      <!-- SITE İLETİŞİM NUMARASI & VİTRİN BÖLÜM AKTİF / PASİF YÖNETİMİ -->
-      <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
-          <div>
-            <h3 class="font-bold text-white text-sm font-heading">📞 Site İletişim Numarası &amp; Referans Bölümleri Aktif / Pasif Ayarları</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Üst menüdeki telefon numarasını (0850 532 00 00) buradan değiştirebilir, kayan logo bandını ve sektörel vitrin kartlarını ayrı ayrı aktif/pasif yapabilirsiniz.</p>
-          </div>
-          <button type="button" onclick="saveSiteDisplaySettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-mono text-xs shadow transition-all cursor-pointer">
-            💾 İletişim &amp; Görünüm Ayarlarını Kaydet
-          </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-          <div>
-            <label class="block text-slate-300 mb-1">Müşteri Hizmetleri Telefonu (Üst Menü &amp; Footer)</label>
-            <input type="text" id="site-cfg-phone" placeholder="0850 532 00 00" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-slate-300 mb-1">WhatsApp Numarası (905xxxxxxxxx)</label>
-            <input type="text" id="site-cfg-whatsapp" placeholder="908505320000" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="block text-slate-300 mb-1">Resmi E-Posta</label>
-            <input type="email" id="site-cfg-email" placeholder="info@entegreshop.com" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-6 pt-2 border-t border-slate-800/70 text-xs font-mono">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer text-slate-200 font-bold">
-            <input type="checkbox" id="site-cfg-show-marquee" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
-            <span>Üst Kayan Referans Logo Bandı Aktif (2. Görsel)</span>
-          </label>
-          <label class="inline-flex items-center gap-2.5 cursor-pointer text-slate-200 font-bold">
-            <input type="checkbox" id="site-cfg-show-showcase" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
-            <span>Sektörel Vitrin Kartları Bölümü Aktif (3. Görsel)</span>
-          </label>
-        </div>
-      </div>
-
       <!-- LIVE MARQUEE PREVIEW CARD -->
       <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-lg space-y-2 overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -1688,6 +1659,114 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- =========================================================
+         TAB SECTION: AYARLAR (İLETİŞİM, KURUMSAL & SÖZLEŞMELER)
+         ========================================================= -->
+    <div id="tab-settings-section" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 font-heading">⚙️ Genel Ayarlar — İletişim, Kurumsal Bilgiler &amp; Sözleşmeler</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Telefon, WhatsApp, e-posta, şirket bilgileri, referans bölüm görünürlüğü ve tüm yasal sözleşme metinlerini buradan yönetin.</p>
+        </div>
+        <button type="button" onclick="saveSiteDisplaySettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-mono text-xs shadow transition-all cursor-pointer">
+          💾 Tüm Ayarları Kaydet
+        </button>
+      </div>
+
+      <div id="settings-save-toast" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
+        <span id="settings-save-toast-msg">Ayarlar başarıyla kaydedildi!</span>
+        <button type="button" onclick="document.getElementById('settings-save-toast').classList.add('hidden')" class="text-emerald-700 font-bold">&times;</button>
+      </div>
+
+      <!-- 1. İletişim & Kurumsal Bilgiler -->
+      <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-5">
+        <div class="pb-3 border-b border-slate-800">
+          <h3 class="font-bold text-white text-sm font-heading">📞 İletişim Bilgileri &amp; Kurumsal Kimlik</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Üst menü, footer, Hakkımızda ve İletişim sayfalarına otomatik yansır.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">Müşteri Hizmetleri Telefonu</label>
+            <input type="text" id="site-cfg-phone" placeholder="0850 532 00 00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">WhatsApp Numarası (905xxxxxxxxx)</label>
+            <input type="text" id="site-cfg-whatsapp" placeholder="905323370081" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">Resmi E-Posta</label>
+            <input type="email" id="site-cfg-email" placeholder="info@entegreshop.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">Resmi Şirket Unvanı</label>
+            <input type="text" id="site-cfg-company" placeholder="Örn: EntegreShop Yazılım A.Ş." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">Vergi Dairesi</label>
+            <input type="text" id="site-cfg-tax-office" placeholder="Örn: Mecidiyeköy V.D." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-bold">Vergi Numarası / VKN</label>
+            <input type="text" id="site-cfg-tax-number" placeholder="10 haneli VKN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-slate-300 mb-1 font-bold">Açık İşletme Adresi</label>
+            <input type="text" id="site-cfg-address" placeholder="Mahalle, Cadde, No, İlçe / İl" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 pt-3 border-t border-slate-800/70 text-xs font-mono">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer text-slate-200 font-bold">
+            <input type="checkbox" id="site-cfg-show-marquee" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+            <span>Üst Kayan Referans Logo Bandı Aktif</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer text-slate-200 font-bold">
+            <input type="checkbox" id="site-cfg-show-showcase" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+            <span>Sektörel Vitrin Kartları Bölümü Aktif</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. Sözleşmeler ve Politikalar Yönetimi -->
+      <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="font-bold text-white text-sm font-heading">📜 Sözleşme ve Politika Sayfaları Yönetimi</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Seçtiğiniz sözleşmenin özel metnini düzenleyip kaydedin. Boş bırakırsanız varsayılan standart metin gösterilir.</p>
+          </div>
+          <a id="policy-preview-link" href="/kullanim-sozlesmesi" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">Sayfayı Görüntüle ↗</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end text-xs font-mono">
+          <div class="md:col-span-2">
+            <label class="block text-slate-300 mb-1 font-bold">Düzenlenecek Sözleşme / Politika Sayfası</label>
+            <select id="policy-page-select" onchange="loadSelectedPolicyEditor()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500">
+              <option value="/kullanim-sozlesmesi">Kullanım Sözleşmesi (/kullanim-sozlesmesi)</option>
+              <option value="/gizlilik-politikasi">Gizlilik Politikası (/gizlilik-politikasi)</option>
+              <option value="/kvkk">KVKK Aydınlatma Metni (/kvkk)</option>
+              <option value="/cerez-politikasi">Çerez Politikası (/cerez-politikasi)</option>
+              <option value="/insan-kaynaklari-politikasi">İnsan Kaynakları Politikası (/insan-kaynaklari-politikasi)</option>
+              <option value="/cevresel-ve-sosyal-politika">Çevresel ve Sosyal Politika (/cevresel-ve-sosyal-politika)</option>
+              <option value="/kullanim-kosullari">Kullanım Koşulları &amp; Hizmet Sözleşmesi (/kullanim-kosullari)</option>
+              <option value="/iptal-iade">Abonelik, İptal ve İade Koşulları (/iptal-iade)</option>
+              <option value="/hakkimizda">Hakkımızda (/hakkimizda)</option>
+              <option value="/iletisim">İletişim (/iletisim)</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" onclick="saveSiteDisplaySettings()" class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
+              💾 Sözleşmeyi Kaydet
+            </button>
+          </div>
+        </div>
+
+        <div class="text-xs font-mono">
+          <label class="block text-slate-300 mb-1 font-bold">Özel Sözleşme / Politika İçeriği (Düz metin veya HTML)</label>
+          <textarea id="policy-page-body" rows="8" placeholder="Özel metninizi buraya yazabilirsiniz (boş bırakırsanız varsayılan kurumsal metin gösterilir)..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-blue-500 leading-relaxed"></textarea>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL: SIMULATE INCOMING SALE -->
@@ -3662,9 +3741,10 @@
       const trackingSec = document.getElementById('tab-tracking-section');
       const paymentSec = document.getElementById('tab-payment-section');
       const referencesSec = document.getElementById('tab-references-section');
+      const settingsSec = document.getElementById('tab-settings-section');
 
       // Hide all sections
-      [dashSec, clientsSec, ordersSec, leadsSec, trackingSec, paymentSec, referencesSec].forEach(sec => {
+      [dashSec, clientsSec, ordersSec, leadsSec, trackingSec, paymentSec, referencesSec, settingsSec].forEach(sec => {
         if (sec) sec.classList.add('hidden');
       });
 
@@ -3693,6 +3773,8 @@
       } else if (tab === 'references') {
         if (referencesSec) referencesSec.classList.remove('hidden');
         loadReferencesAdmin();
+      } else if (tab === 'settings') {
+        if (settingsSec) settingsSec.classList.remove('hidden');
         loadSiteDisplaySettings();
       }
 
@@ -4622,37 +4704,71 @@
         </div>`;
     }
 
-    function refreshData() {
-      loadClientsData();
-      loadData();
-      loadTrackingSettings();
-      async function loadSiteDisplaySettings() {
+    let cachedSiteSettings = { policies: {} };
+
+    function showSettingsSaveToast(msg) {
+      const box = document.getElementById('settings-save-toast');
+      const txt = document.getElementById('settings-save-toast-msg');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+        setTimeout(() => box.classList.add('hidden'), 3500);
+      }
+    }
+
+    function loadSelectedPolicyEditor() {
+      const sel = document.getElementById('policy-page-select');
+      const ta = document.getElementById('policy-page-body');
+      const lnk = document.getElementById('policy-preview-link');
+      if (!sel || !ta) return;
+      const slug = sel.value;
+      if (lnk) lnk.href = slug;
+      ta.value = (cachedSiteSettings.policies && cachedSiteSettings.policies[slug]) ? cachedSiteSettings.policies[slug] : '';
+    }
+
+    async function loadSiteDisplaySettings() {
       try {
         const res = await fetch('/api/settings/site');
         const data = await res.json();
         if (data.success && data.settings) {
           const s = data.settings;
-          const ph = document.getElementById('site-cfg-phone');
-          const wa = document.getElementById('site-cfg-whatsapp');
-          const em = document.getElementById('site-cfg-email');
-          const mq = document.getElementById('site-cfg-show-marquee');
-          const sc = document.getElementById('site-cfg-show-showcase');
-          if (ph) ph.value = s.phone || '0850 532 00 00';
-          if (wa) wa.value = s.whatsapp || '908505320000';
-          if (em) em.value = s.email || 'info@entegreshop.com';
-          if (mq) mq.checked = s.showLogoMarquee !== false;
-          if (sc) sc.checked = s.showShowcaseSection !== false;
+          cachedSiteSettings = { ...s, policies: { ...(s.policies || {}) } };
+          const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+          const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+          setVal('site-cfg-phone', s.phone || '0850 532 00 00');
+          setVal('site-cfg-whatsapp', s.whatsapp || '908505320000');
+          setVal('site-cfg-email', s.email || 'info@entegreshop.com');
+          setVal('site-cfg-company', s.companyTitle || '');
+          setVal('site-cfg-tax-office', s.taxOffice || '');
+          setVal('site-cfg-tax-number', s.taxNumber || '');
+          setVal('site-cfg-address', s.address || '');
+          setChk('site-cfg-show-marquee', s.showLogoMarquee !== false);
+          setChk('site-cfg-show-showcase', s.showShowcaseSection !== false);
+          loadSelectedPolicyEditor();
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error('Site settings load error:', e);
+      }
     }
 
     async function saveSiteDisplaySettings() {
+      const sel = document.getElementById('policy-page-select');
+      const ta = document.getElementById('policy-page-body');
+      const policies = { ...(cachedSiteSettings.policies || {}) };
+      if (sel && ta) {
+        policies[sel.value] = ta.value;
+      }
       const payload = {
         phone: (document.getElementById('site-cfg-phone')?.value || '').trim(),
         whatsapp: (document.getElementById('site-cfg-whatsapp')?.value || '').trim(),
         email: (document.getElementById('site-cfg-email')?.value || '').trim(),
+        companyTitle: (document.getElementById('site-cfg-company')?.value || '').trim(),
+        taxOffice: (document.getElementById('site-cfg-tax-office')?.value || '').trim(),
+        taxNumber: (document.getElementById('site-cfg-tax-number')?.value || '').trim(),
+        address: (document.getElementById('site-cfg-address')?.value || '').trim(),
         showLogoMarquee: document.getElementById('site-cfg-show-marquee')?.checked !== false,
-        showShowcaseSection: document.getElementById('site-cfg-show-showcase')?.checked !== false
+        showShowcaseSection: document.getElementById('site-cfg-show-showcase')?.checked !== false,
+        policies
       };
       try {
         const res = await fetch('/api/settings/site', {
@@ -4662,7 +4778,8 @@
         });
         const data = await res.json();
         if (data.success) {
-          showReferencesToast('✅ Site iletişim numarası ve bölüm aktif/pasif ayarları kaydedildi!');
+          cachedSiteSettings = { ...(data.settings || payload), policies };
+          showSettingsSaveToast('✅ İletişim, kurumsal bilgiler, bölüm görünürlüğü ve sözleşme ayarları kaydedildi!');
         } else {
           alert('Hata: ' + (data.error || 'Kaydedilemedi'));
         }
@@ -4671,8 +4788,12 @@
       }
     }
 
-    loadPaymentSettings();
-    loadSiteDisplaySettings();
+    function refreshData() {
+      loadClientsData();
+      loadData();
+      loadTrackingSettings();
+      loadPaymentSettings();
+      loadSiteDisplaySettings();
       loadReferencesAdmin();
       renderEntegreV5Dashboard();
     }
@@ -4683,7 +4804,7 @@
         const cId = rawHash.replace('client-detail/', '');
         switchTab('clients');
         setTimeout(() => openClientDetail(cId), 250);
-      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
+      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references', 'settings'].includes(rawHash)) {
         switchTab(rawHash);
       } else {
         switchTab('dashboard');
@@ -4717,7 +4838,7 @@
         const cId = rawHash.replace('client-detail/', '');
         switchTab('clients');
         openClientDetail(cId);
-      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references'].includes(rawHash)) {
+      } else if (['dashboard', 'clients', 'orders', 'leads', 'tracking', 'payment', 'references', 'settings'].includes(rawHash)) {
         switchTab(rawHash);
       }
     });
