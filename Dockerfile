@@ -10,8 +10,13 @@ ENV PORT=3000
 COPY package.json ./
 COPY server.js ./
 COPY blog-posts.js ./
+COPY service-pages.js ./
 COPY index.html ./
 COPY admin.html ./
+COPY n11-tema.html ./
+COPY favicon.ico ./
+COPY favicon.png ./
+COPY entegreshop-logo.png ./
 COPY medusa-config-sample.json ./
 COPY css/ ./css/
 COPY js/ ./js/

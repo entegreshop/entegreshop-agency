@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const querystring = require('querystring');
 const { BLOG_POSTS } = require('./blog-posts');
+const { SERVICE_LANDING_DATA, renderServiceLandingBody } = require('./service-pages');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = __dirname;
@@ -471,7 +472,7 @@ const SECURITY_HEADERS_HTML = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.googletagmanager.com https://www.paytr.com https://td.doubleclick.net; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://graph.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.googletagmanager.com https://www.paytr.com https://td.doubleclick.net https://bid.g.doubleclick.net; connect-src 'self' https://www.google.com https://www.google.com.tr https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://*.doubleclick.net https://pagead2.googlesyndication.com https://graph.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
 };
 
 function sendJson(res, statusCode, data, req = null) {
@@ -2424,6 +2425,9 @@ const server = http.createServer(async (req, res) => {
     if (siteCfg.email && siteCfg.email !== 'info@entegreshop.com') {
       out = out.replace(/info@entegreshop\.com/g, escAttr(siteCfg.email));
     }
+    if (siteCfg.companyTitle) {
+      out = out.replace(/EntegreShop Yazılım ve Dijital Reklam Ajansı A\.Ş\./g, escAttr(siteCfg.companyTitle));
+    }
     const combinedHead = [extraHead, mktInj.headHtml].filter(Boolean).join('\n  ');
     out = out.replace('</head>', `  ${combinedHead}\n</head>`);
     if (mktInj.bodyStartHtml) {
@@ -2457,6 +2461,12 @@ const server = http.createServer(async (req, res) => {
   function renderBlogShellPage({ title, metaDesc, keywords, canonical, ogImage, jsonLdGraph, bodyContent }) {
     const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const mktInj = buildMarketingInjections(readMarketingSettings());
+    const siteCfg = readSiteSettings();
+    const companyTitle = siteCfg.companyTitle || 'EntegreShop';
+    const phone = siteCfg.phone || '0532 337 00 81';
+    const telHref = 'tel:' + String(phone).replace(/[^0-9+]/g, '');
+    const email = siteCfg.email || 'info@entegreshop.com';
+    const addressLine = siteCfg.address ? ` · ${esc(siteCfg.address)}` : '';
     const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph }).replace(/<\/script/gi, '<\\/script');
     return `<!DOCTYPE html>
 <html lang="tr" class="scroll-smooth">
@@ -2469,9 +2479,9 @@ const server = http.createServer(async (req, res) => {
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${esc(canonical)}">
   <link rel="icon" type="image/png" sizes="800x800" href="/favicon.png?v=2.6.0">
-  <meta property="og:type" content="article">
+  <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:site_name" content="Entegre Shop">
+  <meta property="og:site_name" content="${esc(companyTitle)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(metaDesc)}">
@@ -2484,33 +2494,79 @@ const server = http.createServer(async (req, res) => {
   <script type="application/ld+json">${jsonLd}</script>
   ${mktInj.headHtml || ''}
 </head>
-<body class="bg-[#f8fafc] text-slate-800 antialiased">
+<body class="bg-[#f8fafc] text-slate-800 antialiased overflow-x-hidden">
   ${mktInj.bodyStartHtml || ''}
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-2.5"><img src="/assets/images/entegreshop-logo.png" alt="Entegre Shop" class="h-9 w-auto object-contain"></a>
-      <nav class="flex items-center gap-4 text-xs sm:text-sm font-bold text-slate-700">
-        <a href="/" class="hover:text-blue-600">Ana Sayfa</a>
-        <a href="/hizmet/e-ticaret-paketleri" class="hover:text-blue-600 hidden sm:inline">E-Ticaret Paketleri</a>
-        <a href="/hizmet/meta-ads-danismanligi" class="hover:text-blue-600 hidden md:inline">Dijital Reklam</a>
-        <a href="/blog" class="text-blue-600">SEO Blog</a>
-        <a href="/#iletisim" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition">Ücretsiz Analiz Al</a>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 shrink-0"><img src="/assets/images/entegreshop-logo.png" alt="EntegreShop" class="h-9 w-auto object-contain"></a>
+      <nav class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-bold text-slate-700">
+        <a href="/" class="hover:text-blue-600 hidden sm:inline">Ana Sayfa</a>
+        <a href="/hizmet/e-ticaret-paketleri" class="hover:text-blue-600 hidden md:inline">E-Ticaret</a>
+        <a href="/hizmet/google-ads-yonetimi" class="hover:text-blue-600 hidden lg:inline">Google Ads</a>
+        <a href="/hizmet/meta-ads-danismanligi" class="hover:text-blue-600 hidden lg:inline">Meta Ads</a>
+        <a href="/blog" class="hover:text-blue-600">Blog</a>
+        <a href="/iletisim" class="hover:text-blue-600 hidden sm:inline">İletişim</a>
+        <a href="${esc(telHref)}" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:border-blue-500">${esc(phone)}</a>
+        <a href="/#iletisim" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition shrink-0">Teklif Al</a>
       </nav>
     </div>
   </header>
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
     ${bodyContent}
   </main>
-  <footer class="bg-white border-t border-slate-200 py-8 mt-12 text-center text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <span>© 2026 <strong class="text-slate-900">Entegre Shop</strong> — E-Ticaret Yazılımı, Entegre AI Studio &amp; Dijital Reklam Ajansı</span>
-      <div class="flex flex-wrap items-center gap-4 font-semibold">
-        <a href="/" class="hover:text-blue-600">Ana Sayfa</a>
-        <a href="/blog" class="hover:text-blue-600">SEO Blog</a>
-        <a href="/sitemap.xml" class="hover:text-blue-600">Site Haritası</a>
+  <footer class="bg-white border-t border-slate-200 py-8 mt-12 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div>
+          <strong class="text-slate-900">© 2026 ${esc(companyTitle)}</strong> — E-Ticaret Altyapısı, Kurumsal Web &amp; Dijital Reklam Yönetimi
+          <div class="mt-1 text-[11px] text-slate-500">Tel: <a href="${esc(telHref)}" class="hover:text-blue-600">${esc(phone)}</a> · E-Posta: <a href="mailto:${esc(email)}" class="hover:text-blue-600">${esc(email)}</a>${addressLine}</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-semibold text-slate-600">
+          <a href="/hakkimizda" class="hover:text-blue-600">Hakkımızda</a>
+          <a href="/iletisim" class="hover:text-blue-600">İletişim</a>
+          <a href="/gizlilik-politikasi" class="hover:text-blue-600">Gizlilik</a>
+          <a href="/kvkk" class="hover:text-blue-600">KVKK</a>
+          <a href="/cerez-politikasi" class="hover:text-blue-600">Çerez Politikası</a>
+          <a href="/kullanim-sozlesmesi" class="hover:text-blue-600">Kullanım Sözleşmesi</a>
+          <a href="/iptal-iade" class="hover:text-blue-600">İptal &amp; İade</a>
+          <a href="/sitemap.xml" class="hover:text-blue-600">Site Haritası</a>
+        </div>
       </div>
     </div>
   </footer>
+  <div id="es-cookie-banner" role="dialog" aria-label="Çerez Tercihleri" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:440px;z-index:9999;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.3);border-radius:16px;padding:16px 18px;box-shadow:0 20px 45px rgba(15,23,42,0.45);font-size:12px;line-height:1.5;">
+    <div style="font-weight:800;font-size:13px;margin-bottom:6px;">Çerez ve Gizlilik Tercihleriniz</div>
+    <p style="margin:0 0 12px;color:#cbd5e1;">Deneyiminizi iyileştirmek ve reklam/analitik ölçümlemesi yapmak için çerezler kullanıyoruz. Detaylar için <a href="/cerez-politikasi" style="color:#60a5fa;text-decoration:underline;">Çerez Politikası</a> ve <a href="/gizlilik-politikasi" style="color:#60a5fa;text-decoration:underline;">Gizlilik Politikası</a> sayfalarını inceleyebilirsiniz.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="es-cookie-accept" style="background:#2563eb;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:12px;">Tümünü Kabul Et</button>
+      <button type="button" id="es-cookie-reject" style="background:transparent;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:12px;">Yalnızca Zorunlu</button>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var b = document.getElementById('es-cookie-banner');
+      if (!b) return;
+      var saved = '';
+      try { saved = localStorage.getItem('es_cookie_consent') || ''; } catch(e) {}
+      if (!saved) b.style.display = 'block';
+      function applyConsent(state) {
+        try { localStorage.setItem('es_cookie_consent', state); } catch(e) {}
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            ad_storage: state,
+            analytics_storage: state,
+            ad_user_data: state,
+            ad_personalization: state
+          });
+        }
+        b.style.display = 'none';
+      }
+      var acc = document.getElementById('es-cookie-accept');
+      var rej = document.getElementById('es-cookie-reject');
+      if (acc) acc.addEventListener('click', function(){ applyConsent('granted'); });
+      if (rej) rej.addEventListener('click', function(){ applyConsent('denied'); });
+    })();
+  </script>
   ${mktInj.bodyEndHtml || ''}
 </body>
 </html>`;
@@ -2712,8 +2768,68 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname.startsWith('/hizmet/')) {
     const slug = decodeURIComponent(pathname.replace(/^\/hizmet\//, '').replace(/\/+$/, '')).trim();
-    const matchedSrv = ES_SEO_SERVICES.find(s => s.slug === slug) || null;
-    sendSeoIndexHtml(matchedSrv);
+    const srvData = SERVICE_LANDING_DATA[slug] || null;
+    if (!srvData) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS_HTML });
+      res.end('404 - Hizmet sayfası bulunamadı');
+      return;
+    }
+    const siteCfg = readSiteSettings();
+    const canonical = `https://entegreshop.com/hizmet/${srvData.slug}`;
+    const bodyContent = renderServiceLandingBody(srvData, siteCfg, SERVICE_LANDING_DATA);
+    const jsonLdGraph = [
+      {
+        '@type': 'Service',
+        '@id': `${canonical}#service`,
+        name: srvData.h1,
+        serviceType: srvData.category,
+        description: srvData.metaDesc,
+        url: canonical,
+        provider: {
+          '@type': 'Organization',
+          name: siteCfg.companyTitle || 'EntegreShop',
+          url: 'https://entegreshop.com/',
+          telephone: siteCfg.phone || '0532 337 00 81',
+          email: siteCfg.email || 'info@entegreshop.com'
+        },
+        areaServed: 'TR'
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://entegreshop.com/' },
+          { '@type': 'ListItem', position: 2, name: srvData.shortName, item: canonical }
+        ]
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: srvData.faqs.map(f => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    ];
+    const html = renderBlogShellPage({
+      title: srvData.title,
+      metaDesc: srvData.metaDesc,
+      keywords: srvData.keywords,
+      canonical,
+      ogImage: 'https://entegreshop.com/assets/images/entegreshop-logo.png',
+      jsonLdGraph,
+      bodyContent
+    });
+    const buf = Buffer.from(html, 'utf8');
+    const acceptEnc = req.headers['accept-encoding'] || '';
+    const hdrs = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SECURITY_HEADERS_HTML, 'Vary': 'Accept-Encoding' };
+    if (/\bgzip\b/.test(acceptEnc)) {
+      const gz = zlib.gzipSync(buf);
+      res.writeHead(200, { ...hdrs, 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+      res.end(gz);
+    } else {
+      res.writeHead(200, { ...hdrs, 'Content-Length': buf.length });
+      res.end(buf);
+    }
     return;
   }
 
