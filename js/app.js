@@ -125,6 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
  * 1. Live Countdown Timer (Qukasoft Signature Top Bar)
  * ------------------------------------------------------------- */
 function initCountdownTimer() {
+  const daysEl = document.getElementById('timer-days');
+  if (!daysEl) return;
   // Set target date 6 days, 18 hours from now
   const savedEndTime = localStorage.getItem('entegre_promo_endtime');
   let endTime = savedEndTime ? parseInt(savedEndTime, 10) : 0;
@@ -133,8 +135,6 @@ function initCountdownTimer() {
     endTime = Date.now() + (6 * 24 * 3600 + 18 * 3600 + 45 * 60) * 1000;
     localStorage.setItem('entegre_promo_endtime', endTime.toString());
   }
-
-  const daysEl = document.getElementById('timer-days');
   const hoursEl = document.getElementById('timer-hours');
   const minutesEl = document.getElementById('timer-minutes');
   const secondsEl = document.getElementById('timer-seconds');
@@ -613,42 +613,82 @@ function applyPromoCode() {
 }
 
 /* -------------------------------------------------------------
- * 7. Buttons: Ücretsiz Demo Talebi & WhatsApp Bilgi Al
+ * 7. Buttons: Ücretsiz Demo / Reklam Analizi Modalı & WhatsApp
  * ------------------------------------------------------------- */
+function getLiveWhatsAppNumber() {
+  let raw = String(window.__esSiteWhatsapp || '').replace(/\D/g, '');
+  if (!raw) {
+    const telEl = document.querySelector('a[href^="tel:"]');
+    if (telEl) raw = String(telEl.getAttribute('href') || '').replace(/\D/g, '');
+  }
+  if (!raw) raw = String(window.__esSitePhone || '905323370081').replace(/\D/g, '');
+  if (raw.startsWith('0')) return '9' + raw;
+  if (raw.startsWith('90')) return raw;
+  return '90' + raw;
+}
+
+let __activeDemoPkgId = null;
+
 function openDemoRequestForPackage(pkgId) {
-  const pkg = PACKAGES_DB[pkgId];
-  const formEl = document.getElementById('ucretsiz-analiz');
-  if (formEl) {
-    formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const pkg = PACKAGES_CATALOG[pkgId] || null;
+  __activeDemoPkgId = pkgId || null;
+  const modal = document.getElementById('demo-request-modal');
+  if (!modal) {
+    const formEl = document.getElementById('ucretsiz-analiz');
+    if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
   }
-  const serviceSel = document.getElementById('lead-service');
-  if (serviceSel && pkg) {
-    const optVal = pkg.title;
-    let matched = Array.from(serviceSel.options).find(o => o.value === optVal || o.text.includes(pkg.title));
-    if (!matched) {
-      const opt = document.createElement('option');
-      opt.value = optVal;
-      opt.textContent = `${pkg.title} (${formatPrice(pkg.price)})`;
-      serviceSel.insertBefore(opt, serviceSel.firstChild);
-    }
-    serviceSel.value = optVal;
+  const isAds = pkg && pkg.category === 'Dijital Reklam';
+  const badgeEl = document.getElementById('demo-modal-badge');
+  const titleEl = document.getElementById('demo-modal-title');
+  const pkgLabelEl = document.getElementById('demo-modal-pkg-label');
+  const interestEl = document.getElementById('demo-modal-interest');
+  const notesEl = document.getElementById('demo-modal-notes');
+  const formEl = document.getElementById('demo-modal-form');
+  const successEl = document.getElementById('demo-modal-success');
+  const errEl = document.getElementById('demo-modal-error');
+
+  const pkgPriceVal = pkg ? (pkg.monthlyPrice || pkg.oneTimePrice || pkg.price || 0) : 0;
+  if (badgeEl) badgeEl.textContent = isAds ? 'Ücretsiz Reklam & Hesap Analizi' : 'Ücretsiz Demo & Teklif Talebi';
+  if (titleEl) titleEl.textContent = isAds ? 'Ücretsiz Reklam Analizi Al' : 'Ücretsiz Demo Talebi';
+  if (pkgLabelEl) {
+    const formattedP = pkgPriceVal ? (Number(pkgPriceVal).toLocaleString('tr-TR') + ' ₺') : '';
+    pkgLabelEl.textContent = pkg
+      ? `Seçilen Hizmet: ${pkg.title}${formattedP ? ` (${formattedP}${isAds ? ' / Ay' : ''} + KDV)` : ''}`
+      : 'Ücretsiz ön görüşme, canlı demo ve yazılı fiyat teklifi';
   }
-  const notesEl = document.getElementById('lead-notes');
-  if (notesEl && pkg && !notesEl.value.trim()) {
-    notesEl.value = `Ücretsiz demo ve detaylı bilgi talebi: ${pkg.title}`;
+  if (interestEl) interestEl.value = pkg ? pkg.title : 'Ücretsiz Demo Talebi';
+  if (notesEl) {
+    notesEl.value = pkg
+      ? (isAds ? `Ücretsiz reklam analizi ve strateji görüşmesi talebi: ${pkg.title}` : `Ücretsiz demo ve kurulum bilgi talebi: ${pkg.title}`)
+      : '';
   }
+  if (formEl) formEl.classList.remove('hidden');
+  if (successEl) successEl.classList.add('hidden');
+  if (errEl) errEl.classList.add('hidden');
+
+  modal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
   setTimeout(() => {
-    (document.getElementById('lead-name') || document.getElementById('lead-phone'))?.focus();
-  }, 450);
-  if (pkg) showToast(`"${pkg.title}" için Ücretsiz Demo Talebi formu hazırlandı!`);
+    (document.getElementById('demo-modal-name') || document.getElementById('demo-modal-phone'))?.focus();
+  }, 150);
+}
+
+function closeDemoRequestModal() {
+  const modal = document.getElementById('demo-request-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
 }
 
 function openWhatsAppForPackage(pkgId) {
-  const pkg = PACKAGES_DB[pkgId];
-  const rawWa = String(window.__esSiteWhatsapp || '905323370081').replace(/\D/g, '');
-  const waNum = rawWa.startsWith('0') ? ('9' + rawWa) : (rawWa.startsWith('90') ? rawWa : ('90' + rawWa));
+  const pkg = PACKAGES_CATALOG[pkgId] || null;
+  const waNum = getLiveWhatsAppNumber();
+  const isAds = pkg && pkg.category === 'Dijital Reklam';
   const msg = pkg
-    ? `Merhaba, EntegreShop "${pkg.title}" paketi hakkında bilgi ve ücretsiz demo talep ediyorum.`
+    ? (isAds
+      ? `Merhaba, EntegreShop "${pkg.title}" hizmeti hakkında ücretsiz reklam analizi ve bilgi almak istiyorum.`
+      : `Merhaba, EntegreShop "${pkg.title}" paketi hakkında bilgi ve ücretsiz demo talep ediyorum.`)
     : 'Merhaba, EntegreShop e-ticaret ve dijital reklam paketleri hakkında bilgi almak istiyorum.';
   if (typeof window.trackConversionEvent === 'function') {
     window.trackConversionEvent('Contact', { content_name: pkg ? pkg.title : 'WhatsApp Bilgi Al' });
@@ -656,26 +696,108 @@ function openWhatsAppForPackage(pkgId) {
   window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 }
 
-function initAddToCartButtons() {
-  const addButtons = document.querySelectorAll('.btn-add-to-cart');
-  addButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
+function initDemoRequestModal() {
+  const modal = document.getElementById('demo-request-modal');
+  if (!modal || modal.dataset.bound === '1') return;
+  modal.dataset.bound = '1';
+
+  const closeBtn = document.getElementById('demo-modal-close');
+  const backdrop = document.getElementById('demo-modal-backdrop');
+  const doneBtn = document.getElementById('demo-modal-done-btn');
+  const waBtn = document.getElementById('demo-modal-wa-btn');
+  const successWaBtn = document.getElementById('demo-modal-success-wa');
+  const form = document.getElementById('demo-modal-form');
+  const submitBtn = document.getElementById('demo-modal-submit');
+  const errEl = document.getElementById('demo-modal-error');
+  const successEl = document.getElementById('demo-modal-success');
+
+  if (closeBtn) closeBtn.addEventListener('click', closeDemoRequestModal);
+  if (backdrop) backdrop.addEventListener('click', closeDemoRequestModal);
+  if (doneBtn) doneBtn.addEventListener('click', closeDemoRequestModal);
+  if (waBtn) waBtn.addEventListener('click', () => openWhatsAppForPackage(__activeDemoPkgId));
+  if (successWaBtn) successWaBtn.addEventListener('click', () => openWhatsAppForPackage(__activeDemoPkgId));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeDemoRequestModal();
+  });
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pkgId = btn.getAttribute('data-pkg');
-      openDemoRequestForPackage(pkgId);
+      if (errEl) errEl.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Gönderiliyor...';
+      }
+      const fd = new FormData(form);
+      const payload = {
+        name: String(fd.get('name') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        company: String(fd.get('company') || '').trim(),
+        website: String(fd.get('website') || '').trim(),
+        interest: String(fd.get('interest') || 'Ücretsiz Demo Talebi').trim(),
+        budget: String(fd.get('notes') || '').trim()
+      };
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Talep gönderilirken bir hata oluştu.');
+        }
+        if (typeof window.trackConversionEvent === 'function') {
+          window.trackConversionEvent('Lead', { content_name: payload.interest });
+        }
+        form.classList.add('hidden');
+        if (successEl) successEl.classList.remove('hidden');
+        form.reset();
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Bağlantı hatası oluştu. WhatsApp üzerinden doğrudan ulaşabilirsiniz.';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Talebi Gönder →';
+        }
+      }
     });
+  }
+}
+
+window.openDemoRequestForPackage = openDemoRequestForPackage;
+window.openWhatsAppForPackage = openWhatsAppForPackage;
+
+let __pkgDelegationBound = false;
+function bindPackageButtonDelegation() {
+  if (__pkgDelegationBound) return;
+  __pkgDelegationBound = true;
+  document.addEventListener('click', (e) => {
+    const demoBtn = e.target.closest('.btn-add-to-cart');
+    if (demoBtn) {
+      e.preventDefault();
+      openDemoRequestForPackage(demoBtn.getAttribute('data-pkg'));
+      return;
+    }
+    const waBtn = e.target.closest('.btn-direct-buy');
+    if (waBtn) {
+      e.preventDefault();
+      openWhatsAppForPackage(waBtn.getAttribute('data-pkg'));
+    }
   });
 }
 
+function initAddToCartButtons() {
+  initDemoRequestModal();
+  bindPackageButtonDelegation();
+}
+
 function initDirectBuyButtons() {
-  const buyButtons = document.querySelectorAll('.btn-direct-buy');
-  buyButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const pkgId = btn.getAttribute('data-pkg');
-      openWhatsAppForPackage(pkgId);
-    });
-  });
+  bindPackageButtonDelegation();
 }
 
 /* -------------------------------------------------------------

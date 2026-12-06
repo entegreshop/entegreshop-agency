@@ -2426,9 +2426,13 @@ const server = http.createServer(async (req, res) => {
       out = out.replace(/info@entegreshop\.com/g, escAttr(siteCfg.email));
     }
     if (siteCfg.companyTitle) {
-      out = out.replace(/EntegreShop Yazılım ve Dijital Reklam Ajansı A\.Ş\./g, escAttr(siteCfg.companyTitle));
+      const addrHtml = siteCfg.address ? ` <span class="block text-[11px] text-slate-500 mt-1">${escAttr(siteCfg.address)}${siteCfg.email ? ' · ' + escAttr(siteCfg.email) : ''}</span>` : '';
+      out = out.replace(/EntegreShop Yazılım ve Dijital Reklam Ajansı A\.Ş\./g, escAttr(siteCfg.companyTitle) + addrHtml);
     }
-    const combinedHead = [extraHead, mktInj.headHtml].filter(Boolean).join('\n  ');
+    const waDigits = String(siteCfg.whatsapp || siteCfg.phone || '905323370081').replace(/\D/g, '');
+    const waNormalized = waDigits.startsWith('0') ? ('9' + waDigits) : (waDigits.startsWith('90') ? waDigits : ('90' + waDigits));
+    const siteRuntimeScript = `<script>window.__esSiteWhatsapp=${JSON.stringify(waNormalized)};window.__esSitePhone=${JSON.stringify(siteCfg.phone || '0532 337 00 81')};</script>`;
+    const combinedHead = [extraHead, siteRuntimeScript, mktInj.headHtml].filter(Boolean).join('\n  ');
     out = out.replace('</head>', `  ${combinedHead}\n</head>`);
     if (mktInj.bodyStartHtml) {
       out = out.replace(/<body([^>]*)>/i, `<body$1>\n  ${mktInj.bodyStartHtml}`);

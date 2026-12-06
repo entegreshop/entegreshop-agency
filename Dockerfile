@@ -21,9 +21,8 @@ COPY medusa-config-sample.json ./
 COPY css/ ./css/
 COPY js/ ./js/
 COPY assets/ ./assets/
-COPY data/ ./data/
 
-# Ensure data directory exists inside the container
+# Ensure data directory exists inside the container (mounted as Persistent Storage in Coolify)
 RUN mkdir -p /app/data
 
 # Expose HTTP port
