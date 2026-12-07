@@ -478,7 +478,7 @@ const SECURITY_HEADERS_HTML = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.googletagmanager.com https://www.paytr.com https://td.doubleclick.net https://bid.g.doubleclick.net; connect-src 'self' https://www.google.com https://www.google.com.tr https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://*.doubleclick.net https://pagead2.googlesyndication.com https://graph.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.googletagmanager.com https://www.paytr.com https://td.doubleclick.net https://bid.g.doubleclick.net; connect-src 'self' https://www.google.com https://www.google.com.tr https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://*.doubleclick.net https://pagead2.googlesyndication.com https://graph.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://mc.yandex.ru https://www.paytr.com https://cloudflareinsights.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
 };
 
 function sendJson(res, statusCode, data, req = null) {
@@ -3111,8 +3111,7 @@ const server = http.createServer(async (req, res) => {
     ['/admin.html', path.resolve(PUBLIC_DIR, 'admin.html')],
     ['/favicon.ico', path.resolve(PUBLIC_DIR, 'favicon.ico')],
     ['/favicon.png', path.resolve(PUBLIC_DIR, 'favicon.png')],
-    ['/entegreshop-logo.png', path.resolve(PUBLIC_DIR, 'entegreshop-logo.png')],
-    ['/n11-tema.html', path.resolve(PUBLIC_DIR, 'n11-tema.html')]
+    ['/entegreshop-logo.png', path.resolve(PUBLIC_DIR, 'entegreshop-logo.png')]
   ]);
   const ALLOWED_PUBLIC_DIRS = [
     path.resolve(PUBLIC_DIR, 'assets') + path.sep,

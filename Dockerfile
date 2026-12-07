@@ -13,7 +13,6 @@ COPY blog-posts.js ./
 COPY service-pages.js ./
 COPY index.html ./
 COPY admin.html ./
-COPY n11-tema.html ./
 COPY favicon.ico ./
 COPY favicon.png ./
 COPY entegreshop-logo.png ./

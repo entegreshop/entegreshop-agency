@@ -72,8 +72,7 @@ const SERVICE_LANDING_DATA = {
       { q: 'Paket fiyatlarına KDV dahil midir?', a: 'Hayır, listelenen tüm fiyatlar KDV hariçtir. Faturalandırma aşamasında yürürlükteki %20 KDV yasal olarak eklenir.' },
       { q: 'Alan adı ve hosting hizmetini kendim sağlayabilir miyim?', a: 'Mevcut alan adınızı DNS yönlendirmesiyle kullanabilirsiniz. Sunucu tarafında yüksek hız, güvenlik güncellemeleri ve yedekleme için yönetilen cloud hosting altyapımız önerilir; yıllık yenileme bedeli kurulum öncesi yazılı teklifte açıkça belirtilir.' },
       { q: 'Satışlardan ek komisyon alıyor musunuz?', a: 'EntegreShop yazılım altyapısı siparişlerinizden ekstra satış komisyonu almaz. Yalnızca çalıştığınız sanal POS firmasının (PayTR, iyzico veya bankanız) kendi işlem komisyonu geçerlidir.' }
-    ],
-    demoLink: { label: 'Örnek Pazaryeri Teması Demosunu İncele', href: '/n11-tema.html' }
+    ]
   },
 
   'onepage-eticaret': {
