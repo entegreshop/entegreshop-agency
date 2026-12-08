@@ -207,7 +207,7 @@ const DEFAULT_MARKETING = {
   openaiAds: { enabled: false, pixelId: '', conversionApiKey: '', shoppingFeedEnabled: true },
   tiktokPixel: { enabled: false, pixelId: '', eventsApiToken: '', testEventCode: '' },
   yandexMetrika: { enabled: false, counterId: '', webvisor: true, ecommerceDataLayer: true },
-  robotsTxt: { enabled: true, content: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n' },
+  robotsTxt: { enabled: true, content: 'User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n' },
   llmsTxt: { enabled: true, content: '# Entegre Shop — E-Ticaret Yazılımı, Entegre AI Studio & Dijital Reklam Ajansı\n> https://entegreshop.com/\n\nEntegre Shop, markalar için anahtar teslim Headless E-Ticaret altyapıları, OnePage viral satış sayfaları, Entegre AI Studio ve Meta/Google/TikTok/OpenAI performans reklam yönetimi sunar.\n\n- Sitemap: https://entegreshop.com/sitemap.xml\n' },
   scripts: { enabled: true, head: '', bodyStart: '', bodyEnd: '', checkoutConversion: '' },
   verificationFiles: []
@@ -490,6 +490,7 @@ function sendJson(res, statusCode, data, req = null) {
     'Vary': 'Origin',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
+    'X-Robots-Tag': 'noindex, nofollow',
     'Cache-Control': 'no-cache, no-store, must-revalidate'
   });
   res.end(JSON.stringify(data));
@@ -634,7 +635,7 @@ const server = http.createServer(async (req, res) => {
     const mkt = readMarketingSettings();
     const robotsBody = (mkt.robotsTxt && mkt.robotsTxt.enabled !== false && mkt.robotsTxt.content)
       ? mkt.robotsTxt.content
-      : 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n';
+      : 'User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: https://entegreshop.com/sitemap.xml\n';
     res.writeHead(200, {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -2310,14 +2311,7 @@ const server = http.createServer(async (req, res) => {
         areaServed: { '@type': 'Country', name: 'Türkiye' },
         priceRange: '₺₺',
         currenciesAccepted: 'TRY',
-        paymentAccepted: 'Kredi Kartı (PayTR 12 Taksit), Banka Kartı, Havale/EFT',
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.9',
-          reviewCount: '142',
-          bestRating: '5',
-          worstRating: '1'
-        }
+        paymentAccepted: 'Kredi Kartı (PayTR 12 Taksit), Banka Kartı, Havale/EFT'
       },
       {
         '@type': 'WebSite',
@@ -3014,6 +3008,17 @@ const server = http.createServer(async (req, res) => {
     }
   };
 
+  if (pathname.length > 1 && pathname.endsWith('/') && ES_LEGAL_PAGES[pathname.slice(0, -1)]) {
+    const qs = url.search || '';
+    res.writeHead(301, {
+      'Location': pathname.slice(0, -1) + qs,
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end();
+    return;
+  }
+
   if (ES_LEGAL_PAGES[pathname]) {
     const pg = ES_LEGAL_PAGES[pathname];
     const siteCfg = readSiteSettings();
@@ -3106,9 +3111,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api' || pathname.startsWith('/api/')) {
+    return sendJson(res, 404, { success: false, error: 'API endpoint not found.' }, req);
+  }
+
   const PUBLIC_STATIC_FILES = new Map([
     ['/admin', path.resolve(PUBLIC_DIR, 'admin.html')],
-    ['/admin.html', path.resolve(PUBLIC_DIR, 'admin.html')],
     ['/favicon.ico', path.resolve(PUBLIC_DIR, 'favicon.ico')],
     ['/favicon.png', path.resolve(PUBLIC_DIR, 'favicon.png')],
     ['/entegreshop-logo.png', path.resolve(PUBLIC_DIR, 'entegreshop-logo.png')]
@@ -3156,7 +3164,7 @@ const server = http.createServer(async (req, res) => {
       : 'public, max-age=86400';
 
     const secHdrs = ext === '.html'
-      ? SECURITY_HEADERS_HTML
+      ? (decodedPath === '/admin' ? { ...SECURITY_HEADERS_HTML, 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : SECURITY_HEADERS_HTML)
       : { 'X-Content-Type-Options': 'nosniff', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' };
 
     if (/\b(gzip)\b/.test(acceptEncoding) && (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json')) {
